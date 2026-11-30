@@ -6327,7 +6327,16 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     });
     $("miDocumentImageInput").addEventListener("change", async event => {
       const files = Array.from(event.target.files || []);
-      let insertionRange = miPictureInsertRange && miDocumentEditor.contains(miPictureInsertRange.commonAncestorContainer) ? miPictureInsertRange.cloneRange() : null;
+      // If an object is selected, insert the next picture directly after it.
+      // This avoids relying on a stale caret left behind by the previous selection.
+      let insertionRange = null;
+      if (miSelectedDocumentItem && miDocumentEditor.contains(miSelectedDocumentItem)) {
+        insertionRange = document.createRange();
+        insertionRange.setStartAfter(miSelectedDocumentItem);
+        insertionRange.collapse(true);
+      } else if (miPictureInsertRange && miDocumentEditor.contains(miPictureInsertRange.commonAncestorContainer)) {
+        insertionRange = miPictureInsertRange.cloneRange();
+      }
       if (!insertionRange) {
         const current = window.getSelection();
         if (current && current.rangeCount && miDocumentEditor.contains(current.anchorNode)) insertionRange = current.getRangeAt(0).cloneRange();
