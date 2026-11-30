@@ -6452,7 +6452,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     const miMovableSelector = '[data-mi-document-image="true"],[data-mi-attached-file="true"],[data-mi-document-video="true"],video,iframe';
     const miSelectionUI = document.createElement("div");
     miSelectionUI.className = "mi-word-selection-ui";
-    miSelectionUI.style.cssText = "position:fixed;z-index:100000;display:none;pointer-events:none;box-sizing:border-box;border:1px solid #2878cf;";
+    miSelectionUI.style.cssText = "position:fixed;z-index:2147483647;display:none;pointer-events:none;box-sizing:border-box;border:1px solid #2878cf;";
     const miHandleNames = ["nw","n","ne","e","se","s","sw","w"];
     const miHandles = {};
     miHandleNames.forEach(name => {
