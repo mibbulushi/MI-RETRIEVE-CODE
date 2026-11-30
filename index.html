@@ -5294,6 +5294,28 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
 .mi-word-stage[data-view-mode="show"] .mi-document-viewbar{display:none!important}
 @media(max-width:650px){.mi-document-viewbar .mi-view-mode-button{padding:2px 4px!important}.mi-word-stage[data-view-mode="sorter"] #miDocumentEditor{width:88%!important}.mi-word-stage[data-view-mode="show"] #miDocumentEditor{width:96vw!important;padding:24px!important}}
 </style>
+<style id="mi-slide-animation-options">
+.mi-animation-panel{align-items:center!important;gap:10px!important}
+.mi-animation-panel select{min-width:112px;min-height:30px;padding:4px 7px;border:1px solid #c5cfdb;border-radius:3px;background:#fff;color:#26364a}
+.mi-animation-panel button{min-height:30px!important;padding:5px 10px!important}
+.mi-animation-hint{font-size:11px;color:#64748b}
+#miDocumentEditor .mi-animated-object{animation-duration:var(--mi-animation-duration,700ms);animation-fill-mode:both;animation-timing-function:ease-out}
+#miDocumentEditor [data-mi-animation="fade"].mi-animated-object{animation-name:miAnimFade}
+#miDocumentEditor [data-mi-animation="appear"].mi-animated-object{animation-name:miAnimAppear}
+#miDocumentEditor [data-mi-animation="fly"].mi-animated-object{animation-name:miAnimFly}
+#miDocumentEditor [data-mi-animation="zoom"].mi-animated-object{animation-name:miAnimZoom}
+#miDocumentEditor [data-mi-animation="float"].mi-animated-object{animation-name:miAnimFloat}
+#miDocumentEditor [data-mi-animation="wipe"].mi-animated-object{animation-name:miAnimWipe}
+#miDocumentEditor [data-mi-animation="pulse"].mi-animated-object{animation-name:miAnimPulse}
+@keyframes miAnimFade{from{opacity:0}to{opacity:1}}
+@keyframes miAnimAppear{from{opacity:0}to{opacity:1}}
+@keyframes miAnimFly{from{opacity:0;transform:translateX(-35px)}to{opacity:1;transform:translateX(0)}}
+@keyframes miAnimZoom{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@keyframes miAnimFloat{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes miAnimWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes miAnimPulse{0%{opacity:.35;transform:scale(.96)}60%{opacity:1;transform:scale(1.025)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#miDocumentEditor .mi-animated-object{animation:none!important}}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -9804,6 +9826,60 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       homeItems.forEach(node=>panelMap.home.append(node));
       if(insertTools)panelMap.insert.append(insertTools);
       panelMap.picture.append(pictureRibbon);
+      /* Animation controls for selected document objects. */
+      makeTab("animations","Animations");
+      const animationPanel=panelMap.animations;
+      animationPanel.classList.add("mi-animation-panel");
+      const effectLabel=document.createElement("label");
+      effectLabel.className="mi-tool-label";effectLabel.textContent="Effect ";
+      const effectSelect=document.createElement("select");
+      effectSelect.id="miAnimationEffect";effectSelect.setAttribute("aria-label","Animation effect");
+      [["fade","Fade"],["appear","Appear"],["fly","Fly In"],["zoom","Zoom"],["float","Float In"],["wipe","Wipe"],["pulse","Pulse"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;effectSelect.append(o);});
+      effectLabel.append(effectSelect);
+      const durationLabel=document.createElement("label");
+      durationLabel.className="mi-tool-label";durationLabel.textContent="Duration ";
+      const durationSelect=document.createElement("select");
+      durationSelect.id="miAnimationDuration";durationSelect.setAttribute("aria-label","Animation duration");
+      [["400","0.4 sec"],["700","0.7 sec"],["1000","1 sec"],["1500","1.5 sec"],["2000","2 sec"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;durationSelect.append(o);});
+      durationLabel.append(durationSelect);
+      const applyAnimation=document.createElement("button");
+      applyAnimation.type="button";applyAnimation.className="secondary";applyAnimation.textContent="Apply to Selection";
+      applyAnimation.id="miApplyAnimation";
+      const previewAnimation=document.createElement("button");
+      previewAnimation.type="button";previewAnimation.className="secondary";previewAnimation.textContent="Preview";
+      previewAnimation.id="miPreviewAnimation";
+      const animationHint=document.createElement("span");
+      animationHint.className="mi-animation-hint";animationHint.textContent="Select a paragraph or object, then apply an effect.";
+      animationPanel.append(effectLabel,durationLabel,applyAnimation,previewAnimation,animationHint);
+      function getAnimationTarget(){
+        const selection=window.getSelection();
+        let node=selection&&selection.rangeCount?selection.getRangeAt(0).commonAncestorContainer:null;
+        if(node&&node.nodeType===Node.TEXT_NODE)node=node.parentElement;
+        if(node&&editor.contains(node)){
+          const block=node.closest("p,h1,h2,h3,h4,h5,h6,li,blockquote,figure,table,pre");
+          if(block&&editor.contains(block))return block;
+        }
+        return editor;
+      }
+      function runAnimation(target,effect,duration){
+        if(!target)return;
+        target.dataset.miAnimation=effect;
+        target.style.setProperty("--mi-animation-duration",duration+"ms");
+        target.classList.remove("mi-animated-object");
+        void target.offsetWidth;
+        target.classList.add("mi-animated-object");
+      }
+      applyAnimation.addEventListener("click",()=>{
+        const target=getAnimationTarget();
+        runAnimation(target,effectSelect.value,durationSelect.value);
+        animationHint.textContent=target===editor?"Effect applied to the whole document.":"Effect applied to the selected content block.";
+        editor.dispatchEvent(new Event("input",{bubbles:true}));
+      });
+      previewAnimation.addEventListener("click",()=>{
+        runAnimation(getAnimationTarget(),effectSelect.value,durationSelect.value);
+        animationHint.textContent="Animation preview played.";
+      });
+
       /* Place Home/Insert tabs beside the Project Document title and helper text. */
       const builderHeading=document.querySelector(".mi-builder-panel .mi-builder-heading");
       const headingTools=builderHeading?.querySelector(".mi-document-tools");
@@ -9839,6 +9915,15 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
               if(stage.requestFullscreen&&!document.fullscreenElement)stage.requestFullscreen().catch(()=>{});
             }else if(document.fullscreenElement&&document.exitFullscreen){document.exitFullscreen().catch(()=>{});}
             stage.dataset.viewMode=mode==="normal"?"print":mode;
+            if(mode==="show"){
+              editor.querySelectorAll(".mi-animated-object").forEach(node=>{
+                const effect=node.dataset.miAnimation||"fade";
+                node.classList.remove("mi-animated-object");
+                void node.offsetWidth;
+                node.dataset.miAnimation=effect;
+                node.classList.add("mi-animated-object");
+              });
+            }
             const locked=["read","sorter","show"].includes(mode);
             editor.contentEditable=locked?"false":"true";
             editor.setAttribute("aria-readonly",String(locked));
