@@ -6236,6 +6236,12 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       else if (/Private account Retrieve Code/i.test(message)) setMiWorkStatus("Saved successfully — your project and Retrieve Code are ready.", "saved");
     });
     saveResultObserver.observe($("saveResult"), { childList: true, characterData: true, subtree: true });
+    // Preserve the cursor before the file picker takes focus.
+    let miPictureInsertRange = null;
+    $("miInsertPictureBtn").addEventListener("pointerdown", () => {
+      const current = window.getSelection();
+      if (current && current.rangeCount && miDocumentEditor.contains(current.anchorNode)) miPictureInsertRange = current.getRangeAt(0).cloneRange();
+    }, true);
     $("miInsertPictureBtn").addEventListener("click", () => $("miDocumentImageInput").click());
     const miVideoOptions = $("miVideoOptions");
     // Keep the video panel outside the toolbar so it cannot be clipped by ribbon containers.
@@ -6319,48 +6325,47 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       syncMiDocumentHtml();
       $("miVideoUrl").value = ""; miVideoOptions.hidden = true;
     });
-        $("miDocumentImageInput").addEventListener("change", async event => {
+    $("miDocumentImageInput").addEventListener("change", async event => {
       const files = Array.from(event.target.files || []);
-      for (const file of files) {
-        if (!file.type.startsWith("image/")) continue;
-        if (file.size > 2 * 1024 * 1024) {
-          $("saveResult").textContent = "Please use pictures up to 2 MB for direct insertion into the document.";
-          continue;
-        }
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-        const image = document.createElement("img");
-        image.src = dataUrl;
-        image.alt = file.name;
-        image.dataset.miDocumentImage = "true";
-        image.draggable = false;
-        image.style.display = "block";
-        image.style.float = "none";
-        image.style.position = "static";
-        image.style.clear = "both";
-        image.style.maxWidth = "100%";
-        image.style.margin = "14px 0";
-        const selection = window.getSelection();
-        if (selection && selection.rangeCount && miDocumentEditor.contains(selection.anchorNode)) {
-          const range = selection.getRangeAt(0);
-          range.deleteContents();
-          range.insertNode(image);
-          const spacer = document.createElement("p");
-          spacer.append(document.createElement("br"));
-          image.after(spacer);
-          range.setStart(spacer, 0);
-          range.collapse(true);
-          selection.removeAllRanges();
-          selection.addRange(range);
-        } else {
-          miDocumentEditor.append(image, document.createElement("p"));
-        }
+      let insertionRange = miPictureInsertRange && miDocumentEditor.contains(miPictureInsertRange.commonAncestorContainer) ? miPictureInsertRange.cloneRange() : null;
+      if (!insertionRange) {
+        const current = window.getSelection();
+        if (current && current.rangeCount && miDocumentEditor.contains(current.anchorNode)) insertionRange = current.getRangeAt(0).cloneRange();
       }
-      event.target.value = "";
+      let lastInsertedImage = null;
+      try {
+        for (const file of files) {
+          if (!file.type.startsWith("image/")) continue;
+          if (file.size > 2 * 1024 * 1024) { $("saveResult").textContent = "Please use pictures up to 2 MB for direct insertion into the document."; continue; }
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const image = document.createElement("img");
+          image.src = dataUrl; image.alt = file.name; image.dataset.miDocumentImage = "true"; image.draggable = false;
+          image.style.display = "block"; image.style.float = "none"; image.style.position = "static"; image.style.clear = "both"; image.style.maxWidth = "100%"; image.style.margin = "14px 0";
+          const spacer = document.createElement("p"); spacer.append(document.createElement("br"));
+          if (insertionRange && miDocumentEditor.contains(insertionRange.commonAncestorContainer)) {
+            insertionRange.deleteContents(); insertionRange.insertNode(image); image.after(spacer);
+          } else {
+            miDocumentEditor.append(image, spacer);
+            insertionRange = document.createRange();
+          }
+          insertionRange.setStartAfter(spacer); insertionRange.collapse(true);
+          miPictureInsertRange = insertionRange.cloneRange();
+          lastInsertedImage = image;
+        }
+      } catch (error) {
+        $("saveResult").textContent = "A picture could not be inserted. Please try again.";
+      } finally {
+        event.target.value = "";
+      }
+      if (lastInsertedImage) {
+        selectMiDocumentItem(lastInsertedImage);
+        syncMiDocumentHtml();
+      }
     });
     miDocumentEditor.addEventListener("paste", event => {
       const clipboard = event.clipboardData;
