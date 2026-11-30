@@ -6760,6 +6760,13 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       miSelectionUI.style.top=visibleTop+"px";
       miSelectionUI.style.width=visibleWidth+"px";
       miSelectionUI.style.height=visibleHeight+"px";
+      // Clip the selection frame and its handles to the white document page.
+      // Keep the frame anchored to the picture's true bounds so it never drifts.
+      const clipTop=Math.max(0,editorTop-visibleTop);
+      const clipRight=Math.max(0,visibleRight-editorRight);
+      const clipBottom=Math.max(0,visibleBottom-editorBottom);
+      const clipLeft=Math.max(0,editorLeft-visibleLeft);
+      miSelectionUI.style.clipPath="inset("+clipTop+"px "+clipRight+"px "+clipBottom+"px "+clipLeft+"px)";
       // Keep the three picture actions OUTSIDE the picture.
       // Use a vertical rail beside the picture when possible. If the picture is
       // too small or fills the editor width, move the controls into a compact
@@ -6819,16 +6826,6 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       if(item){
         miSelectedDocumentItems.add(item);
         item.classList.add(item.dataset.miAttachedFile==="true"?"mi-file-selected":"mi-image-selected");
-        // Keep the selected picture fully above the fixed bottom status row.
-        // The status row stays unchanged; add scroll clearance inside the editor.
-        const statusRow=document.getElementById("miProjectWorkStatus");
-        if(statusRow){
-          const pictureRect=item.getBoundingClientRect();
-          const statusRect=statusRow.getBoundingClientRect();
-          const clearance=16;
-          const overlap=pictureRect.bottom-(statusRect.top-clearance);
-          if(overlap>0)miDocumentEditor.scrollTop+=overlap;
-        }
         updateMiSelectionUI();syncMiPictureRibbon();
       }else{miSelectionUI.style.display="none";miPictureRibbon.classList.remove("is-active");}
     }
@@ -10717,14 +10714,6 @@ body.sidebar-collapsed .sidebar .brand:before{
 /* Keep the workspace from stretching during the sidebar open/close transition.
    The sidebar animation remains unchanged; do not alter the status bar. */
 body{transition:padding-left 0s!important}
-</style>
-
-<style id="mi-picture-status-clearance">
-/* Give selected pictures enough scroll room to clear the fixed status row. */
-#miDocumentEditor{
-  padding-bottom:150px!important;
-  scroll-padding-bottom:150px!important;
-}
 </style>
 
 </body>
