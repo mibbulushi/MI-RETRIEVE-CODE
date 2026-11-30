@@ -7253,11 +7253,11 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           st.item.style.zIndex="10";
           st.positioned=true;
         }
-        const editorStyle=getComputedStyle(miDocumentEditor);
-        const padRight=parseFloat(editorStyle.paddingRight)||0;
-        const padBottom=parseFloat(editorStyle.paddingBottom)||0;
-        const maxLeft=Math.max(0,miDocumentEditor.clientWidth-st.item.offsetWidth-padRight-2);
-        const maxTop=Math.max(0,miDocumentEditor.scrollHeight-st.item.offsetHeight-padBottom-2);
+        // Use the full editor page bounds. clientWidth/scrollHeight already
+        // include the padding area, so subtracting padding here caused the
+        // picture to stop short of the right and bottom edges.
+        const maxLeft=Math.max(0,miDocumentEditor.clientWidth-st.item.offsetWidth-2);
+        const maxTop=Math.max(0,miDocumentEditor.scrollHeight-st.item.offsetHeight-2);
         const left=Math.max(0,Math.min(maxLeft,st.startLeft+event.clientX-st.x));
         const top=Math.max(0,Math.min(maxTop,st.startTop+event.clientY-st.y));
         st.item.style.left=Math.round(left)+"px";
