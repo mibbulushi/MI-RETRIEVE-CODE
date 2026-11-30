@@ -7297,7 +7297,16 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         updateMiSelectionUI();
       }
       if(miResizeState){
-        const st=miResizeState,item=st.item,dx=event.clientX-st.x,dy=event.clientY-st.y,dir=st.dir;
+        const st=miResizeState,item=st.item;
+        // Pointer coordinates are viewport pixels, while offsetWidth/offsetHeight
+        // and inline width/height are editor layout pixels. Convert pointer
+        // movement through the editor's actual rendered scale before resizing.
+        const editorRect=miDocumentEditor.getBoundingClientRect();
+        const editorScaleX=miDocumentEditor.offsetWidth?editorRect.width/miDocumentEditor.offsetWidth:1;
+        const editorScaleY=miDocumentEditor.offsetHeight?editorRect.height/miDocumentEditor.offsetHeight:1;
+        const dx=(event.clientX-st.x)/Math.max(.01,editorScaleX);
+        const dy=(event.clientY-st.y)/Math.max(.01,editorScaleY);
+        const dir=st.dir;
         event.preventDefault();
         let w=st.w,h=st.h;
         const isImage=item.dataset.miDocumentImage==="true";
@@ -7327,8 +7336,8 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       handle.addEventListener("pointerdown",event=>{
         if(event.button!==0||!miSelectedDocumentItem)return;
         event.preventDefault();event.stopPropagation();
-        const r=miSelectedDocumentItem.getBoundingClientRect();
-        miResizeState={item:miSelectedDocumentItem,dir,x:event.clientX,y:event.clientY,w:r.width,h:r.height};
+        const selected=miSelectedDocumentItem;
+        miResizeState={item:selected,dir,x:event.clientX,y:event.clientY,w:selected.offsetWidth,h:selected.offsetHeight};
         handle.setPointerCapture?.(event.pointerId);
       });
       const positions={nw:"left:-5px;top:-5px;cursor:nwse-resize",n:"left:calc(50% - 4px);top:-5px;cursor:ns-resize",ne:"right:-5px;top:-5px;cursor:nesw-resize",e:"right:-5px;top:calc(50% - 4px);cursor:ew-resize",se:"right:-5px;bottom:-5px;cursor:nwse-resize",s:"left:calc(50% - 4px);bottom:-5px;cursor:ns-resize",sw:"left:-5px;bottom:-5px;cursor:nesw-resize",w:"left:-5px;top:calc(50% - 4px);cursor:ew-resize"};
@@ -10021,6 +10030,9 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           }
           zoomOut.disabled=next===50;
           zoomIn.disabled=next===200;
+          // The fixed selection overlay is outside the zoomed editor, so refresh
+          // its viewport coordinates after the editor has completed reflow.
+          requestAnimationFrame(()=>{updateMiSelectionUI();syncMiPictureRibbon();});
         }
         zoomOut.addEventListener("click",()=>setDocumentZoom(Number(zoomSlider.value)-10));
         zoomIn.addEventListener("click",()=>setDocumentZoom(Number(zoomSlider.value)+10));
