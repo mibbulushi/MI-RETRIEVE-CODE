@@ -6751,10 +6751,15 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       // Do not clip the frame to the editor or to the crop preview: doing so
       // offsets the resize handles whenever a picture touches the editor edge.
       const editorRect=miDocumentEditor.getBoundingClientRect();
-      const editorLeft=editorRect.left+miDocumentEditor.clientLeft;
-      const editorTop=editorRect.top+miDocumentEditor.clientTop;
-      const editorRight=editorLeft+miDocumentEditor.clientWidth;
-      const editorBottom=editorTop+miDocumentEditor.clientHeight;
+      // CSS zoom scales getBoundingClientRect(), but clientWidth/clientHeight
+      // remain in the editor's unscaled layout pixels. Convert the inner
+      // editor edges to viewport pixels before clipping/placing the selection UI.
+      const editorScaleX=miDocumentEditor.offsetWidth?editorRect.width/miDocumentEditor.offsetWidth:1;
+      const editorScaleY=miDocumentEditor.offsetHeight?editorRect.height/miDocumentEditor.offsetHeight:1;
+      const editorLeft=editorRect.left+miDocumentEditor.clientLeft*editorScaleX;
+      const editorTop=editorRect.top+miDocumentEditor.clientTop*editorScaleY;
+      const editorRight=editorLeft+miDocumentEditor.clientWidth*editorScaleX;
+      const editorBottom=editorTop+miDocumentEditor.clientHeight*editorScaleY;
       // During crop mode, align the frame with the visible portion of the image.
       // In normal mode, retain the full-image selection frame.
       // Keep the selection frame on the visible cropped picture even after Apply exits crop mode.
