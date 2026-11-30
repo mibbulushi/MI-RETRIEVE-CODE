@@ -7256,7 +7256,10 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         // Use the full editor page bounds. clientWidth/scrollHeight already
         // include the padding area, so subtracting padding here caused the
         // picture to stop short of the right and bottom edges.
-        const maxLeft=Math.max(0,miDocumentEditor.clientWidth-st.item.offsetWidth-2);
+        // Measure the rendered picture width (not its untransformed layout width)
+        // so the right-edge limit matches the visible edge exactly.
+        const renderedItemWidth=st.item.getBoundingClientRect().width;
+        const maxLeft=Math.max(0,miDocumentEditor.clientWidth-renderedItemWidth-1);
         const maxTop=Math.max(0,miDocumentEditor.scrollHeight-st.item.offsetHeight-2);
         const left=Math.max(0,Math.min(maxLeft,st.startLeft+event.clientX-st.x));
         const top=Math.max(0,Math.min(maxTop,st.startTop+event.clientY-st.y));
