@@ -6819,6 +6819,16 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       if(item){
         miSelectedDocumentItems.add(item);
         item.classList.add(item.dataset.miAttachedFile==="true"?"mi-file-selected":"mi-image-selected");
+        // Keep the selected picture fully above the fixed bottom status row.
+        // The status row stays unchanged; add scroll clearance inside the editor.
+        const statusRow=document.getElementById("miProjectWorkStatus");
+        if(statusRow){
+          const pictureRect=item.getBoundingClientRect();
+          const statusRect=statusRow.getBoundingClientRect();
+          const clearance=16;
+          const overlap=pictureRect.bottom-(statusRect.top-clearance);
+          if(overlap>0)miDocumentEditor.scrollTop+=overlap;
+        }
         updateMiSelectionUI();syncMiPictureRibbon();
       }else{miSelectionUI.style.display="none";miPictureRibbon.classList.remove("is-active");}
     }
@@ -10707,6 +10717,14 @@ body.sidebar-collapsed .sidebar .brand:before{
 /* Keep the workspace from stretching during the sidebar open/close transition.
    The sidebar animation remains unchanged; do not alter the status bar. */
 body{transition:padding-left 0s!important}
+</style>
+
+<style id="mi-picture-status-clearance">
+/* Give selected pictures enough scroll room to clear the fixed status row. */
+#miDocumentEditor{
+  padding-bottom:150px!important;
+  scroll-padding-bottom:150px!important;
+}
 </style>
 
 </body>
