@@ -5285,6 +5285,15 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
 </style>
 
 
+<style id="mi-presentation-view-options">
+.mi-document-viewbar .mi-view-mode-button{width:auto!important;min-width:28px!important;padding:3px 6px!important}
+.mi-word-stage[data-view-mode="sorter"]{background:#dfe5ed!important;min-height:520px}
+.mi-word-stage[data-view-mode="sorter"] #miDocumentEditor{width:min(58%,816px)!important;min-height:430px!important;margin:22px auto!important;box-shadow:0 3px 14px rgba(25,40,60,.2)!important;outline:8px solid rgba(255,255,255,.55)}
+.mi-word-stage[data-view-mode="show"]{position:fixed!important;inset:0!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#172536!important;padding:3vh 3vw!important}
+.mi-word-stage[data-view-mode="show"] #miDocumentEditor{width:min(94vw,1200px)!important;max-width:1200px!important;min-height:min(78vh,760px)!important;max-height:88vh!important;overflow:auto!important;margin:0!important;padding:6vh 7vw!important;box-shadow:0 8px 35px rgba(0,0,0,.35)!important;font-size:clamp(18px,2vw,30px)!important}
+.mi-word-stage[data-view-mode="show"] .mi-document-viewbar{display:none!important}
+@media(max-width:650px){.mi-document-viewbar .mi-view-mode-button{padding:2px 4px!important}.mi-word-stage[data-view-mode="sorter"] #miDocumentEditor{width:88%!important}.mi-word-stage[data-view-mode="show"] #miDocumentEditor{width:96vw!important;padding:24px!important}}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -9814,7 +9823,10 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         viewbar.setAttribute("role","toolbar");
         viewbar.setAttribute("aria-label","Document view");
         const viewModes=[
-          ["read","Read Mode",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.2 4.4 5.8 4.2 2.8 5.3v13.2c3.2-1.1 6.4-.8 9.2 1.2 2.8-2 6-2.3 9.2-1.2V5.3C18.2 4.2 14.8 4.4 12 6.2Z"/><path d="M12 6.2v13.5M5.2 8.2c1.7-.3 3.2 0 4.5.7M18.8 8.2c-1.7-.3-3.2 0-4.5.7"/></svg>'],
+          ["normal","Normal",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M7 7h10M7 11h10M7 15h6"/></svg>'],
+          ["sorter","Slide Sorter",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="8" height="7" rx="1"/><rect x="13.5" y="3" width="8" height="7" rx="1"/><rect x="2.5" y="14" width="8" height="7" rx="1"/><rect x="13.5" y="14" width="8" height="7" rx="1"/></svg>'],
+          ["read","Reading View",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.2 4.4 5.8 4.2 2.8 5.3v13.2c3.2-1.1 6.4-.8 9.2 1.2 2.8-2 6-2.3 9.2-1.2V5.3C18.2 4.2 14.8 4.4 12 6.2Z"/><path d="M12 6.2v13.5"/></svg>'],
+          ["show","Slide Show",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="19" height="14" rx="1"/><path d="M12 17v4M8 21h8M10 7l5 3-5 3z"/></svg>'],
           ["print","Print Layout",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8l4 4v14.4H6z"/><path d="M14 2.8v4h4M9 12h6M9 15.5h6"/></svg>'],
           ["web","Web Layout",'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M2.9 12h18.2M12 2.8c2.3 2.5 3.4 5.6 3.4 9.2s-1.1 6.7-3.4 9.2c-2.3-2.5-3.4-5.6-3.4-9.2S9.7 5.3 12 2.8Z"/></svg>']
         ];
@@ -9823,16 +9835,20 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           const button=document.createElement("button");button.type="button";button.className="mi-view-mode-button";
           button.innerHTML=iconSvg;button.setAttribute("aria-label",label);button.title=label;
           button.addEventListener("click",()=>{
-            stage.dataset.viewMode=mode;
-            editor.contentEditable=mode==="read"?"false":"true";
-            editor.setAttribute("aria-readonly",String(mode==="read"));
+            if(mode==="show"){
+              if(stage.requestFullscreen&&!document.fullscreenElement)stage.requestFullscreen().catch(()=>{});
+            }else if(document.fullscreenElement&&document.exitFullscreen){document.exitFullscreen().catch(()=>{});}
+            stage.dataset.viewMode=mode==="normal"?"print":mode;
+            const locked=["read","sorter","show"].includes(mode);
+            editor.contentEditable=locked?"false":"true";
+            editor.setAttribute("aria-readonly",String(locked));
             Object.entries(viewButtons).forEach(([key,btn])=>{
               const selected=key===mode;btn.classList.toggle("is-active",selected);
               btn.setAttribute("aria-pressed",String(selected));
             });
-            toolbar.hidden=mode==="read";
+            toolbar.hidden=locked;
             const status=document.getElementById("miProjectWorkStatusText");
-            if(status)status.textContent=mode==="read"?"Read Mode — editing is paused.":mode==="print"?"Print Layout — page view.":"Web Layout — continuous document view.";
+            if(status)status.textContent=({normal:"Normal View — editing.",sorter:"Slide Sorter preview.",read:"Reading View — editing paused.",show:"Slide Show — press Esc to exit.",print:"Print Layout.",web:"Web Layout."})[mode]||"Document view.";
           });
           viewButtons[mode]=button;viewbar.append(button);
         });
