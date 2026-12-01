@@ -7018,18 +7018,20 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       const name=document.createElement("span");name.className="mi-word-menu-label";name.textContent=label;
       const arrow=document.createElement("span");arrow.className="mi-word-menu-arrow";arrow.textContent="›";
       trigger.append(icon,name,arrow);
+      const isPictureSideSubmenu=label==="Change Picture"||label==="Picture Style";
       const panel=document.createElement("div");panel.className="mi-word-submenu";
-      if(label==="Change Picture"||label==="Picture Style"){
-        row.style.setProperty("display","block","important");
-        row.style.setProperty("width","100%","important");
-        panel.style.setProperty("position","static","important");
+      if(isPictureSideSubmenu){
+        panel.classList.add("mi-picture-side-submenu");
+        panel.style.setProperty("position","fixed","important");
         panel.style.setProperty("box-sizing","border-box","important");
         panel.style.setProperty("display","none","important");
         panel.style.setProperty("width","130px","important");
         panel.style.setProperty("min-width","130px","important");
         panel.style.setProperty("max-width","130px","important");
-        panel.style.setProperty("margin","2px 0 5px","important");
+        panel.style.setProperty("max-height","calc(100vh - 16px)","important");
+        panel.style.setProperty("overflow-y","auto","important");
         panel.style.setProperty("overflow-x","hidden","important");
+        panel.style.setProperty("z-index","100002","important");
       }
       items.forEach(entry=>{
         const option=document.createElement("button");option.type="button";option.className="mi-word-submenu-item";
@@ -7056,19 +7058,36 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         panel.append(option);
       });
       row.append(trigger);miWordContextMenu.append(row);
-      // Keep the submenu inside its menu row. Detaching it to document.body
-      // caused mouseleave to close it before its options could be clicked.
-      row.append(panel);
-      const hide=()=>{panel.classList.remove("is-open");if(label==="Change Picture"||label==="Picture Style")panel.style.setProperty("display","none","important");};
+      if(!isPictureSideSubmenu)row.append(panel);
+      else document.body.append(panel);
+      const hide=()=>{
+        panel.classList.remove("is-open");
+        if(isPictureSideSubmenu)panel.style.setProperty("display","none","important");
+      };
       const show=()=>{
         document.querySelectorAll(".mi-word-submenu.is-open").forEach(el=>{if(el!==panel)el.classList.remove("is-open");});
         panel.classList.add("is-open");
-        if(label==="Change Picture"||label==="Picture Style")panel.style.setProperty("display","block","important");
+        if(isPictureSideSubmenu){
+          panel.style.setProperty("display","block","important");
+          const r=trigger.getBoundingClientRect();
+          const w=130;
+          const h=panel.getBoundingClientRect().height;
+          const gap=5;
+          const rightLeft=r.right+gap;
+          const leftLeft=r.left-w-gap;
+          const left=rightLeft+w<=window.innerWidth-8?rightLeft:Math.max(8,leftLeft);
+          const top=Math.max(8,Math.min(r.top,window.innerHeight-h-8));
+          panel.style.setProperty("left",left+"px","important");
+          panel.style.setProperty("top",top+"px","important");
+          panel.style.setProperty("right","auto","important");
+          panel.style.setProperty("bottom","auto","important");
+        }
       };
       trigger.addEventListener("mouseenter",show);
       trigger.addEventListener("focus",show);
       trigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(panel.classList.contains("is-open"))hide();else show();});
-      row.addEventListener("mouseleave",event=>{if(!row.contains(event.relatedTarget))hide();});
+      row.addEventListener("mouseleave",event=>{if(!row.contains(event.relatedTarget)&&!panel.contains(event.relatedTarget))hide();});
+      if(isPictureSideSubmenu)panel.addEventListener("mouseleave",event=>{if(!row.contains(event.relatedTarget)&&!panel.contains(event.relatedTarget))hide();});
     }
     function miWordMenuDivider(){const line=document.createElement("div");line.className="mi-menu-divider";miWordContextMenu.append(line);}
     function showMiWordSizeDialog(){
@@ -11026,6 +11045,10 @@ body{transition:padding-left 0s!important}
 }
 </style>
 
+
+<style id="mi-picture-submenus-right-side-final">
+.mi-word-submenu.mi-picture-side-submenu{position:fixed!important;width:130px!important;min-width:130px!important;max-width:130px!important;box-sizing:border-box!important;margin:0!important;padding:4px!important;background:#fff!important;border:1px solid #8b8b8b!important;border-radius:0!important;box-shadow:0 3px 10px rgba(0,0,0,.22)!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:100002!important}
+</style>
 </body>
 </html>
 
