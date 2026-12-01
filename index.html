@@ -7052,7 +7052,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         panel.style.cssText="position:fixed!important;display:block!important;left:0;top:0;right:auto;bottom:auto;z-index:100005;box-sizing:border-box;width:230px;min-width:190px;max-width:min(260px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:5px;background:linear-gradient(180deg,#fff 0%,#f5f8fc 100%);border:1px solid #9aafc4;border-radius:4px;box-shadow:0 8px 24px rgba(20,45,75,.18),0 1px 3px rgba(0,0,0,.14);";
         panel.classList.add("is-open");
         const width=panel.getBoundingClientRect().width,height=panel.getBoundingClientRect().height;
-        const left=Math.min(window.innerWidth-width-8,anchor.right+6);
+        const left=Math.min(window.innerWidth-width-8,anchor.right-1);
         const top=Math.max(8,Math.min(window.innerHeight-height-8,anchor.top));
         panel.style.left=Math.max(8,left)+"px";panel.style.top=top+"px";
       };
@@ -7163,7 +7163,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       miWordMenuDivider();
       if(selected.length===1&&item.dataset.miDocumentImage==="true"){
         addMiWordSubmenu("Change Picture","picture",[
-          {label:"From This Device…",action:()=>{const picker=document.createElement("input");picker.type="file";picker.accept="image/*";picker.onchange=()=>{const file=picker.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{item.src=String(reader.result);syncMiDocumentHtml();setMiWorkStatus("Picture changed — save your project.");};reader.readAsDataURL(file);};picker.click();}},
+          {label:"From This Device…",action:()=>{const picker=document.createElement("input");picker.type="file";picker.accept="image/*";picker.hidden=true;document.body.append(picker);picker.addEventListener("change",()=>{const file=picker.files?.[0];picker.remove();if(!file)return;const reader=new FileReader();reader.onload=()=>{item.src=String(reader.result);syncMiDocumentHtml();updateMiSelectionUI();syncMiPictureRibbon();setMiWorkStatus("Picture changed — save your project.");};reader.readAsDataURL(file);},{once:true});picker.click();}},
           {label:"Reset Picture",action:()=>{item.style.filter="";item.style.opacity="1";item.style.clipPath="";item.style.border="";item.style.borderRadius="";syncMiDocumentHtml();updateMiSelectionUI();setMiWorkStatus("Picture formatting reset.");}}
         ]);
         const wrapOptions=[
@@ -7175,12 +7175,12 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           {label:"In Front of Text",icon:"front",action:()=>applyMiPictureLayout("front")}
         ];
         addMiWordSubmenu("Picture Style","style",[
-          {label:"No Style",action:()=>{item.style.border="";item.style.borderRadius="";item.style.boxShadow="";syncMiDocumentHtml();}},
-          {label:"Simple Frame, White",action:()=>{item.style.border="8px solid #fff";item.style.boxShadow="0 1px 4px #0005";syncMiDocumentHtml();}},
-          {label:"Soft Edge Rectangle",action:()=>{item.style.borderRadius="12px";item.style.boxShadow="0 3px 12px #0003";syncMiDocumentHtml();}},
-          {label:"Drop Shadow Rectangle",action:()=>{item.style.borderRadius="0";item.style.boxShadow="3px 4px 9px #0006";syncMiDocumentHtml();}},
-          {label:"Black and White",action:()=>{item.style.filter="grayscale(1)";syncMiDocumentHtml();}},
-          {label:"Reset Picture Style",action:()=>{item.style.filter="";item.style.border="";item.style.borderRadius="";item.style.boxShadow="";syncMiDocumentHtml();}}
+          {label:"No Style",action:()=>{item.style.border="";item.style.borderRadius="";item.style.boxShadow="";syncMiDocumentHtml();updateMiSelectionUI();syncMiPictureRibbon();setMiWorkStatus("Picture style removed — save your project.");}},
+          {label:"Simple Frame, White",action:()=>{item.style.border="8px solid #fff";item.style.boxShadow="0 1px 4px #0005";syncMiDocumentHtml();updateMiSelectionUI();syncMiPictureRibbon();setMiWorkStatus("Picture style applied — save your project.");}},
+          {label:"Soft Edge Rectangle",action:()=>{item.style.borderRadius="12px";item.style.boxShadow="0 3px 12px #0003";syncMiDocumentHtml();updateMiSelectionUI();syncMiPictureRibbon();setMiWorkStatus("Picture style applied — save your project.");}},
+          {label:"Drop Shadow Rectangle",action:()=>{item.style.borderRadius="0";item.style.boxShadow="3px 4px 9px #0006";syncMiDocumentHtml();updateMiSelectionUI();syncMiPictureRibbon();setMiWorkStatus("Picture style applied — save your project.");}},
+          {label:"Black and White",action:()=>{item.style.filter="grayscale(1)";syncMiDocumentHtml();updateMiSelectionUI();syncMiPictureRibbon();setMiWorkStatus("Picture style applied — save your project.");}},
+          {label:"Reset Picture Style",action:()=>{item.style.filter="";item.style.border="";item.style.borderRadius="";item.style.boxShadow="";syncMiDocumentHtml();updateMiSelectionUI();syncMiPictureRibbon();setMiWorkStatus("Picture style reset — save your project.");}}
         ]);
         addMiWordMenuItem("Format Picture…",()=>{syncMiPictureRibbon();miPictureRibbon.classList.add("is-active");document.getElementById("miEditorToolbar")?.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});setMiWorkStatus("Picture Format tools are ready in the editor toolbar.");});
       }
