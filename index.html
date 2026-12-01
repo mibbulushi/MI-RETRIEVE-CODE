@@ -7309,8 +7309,21 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       }
       miWordContextMenu.hidden=false;
       const menuRect=miWordContextMenu.getBoundingClientRect();
-      const x=Math.max(8,Math.min(event.clientX,window.innerWidth-menuRect.width-8));
-      const y=Math.max(8,Math.min(event.clientY,window.innerHeight-menuRect.height-8));
+      /* Anchor the context menu beside the selected object, never over it. */
+      const objectRect=item.getBoundingClientRect();
+      const gap=10;
+      const rightX=objectRect.right+gap;
+      const leftX=objectRect.left-menuRect.width-gap;
+      let x=rightX+menuRect.width<=window.innerWidth-8
+        ?rightX
+        :leftX>=8
+          ?leftX
+          :Math.max(8,Math.min(event.clientX,window.innerWidth-menuRect.width-8));
+      let y=Math.max(8,Math.min(objectRect.top,window.innerHeight-menuRect.height-8));
+      /* If the object is near the bottom, align the popup to its lower edge. */
+      if(objectRect.top+menuRect.height>window.innerHeight-8&&objectRect.bottom-menuRect.height>=8){
+        y=objectRect.bottom-menuRect.height;
+      }
       miWordContextMenu.style.left=x+"px";
       miWordContextMenu.style.top=y+"px";
     }
