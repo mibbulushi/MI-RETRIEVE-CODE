@@ -7135,6 +7135,59 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         }
       `;
       document.head.append(miPictureNoEffects);
+      /* Target the exact two submenu trigger rows and detached slide-out options. */
+      const miExactFlatButtons=document.createElement("style");
+      miExactFlatButtons.id="mi-exact-picture-submenu-flat-buttons";
+      miExactFlatButtons.textContent=`
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item,
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item:hover,
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item:focus,
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item:focus-visible,
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item:active,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item:hover,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item:focus,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item:focus-visible,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item:active{
+          all:unset!important;
+          box-sizing:border-box!important;
+          display:flex!important;
+          align-items:center!important;
+          gap:8px!important;
+          width:100%!important;
+          min-height:29px!important;
+          padding:4px 8px!important;
+          margin:0!important;
+          color:#263d56!important;
+          background:#fff!important;
+          border:1px solid transparent!important;
+          border-style:solid!important;
+          border-radius:0!important;
+          box-shadow:none!important;
+          outline:none!important;
+          filter:none!important;
+          -webkit-filter:none!important;
+          text-shadow:none!important;
+          transform:none!important;
+          background-image:none!important;
+          font:400 13px/1.3 "Segoe UI",Arial,sans-serif!important;
+          cursor:default!important;
+        }
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item:hover,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item:hover{
+          background:#edf4fb!important;
+        }
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item::before,
+        .mi-word-context-menu .mi-word-submenu-row > button.mi-word-menu-item::after,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item::before,
+        body > .mi-word-submenu.mi-picture-side-submenu > button.mi-word-submenu-item::after{
+          content:none!important;
+          display:none!important;
+          box-shadow:none!important;
+          filter:none!important;
+        }
+      `;
+      document.head.append(miExactFlatButtons);
     }
 
     const miContextMenuDragHandle=document.createElement("div");
