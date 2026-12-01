@@ -11021,4 +11021,33 @@ body{transition:padding-left 0s!important}
 <style id="mi-remove-legacy-picture-selection-actions">
 /* Remove the three legacy floating picture-action buttons; keep resize handles and right-click actions. */
 .mi-word-selection-ui > button:not(.mi-word-resize-handle){display:none!important;}
+
+/* Match picture right-click popup width to the compact 216px color popup. */
+.mi-word-context-menu{
+  box-sizing:border-box!important;
+  width:min(216px,calc(100vw - 16px))!important;
+  min-width:min(216px,calc(100vw - 16px))!important;
+  max-width:216px!important;
+  overflow-x:hidden!important;
+}
+.mi-word-context-menu .mi-word-menu-item{
+  column-gap:6px!important;
+  padding-left:5px!important;
+  padding-right:6px!important;
+}
+.mi-word-context-menu .mi-word-menu-label{
+  min-width:0!important;
+}
+.mi-word-submenu{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin-left:0!important;
+  padding-left:6px!important;
+}
+@media(max-width:640px){
+  .mi-word-context-menu{width:min(216px,calc(100vw - 16px))!important;min-width:min(216px,calc(100vw - 16px))!important}
+  .mi-word-submenu{width:100%!important;max-width:100%!important;margin-left:0!important}
+}
 </style>
