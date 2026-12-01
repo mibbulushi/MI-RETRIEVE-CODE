@@ -11050,4 +11050,36 @@ body{transition:padding-left 0s!important}
   .mi-word-context-menu{width:min(216px,calc(100vw - 16px))!important;min-width:min(216px,calc(100vw - 16px))!important}
   .mi-word-submenu{width:100%!important;max-width:100%!important;margin-left:0!important}
 }
+
+/* Give Change Picture and Picture Style expanded panels the same compact width. */
+.mi-word-context-menu .mi-word-submenu-row{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+.mi-word-context-menu .mi-word-submenu-row>.mi-word-menu-item{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+.mi-word-context-menu .mi-word-submenu{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:2px 0 5px!important;
+  padding:4px 4px 4px 6px!important;
+  overflow-x:hidden!important;
+}
+.mi-word-context-menu .mi-word-submenu-item{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
 </style>
