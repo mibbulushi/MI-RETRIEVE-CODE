@@ -6779,16 +6779,20 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         miSelectionUI.style.display="none";
         return;
       }
-      // Clip the selection frame itself to the visible editor viewport.
-      // This keeps the outline and all eight handles inside the page even when
-      // the selected picture extends beyond an editor edge.
-      const frameLeft=Math.max(visibleLeft,editorLeft);
-      const frameTop=Math.max(visibleTop,editorTop);
-      const frameRight=Math.min(visibleRight,editorRight);
-      const frameBottom=Math.min(visibleBottom,editorBottom);
-      const frameWidth=Math.max(0,frameRight-frameLeft);
-      const frameHeight=Math.max(0,frameBottom-frameTop);
-      if(frameWidth<=0||frameHeight<=0){
+      // Keep the selection frame attached to the picture's complete rendered
+      // bounds. The fixed outer clip viewport clips the overlay visually at the
+      // white page edge; it must never resize or shift the frame/handles.
+      const frameLeft=visibleLeft;
+      const frameTop=visibleTop;
+      const frameRight=visibleRight;
+      const frameBottom=visibleBottom;
+      const frameWidth=visibleWidth;
+      const frameHeight=visibleHeight;
+      const clippedLeft=Math.max(frameLeft,editorLeft);
+      const clippedTop=Math.max(frameTop,editorTop);
+      const clippedRight=Math.min(frameRight,editorRight);
+      const clippedBottom=Math.min(frameBottom,editorBottom);
+      if(clippedRight<=clippedLeft||clippedBottom<=clippedTop){
         miSelectionClip.style.display="none";
         miSelectionUI.style.display="none";
         return;
@@ -6799,33 +6803,38 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       miSelectionClip.style.width=Math.max(0,editorRight-editorLeft)+"px";
       miSelectionClip.style.height=Math.max(0,editorBottom-editorTop)+"px";
       miSelectionUI.style.display="block";
+      // These are the un-clipped picture coordinates, relative to the clipper.
       miSelectionUI.style.left=(frameLeft-editorLeft)+"px";
       miSelectionUI.style.top=(frameTop-editorTop)+"px";
       miSelectionUI.style.width=frameWidth+"px";
       miSelectionUI.style.height=frameHeight+"px";
-      // Keep action controls within the visible page viewport. Use a side rail
-      // only when the full rail fits; otherwise place a compact row inside the
-      // visible selection area and clamp it to the editor edges.
+      // Place action controls using the visible intersection, without changing
+      // the picture-aligned selection frame or moving any resize handle.
+      const clippedLocalLeft=clippedLeft-frameLeft;
+      const clippedLocalTop=clippedTop-frameTop;
+      const clippedLocalRight=clippedRight-frameLeft;
+      const clippedLocalBottom=clippedBottom-frameTop;
       const actionRailWidth=84, actionRailHeight=108;
-      const spaceRight=editorRight-frameRight;
-      const spaceLeft=frameLeft-editorLeft;
-      const sideFitsVertically=(editorBottom-frameTop)>=actionRailHeight;
+      const spaceRight=editorRight-clippedRight;
+      const spaceLeft=clippedLeft-editorLeft;
+      const sideFitsVertically=(editorBottom-clippedTop)>=actionRailHeight;
       const placeActionsRight=spaceRight>=actionRailWidth+12&&sideFitsVertically;
       const placeActionsLeft=!placeActionsRight&&spaceLeft>=actionRailWidth+12&&sideFitsVertically;
       let actionRailLeft, actionTopLayout, actionTopCrop, actionTopRemove, actionRailMode;
       if(placeActionsRight||placeActionsLeft){
         actionRailMode="vertical";
-        actionRailLeft=placeActionsRight?(frameWidth+8):-actionRailWidth-8;
-        actionTopLayout="0px";actionTopCrop="38px";actionTopRemove="76px";
+        actionRailLeft=placeActionsRight?(clippedLocalRight+8):(clippedLocalLeft-actionRailWidth-8);
+        const railTop=Math.max(clippedLocalTop,Math.min(clippedLocalBottom-actionRailHeight,clippedLocalTop));
+        actionTopLayout=railTop+"px";actionTopCrop=(railTop+38)+"px";actionTopRemove=(railTop+76)+"px";
       }else{
         actionRailMode="horizontal";
         const railWidth=118;
-        const minLeft=editorLeft-frameLeft+4;
-        const maxLeft=editorRight-frameLeft-railWidth-4;
-        actionRailLeft=Math.max(minLeft,Math.min(maxLeft,(frameWidth-railWidth)/2));
-        const minTop=editorTop-frameTop+4;
-        const maxTop=editorBottom-frameTop-38;
-        const railTop=Math.max(minTop,Math.min(maxTop,4));
+        const minLeft=clippedLocalLeft+4;
+        const maxLeft=clippedLocalRight-railWidth-4;
+        actionRailLeft=Math.max(minLeft,Math.min(maxLeft,(clippedLocalLeft+clippedLocalRight-railWidth)/2));
+        const minTop=clippedLocalTop+4;
+        const maxTop=clippedBottom-frameTop-38;
+        const railTop=Math.max(minTop,Math.min(maxTop,clippedLocalTop+4));
         actionTopLayout=railTop+"px";actionTopCrop=railTop+"px";actionTopRemove=railTop+"px";
         miLayoutButton.style.left=actionRailLeft+"px";
         miCropButton.style.left=(actionRailLeft+42)+"px";
