@@ -7166,12 +7166,6 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           {label:"From This Device…",action:()=>{const picker=document.createElement("input");picker.type="file";picker.accept="image/*";picker.onchange=()=>{const file=picker.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{item.src=String(reader.result);syncMiDocumentHtml();setMiWorkStatus("Picture changed — save your project.");};reader.readAsDataURL(file);};picker.click();}},
           {label:"Reset Picture",action:()=>{item.style.filter="";item.style.opacity="1";item.style.clipPath="";item.style.border="";item.style.borderRadius="";syncMiDocumentHtml();updateMiSelectionUI();setMiWorkStatus("Picture formatting reset.");}}
         ]);
-        addMiWordSubmenu("Crop","crop",[
-          {label:"Crop",icon:"crop",action:()=>miCropButton.click()},
-          {label:"Reset Crop",icon:"reset",action:()=>{item.style.clipPath="";item.style.objectFit="contain";syncMiDocumentHtml();updateMiSelectionUI();setMiWorkStatus("Picture crop reset.");}},
-          {label:"Crop to Circle",icon:"circle",action:()=>{item.style.clipPath="circle(50% at 50% 50%)";item.style.objectFit="cover";syncMiDocumentHtml();updateMiSelectionUI();setMiWorkStatus("Picture cropped to circle.");}},
-          {label:"Crop to Rounded Rectangle",icon:"rounded",action:()=>{item.style.clipPath="inset(0 round 14px)";syncMiDocumentHtml();updateMiSelectionUI();setMiWorkStatus("Picture cropped to rounded rectangle.");}}
-        ]);
         const wrapOptions=[
           {label:"In Line with Text",icon:"inline",action:()=>applyMiPictureLayout("inline")},
           {label:"Square",icon:"square",action:()=>applyMiPictureLayout("square")},
@@ -7180,7 +7174,6 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           {label:"Behind Text",icon:"behind",action:()=>applyMiPictureLayout("behind")},
           {label:"In Front of Text",icon:"front",action:()=>applyMiPictureLayout("front")}
         ];
-        addMiWordSubmenu("Layout Options","wrap",wrapOptions);
         addMiWordSubmenu("Picture Style","style",[
           {label:"No Style",action:()=>{item.style.border="";item.style.borderRadius="";item.style.boxShadow="";syncMiDocumentHtml();}},
           {label:"Simple Frame, White",action:()=>{item.style.border="8px solid #fff";item.style.boxShadow="0 1px 4px #0005";syncMiDocumentHtml();}},
@@ -7189,8 +7182,6 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           {label:"Black and White",action:()=>{item.style.filter="grayscale(1)";syncMiDocumentHtml();}},
           {label:"Reset Picture Style",action:()=>{item.style.filter="";item.style.border="";item.style.borderRadius="";item.style.boxShadow="";syncMiDocumentHtml();}}
         ]);
-        addMiWordSubmenu("Wrap Text","wrap",wrapOptions);
-        addMiWordMenuItem("Size and Position…",showMiWordSizeDialog);
         addMiWordMenuItem("Format Picture…",()=>{syncMiPictureRibbon();miPictureRibbon.classList.add("is-active");document.getElementById("miEditorToolbar")?.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});setMiWorkStatus("Picture Format tools are ready in the editor toolbar.");});
       }
       if(selected.length===1){
@@ -7201,7 +7192,11 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         addMiWordMenuItem("Send selected items to Back",()=>{selected.forEach(node=>{node.style.position="relative";node.style.zIndex="0";});syncMiDocumentHtml();setMiWorkStatus("Selected items sent to back.");});
       }
       miWordMenuDivider();
-      addMiWordMenuItem(selected.length>1?"Remove selected items":"Remove",()=>removeMiCommandSelection(selected),"Delete");
+      // Picture removal is available on the Picture Format ribbon; keep the
+      // context-menu Remove command for non-picture and multi-item selections.
+      if(!(selected.length===1&&item.dataset.miDocumentImage==="true")){
+        addMiWordMenuItem(selected.length>1?"Remove selected items":"Remove",()=>removeMiCommandSelection(selected),"Delete");
+      }
       miWordContextMenu.hidden=false;
       const menuRect=miWordContextMenu.getBoundingClientRect();
       const x=Math.max(8,Math.min(event.clientX,window.innerWidth-menuRect.width-8));
