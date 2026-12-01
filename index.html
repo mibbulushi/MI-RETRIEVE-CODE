@@ -7043,10 +7043,23 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         option.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();closeMiWordContextMenu();entry.action();});
         panel.append(option);
       });
-      row.append(trigger,panel);miWordContextMenu.append(row);
-      const show=()=>{document.querySelectorAll(".mi-word-submenu.is-open").forEach(el=>{if(el!==panel)el.classList.remove("is-open");});panel.classList.add("is-open");};
-      trigger.addEventListener("mouseenter",show);trigger.addEventListener("focus",show);trigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();panel.classList.toggle("is-open");});
-      row.addEventListener("mouseleave",()=>panel.classList.remove("is-open"));
+      row.append(trigger);miWordContextMenu.append(row);
+      const hide=()=>{panel.classList.remove("is-open");panel.remove();};
+      const show=()=>{
+        document.querySelectorAll(".mi-word-submenu.is-open").forEach(el=>{if(el!==panel){el.classList.remove("is-open");el.remove();}});
+        if(!panel.isConnected)document.body.append(panel);
+        const anchor=trigger.getBoundingClientRect();
+        panel.style.cssText="position:fixed!important;display:block!important;left:0;top:0;right:auto;bottom:auto;z-index:100005;box-sizing:border-box;width:230px;min-width:190px;max-width:min(260px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:5px;background:linear-gradient(180deg,#fff 0%,#f5f8fc 100%);border:1px solid #9aafc4;border-radius:4px;box-shadow:0 8px 24px rgba(20,45,75,.18),0 1px 3px rgba(0,0,0,.14);";
+        panel.classList.add("is-open");
+        const width=panel.getBoundingClientRect().width,height=panel.getBoundingClientRect().height;
+        const left=Math.min(window.innerWidth-width-8,anchor.right+6);
+        const top=Math.max(8,Math.min(window.innerHeight-height-8,anchor.top));
+        panel.style.left=Math.max(8,left)+"px";panel.style.top=top+"px";
+      };
+      trigger.addEventListener("mouseenter",show);trigger.addEventListener("focus",show);
+      trigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(panel.classList.contains("is-open"))hide();else show();});
+      row.addEventListener("mouseleave",event=>{if(event.relatedTarget!==panel&&!panel.contains(event.relatedTarget))hide();});
+      panel.addEventListener("mouseleave",event=>{if(event.relatedTarget!==trigger&&!trigger.contains(event.relatedTarget))hide();});
     }
     function miWordMenuDivider(){const line=document.createElement("div");line.className="mi-menu-divider";miWordContextMenu.append(line);}
     function showMiWordSizeDialog(){
