@@ -7136,6 +7136,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       if(!miSelectedDocumentItems.has(item))selectMiDocumentItem(item);
       const selected=getMiCommandSelection(item);
       miWordContextMenu.replaceChildren();
+      miWordContextMenu.append(miContextMenuDragHandle);
       addMiWordMenuItem(selected.length>1?"Cut selected items":"Cut",()=>{
         miDocumentClipboard=selected.map(node=>node.cloneNode(true));
         removeMiCommandSelection(selected);
