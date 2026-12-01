@@ -6973,6 +6973,88 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         }
       `;
       document.head.append(flatOptions);
+      /* Apply the final flat style at runtime, after every legacy popup stylesheet. */
+      const miPictureFlatFinal=document.createElement("style");
+      miPictureFlatFinal.id="mi-picture-popup-runtime-flat-final";
+      miPictureFlatFinal.textContent=`
+        #miWordContextMenu,
+        .mi-word-context-menu,
+        #miPictureContextMenu,
+        .mi-word-submenu,
+        .mi-word-submenu.mi-picture-side-submenu{
+          background:#fff!important;
+          color:#263d56!important;
+          border:1px solid #cbd5df!important;
+          border-radius:0!important;
+          box-shadow:none!important;
+          filter:none!important;
+          text-shadow:none!important;
+          animation:none!important;
+          transform:none!important;
+        }
+        #miWordContextMenu,
+        .mi-word-context-menu{z-index:2147483000!important}
+        .mi-word-submenu,
+        .mi-word-submenu.mi-picture-side-submenu{
+          z-index:2147483001!important;
+          box-shadow:none!important;
+          border-radius:0!important;
+        }
+        #miWordContextMenu button,
+        #miWordContextMenu .mi-word-menu-item,
+        #miWordContextMenu .mi-word-submenu-item,
+        .mi-word-context-menu button,
+        .mi-word-context-menu .mi-word-menu-item,
+        .mi-word-context-menu .mi-word-submenu-item,
+        .mi-word-submenu button,
+        .mi-word-submenu .mi-word-submenu-item,
+        .mi-word-submenu-item,
+        #miPictureContextMenu button{
+          appearance:none!important;
+          -webkit-appearance:none!important;
+          background:#fff!important;
+          background-image:none!important;
+          color:#263d56!important;
+          border:1px solid transparent!important;
+          border-radius:0!important;
+          box-shadow:none!important;
+          text-shadow:none!important;
+          filter:none!important;
+          transform:none!important;
+          outline:none!important;
+          font-weight:400!important;
+        }
+        #miWordContextMenu button:hover,
+        #miWordContextMenu button:focus-visible,
+        .mi-word-context-menu button:hover,
+        .mi-word-context-menu button:focus-visible,
+        .mi-word-submenu button:hover,
+        .mi-word-submenu button:focus-visible,
+        #miPictureContextMenu button:hover,
+        #miPictureContextMenu button:focus-visible{
+          background:#edf4fb!important;
+          background-image:none!important;
+          border-color:transparent!important;
+          box-shadow:none!important;
+          outline:none!important;
+          transform:none!important;
+        }
+        #miWordContextMenu button:active,
+        .mi-word-context-menu button:active,
+        .mi-word-submenu button:active,
+        #miPictureContextMenu button:active{
+          background:#e6eff8!important;
+          box-shadow:none!important;
+          transform:none!important;
+        }
+        #miWordContextMenu .mi-word-submenu-row>.mi-word-menu-item{
+          background:#fff!important;
+          border:1px solid transparent!important;
+          border-radius:0!important;
+          box-shadow:none!important;
+        }
+      `;
+      document.head.append(miPictureFlatFinal);
     }
 
     const miContextMenuDragHandle=document.createElement("div");
