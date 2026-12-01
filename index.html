@@ -7080,6 +7080,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     function closeMiWordContextMenu(){miWordContextMenu.hidden=true;document.querySelectorAll(".mi-word-submenu").forEach(panel=>panel.remove());}
     function addMiWordMenuItem(label,action,shortcut){
       const button=document.createElement("button");button.type="button";button.className="mi-word-menu-item";
+      ["appearance","-webkit-appearance","background","background-image","border","border-radius","box-shadow","filter","text-shadow","transform","outline"].forEach((p)=>button.style.setProperty(p,p==="border"?"1px solid transparent":p==="background"?"#fff":p==="border-radius"?"0":"none","important"));
       const lower=label.toLowerCase();
       const iconKey=lower.includes("cut")?"cut":lower.includes("copy")?"copy":lower.includes("paste")?"paste":lower.includes("crop")?"crop":lower.includes("wrap")||lower.includes("layout")?"wrap":lower.includes("size")||lower.includes("position")?"size":lower.includes("front")?"front":lower.includes("back")?"back":lower.includes("remove")?"remove":lower.includes("style")?"style":lower.includes("picture")?"picture":"generic";
       const paths={cut:'<path d="M6 6l12 12M18 6L6 18"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/>',copy:'<rect x="8" y="8" width="11" height="12" rx="1.5"/><path d="M15 5H5v12"/>',paste:'<path d="M9 5h6l1 2h3v13H5V7h3z"/><path d="M9 5a3 3 0 0 1 6 0M8 12h8M8 16h6"/>',crop:'<path d="M7 2v11a2 2 0 0 0 2 2h9M2 7h11a2 2 0 0 1 2 2v9"/>',wrap:'<rect x="3" y="3.5" width="6.5" height="6" rx=".8"/><path d="M12 4.5h5M12 7.5h5M3 13h14M3 16.5h10"/>',size:'<rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M10 4v16"/>',front:'<rect x="3" y="8" width="11" height="11" rx="1"/><rect x="10" y="4" width="11" height="11" rx="1"/>',back:'<rect x="10" y="4" width="11" height="11" rx="1"/><rect x="3" y="8" width="11" height="11" rx="1"/>',remove:'<path d="M4.5 6h11M7 6V4h6v2M6.5 6.5l.7 10h5.6l.7-10M9 9v5M11 9v5"/>',style:'<path d="M4 19L16.5 6.5a2.1 2.1 0 0 1 3 3L7 22H4zM14 9l3 3"/>',picture:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="8" cy="9" r="1.5"/><path d="M4 18l5-5 3 3 3-4 5 6"/>',generic:'<circle cx="12" cy="12" r="8"/>'};
@@ -7094,6 +7095,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     function addMiWordSubmenu(label,iconName,items){
       const row=document.createElement("div");row.className="mi-word-submenu-row";
       const trigger=document.createElement("button");trigger.type="button";trigger.className="mi-word-menu-item";
+      ["appearance","-webkit-appearance","background","background-image","border","border-radius","box-shadow","filter","text-shadow","transform","outline"].forEach((p)=>trigger.style.setProperty(p,p==="border"?"1px solid transparent":p==="background"?"#fff":p==="border-radius"?"0":"none","important"));
       const icon=document.createElement("span");icon.className="mi-word-menu-icon";
       const paths={crop:'<path d="M7 2v11a2 2 0 0 0 2 2h9M2 7h11a2 2 0 0 1 2 2v9"/>',wrap:'<rect x="3" y="3.5" width="6.5" height="6" rx=".8"/><path d="M12 4.5h5M12 7.5h5M3 13h14M3 16.5h10"/>',style:'<path d="M4 19L16.5 6.5a2.1 2.1 0 0 1 3 3L7 22H4zM14 9l3 3"/>',picture:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="8" cy="9" r="1.5"/><path d="M4 18l5-5 3 3 3-4 5 6"/>'};
       icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[iconName]||paths.picture)+'</svg>';
@@ -7102,6 +7104,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       trigger.append(icon,name,arrow);
       const isPictureSideSubmenu=label==="Change Picture"||label==="Picture Style";
       const panel=document.createElement("div");panel.className="mi-word-submenu";
+      ["background","background-image","border","border-radius","box-shadow","filter","text-shadow","transform"].forEach((p)=>panel.style.setProperty(p,p==="border"?"1px solid #cbd5df":p==="background"?"#fff":p==="border-radius"?"0":"none","important"));
       if(isPictureSideSubmenu){
         panel.classList.add("mi-picture-side-submenu");
         panel.style.setProperty("position","fixed","important");
@@ -7117,6 +7120,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       }
       items.forEach(entry=>{
         const option=document.createElement("button");option.type="button";option.className="mi-word-submenu-item";
+        ["appearance","-webkit-appearance","background","background-image","border","border-radius","box-shadow","filter","text-shadow","transform","outline"].forEach((p)=>option.style.setProperty(p,p==="border"?"1px solid transparent":p==="background"?"#fff":p==="border-radius"?"0":"none","important"));
         if(entry.icon){
           const glyph=document.createElement("span");glyph.className="mi-word-submenu-glyph";
           const glyphPaths={
@@ -7308,6 +7312,9 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         addMiWordMenuItem(selected.length>1?"Remove selected items":"Remove",()=>removeMiCommandSelection(selected),"Delete");
       }
       miWordContextMenu.hidden=false;
+      miWordContextMenu.querySelectorAll("button").forEach(button=>{
+        ["appearance","-webkit-appearance","background","background-image","border","border-radius","box-shadow","filter","text-shadow","transform","outline"].forEach(p=>button.style.setProperty(p,p==="border"?"1px solid transparent":p==="background"?"#fff":p==="border-radius"?"0":"none","important"));
+      });
       const menuRect=miWordContextMenu.getBoundingClientRect();
       /* Anchor the context menu beside the selected object, never over it. */
       const objectRect=item.getBoundingClientRect();
