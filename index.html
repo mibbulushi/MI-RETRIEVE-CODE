@@ -7019,6 +7019,18 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       const arrow=document.createElement("span");arrow.className="mi-word-menu-arrow";arrow.textContent="›";
       trigger.append(icon,name,arrow);
       const panel=document.createElement("div");panel.className="mi-word-submenu";
+      if(label==="Change Picture"||label==="Picture Style"){
+        row.style.setProperty("display","block","important");
+        row.style.setProperty("width","100%","important");
+        panel.style.setProperty("position","static","important");
+        panel.style.setProperty("box-sizing","border-box","important");
+        panel.style.setProperty("display","none","important");
+        panel.style.setProperty("width","130px","important");
+        panel.style.setProperty("min-width","130px","important");
+        panel.style.setProperty("max-width","130px","important");
+        panel.style.setProperty("margin","2px 0 5px","important");
+        panel.style.setProperty("overflow-x","hidden","important");
+      }
       items.forEach(entry=>{
         const option=document.createElement("button");option.type="button";option.className="mi-word-submenu-item";
         if(entry.icon){
@@ -7047,10 +7059,11 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       // Keep the submenu inside its menu row. Detaching it to document.body
       // caused mouseleave to close it before its options could be clicked.
       row.append(panel);
-      const hide=()=>{panel.classList.remove("is-open");};
+      const hide=()=>{panel.classList.remove("is-open");if(label==="Change Picture"||label==="Picture Style")panel.style.setProperty("display","none","important");};
       const show=()=>{
         document.querySelectorAll(".mi-word-submenu.is-open").forEach(el=>{if(el!==panel)el.classList.remove("is-open");});
         panel.classList.add("is-open");
+        if(label==="Change Picture"||label==="Picture Style")panel.style.setProperty("display","block","important");
       };
       trigger.addEventListener("mouseenter",show);
       trigger.addEventListener("focus",show);
