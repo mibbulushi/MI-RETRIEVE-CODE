@@ -6995,7 +6995,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       syncMiDocumentHtml();
       setMiWorkStatus(valid.length+" selected item(s) removed — save your project.");
     }
-    function closeMiWordContextMenu(){miWordContextMenu.hidden=true;}
+    function closeMiWordContextMenu(){miWordContextMenu.hidden=true;document.querySelectorAll(".mi-word-submenu").forEach(panel=>panel.remove());}
     function addMiWordMenuItem(label,action,shortcut){
       const button=document.createElement("button");button.type="button";button.className="mi-word-menu-item";
       const lower=label.toLowerCase();
@@ -7222,7 +7222,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         event.stopImmediatePropagation();
       }
     },true);
-    document.addEventListener("pointerdown",event=>{if(!miWordContextMenu.contains(event.target))closeMiWordContextMenu();});
+    document.addEventListener("pointerdown",event=>{if(!miWordContextMenu.contains(event.target)&&!event.target.closest?.(".mi-word-submenu"))closeMiWordContextMenu();});
     document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMiWordContextMenu();});
     miDocumentEditor.addEventListener("pointerdown",event=>{
       if(event.button!==0||!(event.ctrlKey||event.metaKey||event.shiftKey))return;
@@ -10963,6 +10963,61 @@ body{transition:padding-left 0s!important}
     max-width:calc(100vw - 16px)!important;
     max-height:calc(100vh - 16px)!important;
   }
+}
+/* Word-like picture context menu: clean white surface, light-blue accents, aligned commands. */
+.mi-word-context-menu{
+  width:286px!important;min-width:260px!important;max-width:min(320px,calc(100vw - 16px))!important;
+  max-height:calc(100vh - 16px)!important;overflow-x:hidden!important;overflow-y:auto!important;
+  padding:4px!important;background:#fff!important;color:#242424!important;
+  border:1px solid #8b8b8b!important;border-radius:0!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.22)!important;
+  font:13px/1.25 "Segoe UI",Arial,sans-serif!important;
+}
+.mi-word-context-menu .mi-word-menu-item{
+  display:grid!important;grid-template-columns:28px minmax(0,1fr) 74px!important;
+  min-height:29px!important;padding:3px 8px 3px 5px!important;column-gap:8px!important;
+  border:1px solid transparent!important;border-radius:0!important;background:#fff!important;
+  color:#222!important;font:13px/1.25 "Segoe UI",Arial,sans-serif!important;
+}
+.mi-word-context-menu .mi-word-menu-item:hover,
+.mi-word-context-menu .mi-word-menu-item:focus-visible{
+  background:#eaf3fc!important;border-color:#c5d9ed!important;outline:none!important;
+}
+.mi-word-context-menu .mi-word-menu-icon{grid-column:1!important;width:28px!important;color:#405a74!important}
+.mi-word-context-menu .mi-word-menu-label{grid-column:2!important;white-space:nowrap!important}
+.mi-word-context-menu .mi-word-menu-shortcut,
+.mi-word-context-menu .mi-word-menu-arrow{
+  grid-column:3!important;justify-self:end!important;min-width:0!important;
+  padding-left:4px!important;color:#626d78!important;font:12px/1.2 "Segoe UI",Arial,sans-serif!important;
+}
+.mi-word-context-menu .mi-menu-divider{
+  height:1px!important;margin:4px 4px 4px 36px!important;background:#d8dfe7!important;
+}
+/* Submenus are positioned beside the arrow in document.body, so style them independently. */
+.mi-word-submenu{
+  position:fixed!important;box-sizing:border-box!important;width:230px!important;min-width:190px!important;
+  max-width:min(260px,calc(100vw - 16px))!important;max-height:calc(100vh - 16px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  padding:4px!important;background:#fff!important;color:#222!important;
+  border:1px solid #8b8b8b!important;border-radius:0!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.22)!important;
+  font:13px/1.25 "Segoe UI",Arial,sans-serif!important;
+}
+.mi-word-submenu-item{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  box-sizing:border-box!important;width:100%!important;min-height:29px!important;
+  padding:4px 8px!important;border:1px solid transparent!important;border-radius:0!important;
+  background:#fff!important;color:#222!important;text-align:left!important;
+  font:13px/1.25 "Segoe UI",Arial,sans-serif!important;cursor:default!important;
+}
+.mi-word-submenu-item:hover,.mi-word-submenu-item:focus-visible{
+  background:#eaf3fc!important;border-color:#c5d9ed!important;outline:none!important;
+}
+.mi-word-submenu-glyph{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 27px!important;width:27px!important;height:21px!important;color:#405a74!important}
+.mi-word-submenu-glyph svg{width:19px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.45!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+@media(max-width:420px){
+  .mi-word-context-menu{width:calc(100vw - 16px)!important;min-width:0!important;max-width:calc(100vw - 16px)!important}
+  .mi-word-submenu{width:min(230px,calc(100vw - 16px))!important;min-width:0!important}
 }
 </style>
 
