@@ -6466,7 +6466,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     const miMovableSelector = '[data-mi-document-image="true"],[data-mi-attached-file="true"],[data-mi-document-video="true"],video,iframe';
     const miSelectionUI = document.createElement("div");
     miSelectionUI.className = "mi-word-selection-ui";
-    miSelectionUI.style.cssText = "position:fixed;z-index:2147483647;display:none;pointer-events:none;box-sizing:border-box;border:1px solid #2878cf;";
+    miSelectionUI.style.cssText = "position:absolute;z-index:1;display:none;pointer-events:none;box-sizing:border-box;border:1px solid #2878cf;";
     const miHandleNames = ["nw","n","ne","e","se","s","sw","w"];
     const miHandles = {};
     miHandleNames.forEach(name => {
@@ -6733,9 +6733,14 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     makeMiPopupMovable(miCropPanel,miCropPanelDragHandle);
     makeMiPopupMovable(miCropMenu,miCropMenuDragHandle);
     makeMiPopupMovable(miLayoutMenu,miLayoutMenuDragHandle);
-    // Keep editor controls outside contenteditable so they never become document content.
-    // A fixed overlay uses the same viewport coordinates returned by getBoundingClientRect().
-    document.body.append(miSelectionUI);
+    // Keep the selection UI in a dedicated fixed clipping viewport that matches
+    // the visible white document page. This clips only the selection UI at the
+    // page edges; it does not change the picture, editor, Status Bar, or Toggle Bar.
+    const miSelectionClip=document.createElement("div");
+    miSelectionClip.className="mi-word-selection-clip";
+    miSelectionClip.style.cssText="position:fixed;z-index:2147483647;display:none;overflow:hidden;pointer-events:none;box-sizing:border-box;";
+    miSelectionClip.append(miSelectionUI);
+    document.body.append(miSelectionClip);
     function syncMiDocumentHtml(){
       $("content").value=miDocumentEditor.innerHTML;
       scheduleMiLocalDraftSave();
@@ -6774,20 +6779,19 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         miSelectionUI.style.display="none";
         return;
       }
+      // The outer fixed layer is exactly the visible inner page viewport.
+      // overflow:hidden clips the border and resize handles reliably, including
+      // at the top and bottom edges and at every editor zoom level.
+      miSelectionClip.style.display="block";
+      miSelectionClip.style.left=editorLeft+"px";
+      miSelectionClip.style.top=editorTop+"px";
+      miSelectionClip.style.width=Math.max(0,editorRight-editorLeft)+"px";
+      miSelectionClip.style.height=Math.max(0,editorBottom-editorTop)+"px";
       miSelectionUI.style.display="block";
-      miSelectionUI.style.left=visibleLeft+"px";
-      miSelectionUI.style.top=visibleTop+"px";
+      miSelectionUI.style.left=(visibleLeft-editorLeft)+"px";
+      miSelectionUI.style.top=(visibleTop-editorTop)+"px";
       miSelectionUI.style.width=visibleWidth+"px";
       miSelectionUI.style.height=visibleHeight+"px";
-      // Clip the complete selection UI to the visible document viewport.
-      // The editor is a scroll container, so also respect the browser viewport
-      // when the selected picture touches or crosses any visible edge.
-      const clipTop=Math.max(0,editorTop-visibleTop,-visibleTop);
-      const clipRight=Math.max(0,visibleRight-editorRight,visibleRight-window.innerWidth);
-      const clipBottom=Math.max(0,visibleBottom-editorBottom,visibleBottom-window.innerHeight);
-      const clipLeft=Math.max(0,editorLeft-visibleLeft,-visibleLeft);
-      miSelectionUI.style.clipPath="inset("+clipTop+"px "+clipRight+"px "+clipBottom+"px "+clipLeft+"px)";
-      miSelectionUI.style.webkitClipPath=miSelectionUI.style.clipPath;
       // Keep the three picture actions OUTSIDE the picture.
       // Use a vertical rail beside the picture when possible. If the picture is
       // too small or fills the editor width, move the controls into a compact
