@@ -6738,7 +6738,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     // page edges; it does not change the picture, editor, Status Bar, or Toggle Bar.
     const miSelectionClip=document.createElement("div");
     miSelectionClip.className="mi-word-selection-clip";
-    miSelectionClip.style.cssText="position:fixed;z-index:2147483647;display:none;overflow:hidden;clip-path:inset(0);contain:paint;pointer-events:none;box-sizing:border-box;";
+    miSelectionClip.style.cssText="position:fixed;z-index:2147482500;display:none;overflow:hidden;clip-path:inset(0);contain:paint;pointer-events:none;box-sizing:border-box;";
     miSelectionClip.append(miSelectionUI);
     document.body.append(miSelectionClip);
     function syncMiDocumentHtml(){
