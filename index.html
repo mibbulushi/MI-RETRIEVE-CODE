@@ -6779,39 +6779,53 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         miSelectionUI.style.display="none";
         return;
       }
-      // The outer fixed layer is exactly the visible inner page viewport.
-      // overflow:hidden clips the border and resize handles reliably, including
-      // at the top and bottom edges and at every editor zoom level.
+      // Clip the selection frame itself to the visible editor viewport.
+      // This keeps the outline and all eight handles inside the page even when
+      // the selected picture extends beyond an editor edge.
+      const frameLeft=Math.max(visibleLeft,editorLeft);
+      const frameTop=Math.max(visibleTop,editorTop);
+      const frameRight=Math.min(visibleRight,editorRight);
+      const frameBottom=Math.min(visibleBottom,editorBottom);
+      const frameWidth=Math.max(0,frameRight-frameLeft);
+      const frameHeight=Math.max(0,frameBottom-frameTop);
+      if(frameWidth<=0||frameHeight<=0){
+        miSelectionClip.style.display="none";
+        miSelectionUI.style.display="none";
+        return;
+      }
       miSelectionClip.style.display="block";
       miSelectionClip.style.left=editorLeft+"px";
       miSelectionClip.style.top=editorTop+"px";
       miSelectionClip.style.width=Math.max(0,editorRight-editorLeft)+"px";
       miSelectionClip.style.height=Math.max(0,editorBottom-editorTop)+"px";
       miSelectionUI.style.display="block";
-      miSelectionUI.style.left=(visibleLeft-editorLeft)+"px";
-      miSelectionUI.style.top=(visibleTop-editorTop)+"px";
-      miSelectionUI.style.width=visibleWidth+"px";
-      miSelectionUI.style.height=visibleHeight+"px";
-      // Keep the three picture actions OUTSIDE the picture.
-      // Use a vertical rail beside the picture when possible. If the picture is
-      // too small or fills the editor width, move the controls into a compact
-      // horizontal rail above/below it instead of letting them overlap.
+      miSelectionUI.style.left=(frameLeft-editorLeft)+"px";
+      miSelectionUI.style.top=(frameTop-editorTop)+"px";
+      miSelectionUI.style.width=frameWidth+"px";
+      miSelectionUI.style.height=frameHeight+"px";
+      // Keep action controls within the visible page viewport. Use a side rail
+      // only when the full rail fits; otherwise place a compact row inside the
+      // visible selection area and clamp it to the editor edges.
       const actionRailWidth=84, actionRailHeight=108;
-      const spaceRight=editorRight-visibleRight;
-      const spaceLeft=visibleLeft-editorLeft;
-      const placeActionsRight=spaceRight>=actionRailWidth+12;
-      const placeActionsLeft=!placeActionsRight&&spaceLeft>=actionRailWidth+12;
+      const spaceRight=editorRight-frameRight;
+      const spaceLeft=frameLeft-editorLeft;
+      const sideFitsVertically=(editorBottom-frameTop)>=actionRailHeight;
+      const placeActionsRight=spaceRight>=actionRailWidth+12&&sideFitsVertically;
+      const placeActionsLeft=!placeActionsRight&&spaceLeft>=actionRailWidth+12&&sideFitsVertically;
       let actionRailLeft, actionTopLayout, actionTopCrop, actionTopRemove, actionRailMode;
       if(placeActionsRight||placeActionsLeft){
         actionRailMode="vertical";
-        actionRailLeft=placeActionsRight?(visibleRight-visibleLeft+8):-actionRailWidth-8;
+        actionRailLeft=placeActionsRight?(frameWidth+8):-actionRailWidth-8;
         actionTopLayout="0px";actionTopCrop="38px";actionTopRemove="76px";
       }else{
         actionRailMode="horizontal";
-        const railWidth=126;
-        actionRailLeft=Math.max(editorLeft-visibleLeft+8,Math.min((editorRight-visibleLeft)-railWidth-8,(visibleWidth-railWidth)/2));
-        const roomAbove=visibleTop-editorTop, roomBelow=editorBottom-visibleBottom;
-        const railTop=visibleHeight+8;
+        const railWidth=118;
+        const minLeft=editorLeft-frameLeft+4;
+        const maxLeft=editorRight-frameLeft-railWidth-4;
+        actionRailLeft=Math.max(minLeft,Math.min(maxLeft,(frameWidth-railWidth)/2));
+        const minTop=editorTop-frameTop+4;
+        const maxTop=editorBottom-frameTop-38;
+        const railTop=Math.max(minTop,Math.min(maxTop,4));
         actionTopLayout=railTop+"px";actionTopCrop=railTop+"px";actionTopRemove=railTop+"px";
         miLayoutButton.style.left=actionRailLeft+"px";
         miCropButton.style.left=(actionRailLeft+42)+"px";
