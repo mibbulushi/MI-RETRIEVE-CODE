@@ -7557,12 +7557,14 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
       try{target.setPointerCapture(event.pointerId);}catch(_){ }
       const editorRect=miDocumentEditor.getBoundingClientRect();
       const itemRect=target.getBoundingClientRect();
+      const editorScaleX=miDocumentEditor.offsetWidth?editorRect.width/miDocumentEditor.offsetWidth:1;
+      const editorScaleY=miDocumentEditor.offsetHeight?editorRect.height/miDocumentEditor.offsetHeight:1;
       const borderLeft=parseFloat(getComputedStyle(miDocumentEditor).borderLeftWidth)||0;
       const borderTop=parseFloat(getComputedStyle(miDocumentEditor).borderTopWidth)||0;
       miMoveState={
-        item:target,x:event.clientX,y:event.clientY,
-        startLeft:Math.max(0,itemRect.left-editorRect.left-borderLeft+miDocumentEditor.scrollLeft),
-        startTop:Math.max(0,itemRect.top-editorRect.top-borderTop+miDocumentEditor.scrollTop),
+        item:target,x:event.clientX,y:event.clientY,editorScaleX,editorScaleY,
+        startLeft:Math.max(0,(itemRect.left-editorRect.left)/Math.max(.01,editorScaleX)-borderLeft+miDocumentEditor.scrollLeft),
+        startTop:Math.max(0,(itemRect.top-editorRect.top)/Math.max(.01,editorScaleY)-borderTop+miDocumentEditor.scrollTop),
         moved:false,positioned:false,pointerId:event.pointerId
       };
     });
@@ -7585,11 +7587,13 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         // picture to stop short of the right and bottom edges.
         // Measure the rendered picture width (not its untransformed layout width)
         // so the right-edge limit matches the visible edge exactly.
-        const renderedItemWidth=st.item.getBoundingClientRect().width;
-        const maxLeft=Math.max(0,miDocumentEditor.clientWidth-renderedItemWidth-1);
-        const maxTop=Math.max(0,miDocumentEditor.scrollHeight-st.item.offsetHeight-2);
-        const left=Math.max(0,Math.min(maxLeft,st.startLeft+event.clientX-st.x));
-        const top=Math.max(0,Math.min(maxTop,st.startTop+event.clientY-st.y));
+        const itemLayoutWidth=st.item.offsetWidth;
+        const maxLeft=Math.max(0,miDocumentEditor.clientWidth-itemLayoutWidth);
+        const maxTop=Math.max(0,miDocumentEditor.scrollHeight-st.item.offsetHeight);
+        const deltaX=(event.clientX-st.x)/Math.max(.01,st.editorScaleX||1);
+        const deltaY=(event.clientY-st.y)/Math.max(.01,st.editorScaleY||1);
+        const left=Math.max(0,Math.min(maxLeft,st.startLeft+deltaX));
+        const top=Math.max(0,Math.min(maxTop,st.startTop+deltaY));
         st.item.style.left=Math.round(left)+"px";
         st.item.style.top=Math.round(top)+"px";
         st.item.classList.add("mi-document-item-dragging");
@@ -11522,3 +11526,16 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 .mi-word-submenu{isolation:isolate!important;}
 </style>
 
+
+<style id="mi-document-full-width-and-scaled-drag-fix">
+/* Keep document content at the full available stage width rather than a narrow fixed paper width. */
+#miDocumentEditor,
+.mi-word-stage[data-view-mode="print"] #miDocumentEditor{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:32px 24px!important;box-sizing:border-box!important;
+}
+#miDocumentEditor img[data-mi-document-image="true"],
+#miDocumentEditor [data-mi-document-image="true"]{
+  max-width:100%!important;box-sizing:border-box!important;
+}
+</style>
