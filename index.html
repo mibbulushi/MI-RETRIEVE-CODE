@@ -11528,14 +11528,17 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 
 
 <style id="mi-document-full-width-and-scaled-drag-fix">
-/* Keep document content at the full available stage width rather than a narrow fixed paper width. */
+/* Expand the editing stage and typed content as well as pictures. */
+.mi-word-stage{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
 #miDocumentEditor,
-.mi-word-stage[data-view-mode="print"] #miDocumentEditor{
-  width:100%!important;max-width:none!important;min-width:0!important;
-  margin:0!important;padding:32px 24px!important;box-sizing:border-box!important;
+.mi-word-stage[data-view-mode="print"] #miDocumentEditor,
+.mi-word-stage[data-view-mode="web"] #miDocumentEditor,
+.mi-word-stage[data-view-mode="read"] #miDocumentEditor{
+ display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;padding:20px 16px!important;box-sizing:border-box!important;
 }
+#miDocumentEditor p,#miDocumentEditor div,#miDocumentEditor section,
+#miDocumentEditor blockquote,#miDocumentEditor li{max-width:none!important;box-sizing:border-box!important}
 #miDocumentEditor img[data-mi-document-image="true"],
-#miDocumentEditor [data-mi-document-image="true"]{
-  max-width:100%!important;box-sizing:border-box!important;
-}
+#miDocumentEditor [data-mi-document-image="true"]{max-width:100%!important;box-sizing:border-box!important}
 </style>
