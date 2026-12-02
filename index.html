@@ -11625,3 +11625,84 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   #miProjectWorkStatus{bottom:0!important;}
 }
 </style>
+
+
+<style id="mi-ruler-clean-sharp-refinement">
+/* Clean, precise Word-style ruler: visual-only refinement; existing controls remain unchanged. */
+#miHorizontalRuler.mi-horizontal-ruler{
+  height:36px!important;
+  min-height:36px!important;
+  box-sizing:border-box!important;
+  padding:0 12px!important;
+  margin:0!important;
+  position:relative!important;
+  overflow:hidden!important;
+  border:1px solid #c5cfdb!important;
+  border-bottom:1px solid #aebbc9!important;
+  border-radius:2px 2px 0 0!important;
+  background:linear-gradient(180deg,#ffffff 0%,#f7f9fc 52%,#edf1f6 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+#miHorizontalRuler .mi-ruler-scale{
+  height:100%!important;
+  width:100%!important;
+  position:relative!important;
+  background-image:repeating-linear-gradient(to right,#52657b 0,#52657b 1px,transparent 1px,transparent 12.5%)!important;
+  background-size:100% 13px!important;
+  background-position:left top!important;
+  background-repeat:repeat-x!important;
+}
+#miHorizontalRuler .mi-ruler-scale:before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  pointer-events:none!important;
+  background:repeating-linear-gradient(to right,transparent 0,transparent calc(1.5625% - .5px),#a8b5c4 calc(1.5625% - .5px),#a8b5c4 1.5625%,transparent 1.5625%,transparent 3.125%)!important;
+  opacity:.9!important;
+}
+#miHorizontalRuler .mi-ruler-margin-zone{
+  top:0!important;
+  height:7px!important;
+  background:linear-gradient(90deg,#e5ebf2 0%,#e5ebf2 12.5%,#ffffff 12.5%,#ffffff 87.5%,#e5ebf2 87.5%,#e5ebf2 100%)!important;
+  border-bottom:1px solid #d6dee8!important;
+}
+#miHorizontalRuler .mi-ruler-number{
+  top:15px!important;
+  font:500 11px/14px "Segoe UI",Arial,sans-serif!important;
+  letter-spacing:0!important;
+  color:#35485e!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.9)!important;
+  white-space:nowrap!important;
+}
+#miHorizontalRuler .mi-ruler-marker{
+  width:10px!important;
+  height:9px!important;
+  border:0!important;
+  border-radius:1px!important;
+  background:#246eae!important;
+  box-shadow:0 1px 2px rgba(27,53,80,.35)!important;
+  filter:none!important;
+}
+#miHorizontalRuler .mi-ruler-first{top:8px!important}
+#miHorizontalRuler .mi-ruler-left{top:19px!important}
+#miHorizontalRuler .mi-ruler-right{top:8px!important}
+#miHorizontalRuler .mi-ruler-marker:focus-visible{
+  outline:2px solid #174f86!important;
+  outline-offset:2px!important;
+}
+#miRulerToggle[aria-pressed="true"]{
+  background:#eaf3fc!important;
+  border-color:#9ebbd8!important;
+  color:#185a91!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)!important;
+}
+@media(max-width:650px){
+  #miHorizontalRuler.mi-horizontal-ruler{
+    height:34px!important;
+    min-height:34px!important;
+    padding-left:8px!important;
+    padding-right:8px!important;
+  }
+  #miHorizontalRuler .mi-ruler-number{font-size:10px!important}
+}
+</style>
