@@ -5316,6 +5316,17 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
 @keyframes miAnimPulse{0%{opacity:.35;transform:scale(.96)}60%{opacity:1;transform:scale(1.025)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#miDocumentEditor .mi-animated-object{animation:none!important}}
 </style>
+<style id="mi-word-horizontal-ruler">
+.mi-horizontal-ruler{height:27px;margin:0 0 0 0;padding:0 16px;background:#f7f9fc;border:1px solid #c7d0dc;border-bottom:0;box-sizing:border-box;overflow:hidden;user-select:none}
+.mi-horizontal-ruler[hidden]{display:none!important}
+.mi-ruler-scale{position:relative;height:100%;width:100%;background:repeating-linear-gradient(to right,#75869a 0,#75869a 1px,transparent 1px,transparent 12.5%);background-size:12.5% 100%;background-repeat:repeat-x}
+.mi-ruler-scale:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0,transparent calc(3.125% - 1px),#b1bdca calc(3.125% - 1px),#b1bdca 3.125%,transparent 3.125%,transparent 6.25%);opacity:.9}
+.mi-ruler-number{position:absolute;top:1px;transform:translateX(-50%);font:10px/12px "Segoe UI",Arial,sans-serif;color:#44566a}
+.mi-ruler-number:first-child{transform:none}
+.mi-ruler-number:last-child{transform:translateX(-100%)}
+#miRulerToggle[aria-pressed="true"]{background:#e8f1fb!important;border-color:#9db8d5!important;color:#185a91!important}
+@media(max-width:650px){.mi-horizontal-ruler{padding-left:8px;padding-right:8px}}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -5480,6 +5491,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
               <button type="button" class="secondary mi-format-icon" data-mi-align="justifyCenter" title="Center (Ctrl+E)" aria-label="Center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M7 9h10M4 13h16M7 17h10M4 21h16"/></svg></button>
               <button type="button" class="secondary mi-format-icon" data-mi-align="justifyFull" title="Justify (Ctrl+J)" aria-label="Justify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h16M4 13h16M4 17h16M4 21h16"/></svg></button>
             </div>
+            <button type="button" id="miRulerToggle" class="secondary mi-format-icon" aria-pressed="false" title="Show or hide the document ruler">Ruler</button>
             <div id="miPictureRibbon" class="mi-picture-ribbon" aria-label="Picture Format tools">
             <div class="mi-ribbon-group">
               <button type="button" data-mi-ribbon="crop" title="Crop picture"><svg class="mi-ribbon-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v12a2 2 0 0 0 2 2h10M2 6h12a2 2 0 0 1 2 2v10"/><path d="M6 6h8v8"/></svg><span>Crop</span></button>
@@ -5500,6 +5512,19 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
             </div>
           </div>
           <div class="mi-main-textbox-frame">
+            <div id="miHorizontalRuler" class="mi-horizontal-ruler" aria-hidden="true" hidden>
+              <div class="mi-ruler-scale" aria-hidden="true">
+                <span class="mi-ruler-number" style="left:0%">0</span>
+                <span class="mi-ruler-number" style="left:12.5%">1</span>
+                <span class="mi-ruler-number" style="left:25%">2</span>
+                <span class="mi-ruler-number" style="left:37.5%">3</span>
+                <span class="mi-ruler-number" style="left:50%">4</span>
+                <span class="mi-ruler-number" style="left:62.5%">5</span>
+                <span class="mi-ruler-number" style="left:75%">6</span>
+                <span class="mi-ruler-number" style="left:87.5%">7</span>
+                <span class="mi-ruler-number" style="left:100%">8</span>
+              </div>
+            </div>
             <div id="miDocumentEditor" class="mi-document-editor" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="sentences" role="textbox" aria-label="Project document" aria-multiline="true"></div>
             <div id="miStatusGroup">
               <div id="miProjectWorkStatus" class="mi-work-status" role="status" aria-live="polite"><span class="mi-work-dot"></span><span id="miProjectWorkStatusText">Ready — your project is not saved yet.</span></div>
@@ -11349,6 +11374,20 @@ body{transition:padding-left 0s!important}
   padding:4px 8px!important;
 }
 </style>
+<script id="mi-word-ruler-toggle">
+(function(){
+ const btn=document.getElementById("miRulerToggle");
+ const ruler=document.getElementById("miHorizontalRuler");
+ if(!btn||!ruler)return;
+ btn.addEventListener("click",function(){
+  const show=ruler.hidden;
+  ruler.hidden=!show;
+  ruler.setAttribute("aria-hidden",String(!show));
+  btn.setAttribute("aria-pressed",String(show));
+  btn.textContent=show?"Ruler ✓":"Ruler";
+ });
+})();
+</script>
 </body>
 </html>
 
