@@ -7227,13 +7227,32 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
     }
     function removeMiCommandSelection(items){
       const valid=items.filter(node=>miDocumentEditor.contains(node));
-      valid.forEach(node=>node.remove());
+      /* Use the browser's editing command so object removal is added to the
+         contenteditable undo history instead of bypassing it with node.remove(). */
+      if(valid.length){
+        miDocumentEditor.focus();
+        valid.forEach(node=>{
+          if(!miDocumentEditor.contains(node))return;
+          try{
+            const range=document.createRange();
+            range.selectNode(node);
+            const selection=window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            document.execCommand("delete",false,null);
+          }catch(error){}
+          /* Fallback only if the browser did not remove the selected object. */
+          if(miDocumentEditor.contains(node))node.remove();
+        });
+        const selection=window.getSelection();
+        if(selection)selection.removeAllRanges();
+      }
       miSelectedDocumentItems.clear();
       miSelectedDocumentItem=null;
       miSelectionUI.style.display="none";
       miPictureRibbon.classList.remove("is-active");
       syncMiDocumentHtml();
-      setMiWorkStatus(valid.length+" selected item(s) removed — save your project.");
+      setMiWorkStatus(valid.length+" selected item(s) removed — Ctrl+Z can undo the removal.");
     }
     function closeMiWordContextMenu(){miWordContextMenu.hidden=true;document.querySelectorAll(".mi-word-submenu").forEach(panel=>panel.remove());}
     function addMiWordMenuItem(label,action,shortcut){
