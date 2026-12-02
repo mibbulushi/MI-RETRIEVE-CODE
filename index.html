@@ -11528,7 +11528,7 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 
 
 <style id="mi-document-full-width-and-scaled-drag-fix">
- /* Correct the right-edge gap in the document canvas for text and pictures. */
+ /* Keep the text area at the page's right edge without changing nested layout/alignment. */
  .mi-word-stage{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;padding-right:0!important}
  #miDocumentEditor,
  .mi-word-stage[data-view-mode="print"] #miDocumentEditor,
@@ -11536,11 +11536,10 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
  .mi-word-stage[data-view-mode="read"] #miDocumentEditor{
   display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
   margin:0!important;padding:20px 0 20px 16px!important;box-sizing:border-box!important;
-  overflow-x:hidden!important;
  }
- #miDocumentEditor p,#miDocumentEditor div,#miDocumentEditor section,
- #miDocumentEditor blockquote,#miDocumentEditor li{
-  width:auto!important;max-width:none!important;box-sizing:border-box!important;
+ #miDocumentEditor>p,#miDocumentEditor>div,#miDocumentEditor>section,
+ #miDocumentEditor>blockquote,#miDocumentEditor>li{
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
  }
  #miDocumentEditor img[data-mi-document-image="true"],
  #miDocumentEditor [data-mi-document-image="true"]{max-width:100%!important;box-sizing:border-box!important}
