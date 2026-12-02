@@ -11706,3 +11706,118 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   #miHorizontalRuler .mi-ruler-number{font-size:10px!important}
 }
 </style>
+
+
+<style id="mi-ruler-embossed-finish">
+/* Raised, precision-finished document ruler. Visual styling only; ruler behavior is unchanged. */
+#miHorizontalRuler.mi-horizontal-ruler{
+  height:46px!important;
+  min-height:46px!important;
+  box-sizing:border-box!important;
+  position:relative!important;
+  overflow:hidden!important;
+  margin:0!important;
+  padding:0 12px!important;
+  border:1px solid #9eacbc!important;
+  border-top-color:#aebccc!important;
+  border-bottom-color:#8999ab!important;
+  border-radius:3px 3px 1px 1px!important;
+  background:linear-gradient(180deg,#fdfefe 0%,#f1f5f9 22%,#e5ebf2 100%)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 2px 3px rgba(255,255,255,.72),
+    inset 0 -2px 3px rgba(91,111,134,.18),
+    0 2px 4px rgba(35,52,72,.20)!important;
+}
+#miHorizontalRuler.mi-horizontal-ruler:after{
+  content:""!important;
+  position:absolute!important;
+  left:1px!important;
+  right:1px!important;
+  top:1px!important;
+  height:1px!important;
+  background:rgba(255,255,255,.95)!important;
+  pointer-events:none!important;
+}
+#miHorizontalRuler .mi-ruler-scale{
+  position:relative!important;
+  width:100%!important;
+  height:100%!important;
+  background:
+    repeating-linear-gradient(to right,#52677e 0,#52677e 1px,transparent 1px,transparent 12.5%) left top/100% 13px repeat-x!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+#miHorizontalRuler .mi-ruler-scale:before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  pointer-events:none!important;
+  background:repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(1.5625% - .5px),
+    #a0afbf calc(1.5625% - .5px),
+    #a0afbf 1.5625%,
+    transparent 1.5625%,
+    transparent 3.125%
+  )!important;
+  opacity:1!important;
+}
+#miHorizontalRuler .mi-ruler-margin-zone{
+  top:0!important;
+  height:8px!important;
+  background:linear-gradient(90deg,#dce5ef 0%,#e8eef5 12.5%,#fff 12.5%,#fff 87.5%,#e8eef5 87.5%,#dce5ef 100%)!important;
+  border-bottom:1px solid #cbd6e2!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+#miHorizontalRuler .mi-ruler-number{
+  top:14px!important;
+  font:600 11px/14px "Segoe UI",Arial,sans-serif!important;
+  letter-spacing:.05px!important;
+  color:#293e55!important;
+  text-shadow:0 1px 0 #fff,0 -1px 0 rgba(180,193,207,.22)!important;
+  white-space:nowrap!important;
+}
+#miHorizontalRuler .mi-ruler-marker{
+  width:11px!important;
+  height:9px!important;
+  border:1px solid #1d5d96!important;
+  border-radius:1px!important;
+  background:linear-gradient(180deg,#72b5ed 0%,#347fbf 48%,#1c5f9c 100%)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.72),
+    0 1px 1px rgba(20,43,67,.42),
+    0 0 0 1px rgba(255,255,255,.45)!important;
+  filter:none!important;
+  touch-action:none!important;
+}
+#miHorizontalRuler .mi-ruler-first{top:27px!important}
+#miHorizontalRuler .mi-ruler-left{top:36px!important}
+#miHorizontalRuler .mi-ruler-right{top:27px!important}
+#miHorizontalRuler .mi-ruler-marker:hover{
+  background:linear-gradient(180deg,#91c9f5 0%,#438fce 48%,#1f68a7 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 1px 2px rgba(20,43,67,.48),0 0 0 1px rgba(255,255,255,.6)!important;
+}
+#miHorizontalRuler .mi-ruler-marker:focus-visible{
+  outline:2px solid #174f86!important;
+  outline-offset:2px!important;
+}
+#miRulerToggle[aria-pressed="true"]{
+  background:linear-gradient(180deg,#f7fbff 0%,#e2eef9 100%)!important;
+  border-color:#8eaccb!important;
+  color:#164f82!important;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(32,65,99,.16)!important;
+}
+@media(max-width:650px){
+  #miHorizontalRuler.mi-horizontal-ruler{
+    height:44px!important;
+    min-height:44px!important;
+    padding-left:8px!important;
+    padding-right:8px!important;
+  }
+  #miHorizontalRuler .mi-ruler-number{font-size:10px!important}
+  #miHorizontalRuler .mi-ruler-first,
+  #miHorizontalRuler .mi-ruler-right{top:26px!important}
+  #miHorizontalRuler .mi-ruler-left{top:35px!important}
+}
+</style>
