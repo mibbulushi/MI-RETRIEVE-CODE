@@ -5327,7 +5327,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
 #miRulerToggle[aria-pressed="true"]{background:#e8f1fb!important;border-color:#9db8d5!important;color:#185a91!important}
 @media(max-width:650px){.mi-horizontal-ruler{padding-left:8px;padding-right:8px}}
 </style>
-</head>
+\n<style id="mi-office-ruler-refinement">\n.mi-horizontal-ruler{height:42px!important;padding:0 12px!important;background:linear-gradient(#fbfcfe,#eef2f7)!important;border:1px solid #b9c5d3!important;border-bottom:1px solid #aab7c7!important;border-radius:3px 3px 0 0!important;box-shadow:inset 0 1px #fff!important;overflow:visible!important;position:relative!important;z-index:2!important}.mi-ruler-scale{height:100%!important;background:repeating-linear-gradient(to right,#63758a 0,#63758a 1px,transparent 1px,transparent 12.5%)!important;background-size:12.5% 14px!important;background-position:top!important;background-repeat:repeat-x!important}.mi-ruler-scale:before{background:repeating-linear-gradient(to right,transparent 0,transparent calc(1.5625% - 1px),#aeb9c7 calc(1.5625% - 1px),#aeb9c7 1.5625%,transparent 1.5625%,transparent 3.125%)!important;opacity:1!important}.mi-ruler-number{top:15px!important;font:11px/14px "Segoe UI",Arial,sans-serif!important;font-weight:500!important;color:#42556c!important}.mi-ruler-margin-zone{position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(90deg,#dce5ef 0%,#dce5ef 12.5%,#fff 12.5%,#fff 87.5%,#dce5ef 87.5%,#dce5ef 100%);border-bottom:1px solid #d1dae5;pointer-events:none}.mi-ruler-marker{position:absolute;z-index:4;width:12px;height:12px;padding:0;border:0!important;background:#2878bd!important;box-shadow:0 1px 2px #63758a!important;cursor:ew-resize!important;touch-action:none!important}.mi-ruler-first{top:13px;left:12.5%;clip-path:polygon(0 0,100% 0,50% 100%);transform:translateX(-50%)}.mi-ruler-left{top:25px;left:12.5%;clip-path:polygon(0 0,100% 0,50% 100%);transform:translateX(-50%)}.mi-ruler-right{top:13px;left:87.5%;clip-path:polygon(50% 0,0 100%,100% 100%);transform:translateX(-50%)}.mi-ruler-marker:focus-visible{outline:2px solid #0b57a4!important;outline-offset:2px!important}@media(max-width:650px){.mi-horizontal-ruler{padding-left:8px!important;padding-right:8px!important}}\n</style>\n</head>
 <body>
   <div id="top"></div>
   <button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar" data-tooltip="Collapse sidebar"><svg class="sidebar-toggle-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4" width="17" height="16" rx="2.5"></rect><path d="M9 4.5v15"></path></svg></button>
@@ -5513,16 +5513,12 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           </div>
           <div class="mi-main-textbox-frame">
             <div id="miHorizontalRuler" class="mi-horizontal-ruler" aria-hidden="true" hidden>
-              <div class="mi-ruler-scale" aria-hidden="true">
-                <span class="mi-ruler-number" style="left:0%">0</span>
-                <span class="mi-ruler-number" style="left:12.5%">1</span>
-                <span class="mi-ruler-number" style="left:25%">2</span>
-                <span class="mi-ruler-number" style="left:37.5%">3</span>
-                <span class="mi-ruler-number" style="left:50%">4</span>
-                <span class="mi-ruler-number" style="left:62.5%">5</span>
-                <span class="mi-ruler-number" style="left:75%">6</span>
-                <span class="mi-ruler-number" style="left:87.5%">7</span>
-                <span class="mi-ruler-number" style="left:100%">8</span>
+              <div class="mi-ruler-scale" aria-label="Word-style horizontal ruler, eight inches">
+                <div class="mi-ruler-margin-zone" aria-hidden="true"></div>
+                <div class="mi-ruler-numbers" aria-hidden="true"><span class="mi-ruler-number" style="left:0%">0</span><span class="mi-ruler-number" style="left:12.5%">1</span><span class="mi-ruler-number" style="left:25%">2</span><span class="mi-ruler-number" style="left:37.5%">3</span><span class="mi-ruler-number" style="left:50%">4</span><span class="mi-ruler-number" style="left:62.5%">5</span><span class="mi-ruler-number" style="left:75%">6</span><span class="mi-ruler-number" style="left:87.5%">7</span><span class="mi-ruler-number" style="left:100%">8</span></div>
+                <button type="button" class="mi-ruler-marker mi-ruler-first" data-ruler-marker="first" aria-label="Adjust first-line indent" title="First-line indent"></button>
+                <button type="button" class="mi-ruler-marker mi-ruler-left" data-ruler-marker="left" aria-label="Adjust paragraph left indent" title="Left indent"></button>
+                <button type="button" class="mi-ruler-marker mi-ruler-right" data-ruler-marker="right" aria-label="Adjust paragraph right indent" title="Right indent"></button>
               </div>
             </div>
             <div id="miDocumentEditor" class="mi-document-editor" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="sentences" role="textbox" aria-label="Project document" aria-multiline="true"></div>
@@ -11407,7 +11403,7 @@ body{transition:padding-left 0s!important}
  });
 })();
 </script>
-</body>
+\n<script id="mi-office-ruler-indent-controls">\n(function(){const ruler=document.getElementById("miHorizontalRuler"),editor=document.getElementById("miDocumentEditor");if(!ruler||!editor)return;let active=null;function block(){const sel=window.getSelection();let n=sel&&sel.anchorNode;if(n&&n.nodeType===3)n=n.parentElement;return n&&editor.contains(n)?(n.closest("p,li,blockquote,h1,h2,h3,h4,h5,h6,div")||editor):editor}function read(el,key){return parseFloat(el.style[key])||0}ruler.querySelectorAll("[data-ruler-marker]").forEach(marker=>{marker.addEventListener("pointerdown",e=>{if(ruler.hidden)return;e.preventDefault();marker.setPointerCapture(e.pointerId);active={marker,kind:marker.dataset.rulerMarker,startX:e.clientX,para:block(),left:read(block(),"marginLeft"),right:read(block(),"marginRight"),first:read(block(),"textIndent"),width:editor.clientWidth||800};});marker.addEventListener("pointermove",e=>{if(!active||active.marker!==marker)return;const dx=e.clientX-active.startX,scale=active.width/8,kind=active.kind,p=active.para;if(kind==="left"){p.style.marginLeft=Math.max(0,active.left+dx)+"px";p.style.textIndent=Math.min(0,active.first)+"px";}else if(kind==="first"){p.style.textIndent=active.first+dx+"px";}else{p.style.marginRight=Math.max(0,active.right-dx)+"px";}marker.style.left=Math.max(0,Math.min(100,parseFloat(marker.style.left||marker.offsetLeft/ruler.clientWidth*100)+(dx/Math.max(1,ruler.clientWidth)*100)))+"%";active.startX=e.clientX;});marker.addEventListener("pointerup",()=>{if(active&&active.marker===marker){active=null;if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted with the ruler. Save your project to keep the change.");}});marker.addEventListener("pointercancel",()=>active=null);});})();\n</script>\n</body>
 </html>
 
 
