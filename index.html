@@ -10621,65 +10621,7 @@ body.sidebar-collapsed .sidebar-toggle{left:75px!important}
 })();
 </script>
 
-<style id="mi-fixed-bottom-ready-zoom-row">
-/* Keep the Ready row anchored to the requested left/right edges while its contents adapt to page zoom. */
-#miProjectWorkStatus{
-  position:fixed!important;
-  left:266px!important;
-  right:24px!important;
-  bottom:0!important;
-  width:auto!important;
-  min-width:0!important;
-  max-width:calc(100vw - 290px)!important;
-  display:flex!important;
-  align-items:center!important;
-  box-sizing:border-box!important;
-  color:#26364a!important;
-  background:#edf3f9!important;
-  border:1px solid #c8d7e7!important;
-  border-radius:8px!important;
-  box-shadow:0 -1px 5px rgba(35,55,78,.10)!important;
-  z-index:9999!important;
-  margin:0!important;
-  gap:9px!important;
-}
-#miProjectWorkStatus .mi-work-dot{
-  background:#27945f!important;
-  box-shadow:0 0 0 3px rgba(39,148,95,.14)!important;
-}
-#miProjectWorkStatus.is-working,
-#miProjectWorkStatus.is-saved,
-#miProjectWorkStatus.is-error{
-  color:#26364a!important;
-  background:#edf3f9!important;
-  border-color:#c8d7e7!important;
-}
-#miProjectWorkStatus.is-working .mi-work-dot{background:#f2c66d!important;}
-#miProjectWorkStatus.is-saved .mi-work-dot{background:#72d6a0!important;}
-#miProjectWorkStatus.is-error .mi-work-dot{background:#ff918b!important;}
-#miProjectWorkStatus #miProjectWorkStatusText{color:#26364a!important;}
-#miProjectWorkStatus #miProjectWorkStatusText{
-  flex:1 1 180px!important;
-  min-width:0!important;
-  overflow-wrap:anywhere!important;
-}
-#miProjectWorkStatus .mi-document-viewbar{
-  flex:0 1 auto!important;
-  min-width:0!important;
-  max-width:100%!important;
-  flex-wrap:wrap!important;
-  justify-content:flex-end!important;
-}
-#miProjectWorkStatus .mi-document-zoom{
-  flex:0 1 auto!important;
-  min-width:0!important;
-  flex-wrap:wrap!important;
-}
-@media(max-width:900px){
-  #miProjectWorkStatus{gap:6px!important;padding:8px 9px!important;}
-  #miProjectWorkStatus #miProjectWorkStatusText{flex-basis:120px!important;}
-}
-</style>
+
 
 <style id="mi-collapsed-toggle-next-to-logo">
 /* Put the collapsed sidebar toggle directly beside the MI mark, on the same row. */
@@ -10868,117 +10810,8 @@ body.sidebar-collapsed .sidebar .brand:before{
 }
 </style>
 
-<style id="mi-status-row-orange-position">
-/* Compact status strip: align its left edge to the blue guide and keep its lower edge on the marked baseline. */
-#miProjectWorkStatus{
-  position:fixed!important;
-  top:auto!important;
-  bottom:26px!important;
-  /* Safe first-paint fallback: reserve the full row width before JS measures the editor frame. */
-  left:97px!important;
-  right:24px!important;
-  width:auto!important;
-  max-width:none!important;
-  min-width:0!important;
-  height:26px!important;
-  min-height:26px!important;
-  max-height:26px!important;
-  padding:0 6px!important;
-  margin:0!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-flow:row nowrap!important;
-  align-items:center!important;
-  overflow:hidden!important;
-  z-index:9999!important;
-}
-#miProjectWorkStatusText{
-  flex:1 1 0!important;
-  min-width:0!important;
-  overflow:hidden!important;
-  white-space:nowrap!important;
-  text-overflow:ellipsis!important;
-  line-height:20px!important;
-}
-#miProjectWorkStatus .mi-work-dot{flex:0 0 7px!important;width:7px!important;height:7px!important;}
-#miProjectWorkStatus .mi-document-viewbar,
-#miProjectWorkStatus .mi-document-zoom{
-  flex:0 1 auto!important;
-  min-width:0!important;
-  max-height:24px!important;
-  align-items:center!important;
-  flex-wrap:nowrap!important;
-  gap:3px!important;
-}
-#miProjectWorkStatus .mi-document-viewbar button,
-#miProjectWorkStatus .mi-document-zoom button{
-  height:22px!important;
-  min-height:22px!important;
-  max-height:22px!important;
-  padding-top:0!important;
-  padding-bottom:0!important;
-}
-#miProjectWorkStatus .mi-document-zoom .mi-zoom-slider{height:16px!important;}
-@media(max-width:760px){
-  #miProjectWorkStatus{bottom:12px!important;height:26px!important;min-height:26px!important;max-height:26px!important;padding:0 5px!important;}
-}
-</style>
-<script id="mi-status-row-follow-document-frame">
-(function(){
-  function init(){
-    const row=document.getElementById("miProjectWorkStatus");
-    const frame=document.querySelector(".mi-main-textbox-frame");
-    if(!row||!frame)return;
-    let pending=false;
-    let tracking=false;
-    function align(){
-      pending=false;
-      const rect=frame.getBoundingClientRect();
-      if(!rect.width)return;
-      const collapsed=document.body.classList.contains("sidebar-collapsed");
-      /* Keep the entire status/control group attached to the editor frame
-         throughout the sidebar animation, not only after it has finished. */
-      const left=Math.max(0,rect.left);
-      const right=Math.max(0,window.innerWidth-rect.right);
-      row.style.setProperty("left",left+"px","important");
-      row.style.setProperty("right",right+"px","important");
-      row.style.setProperty("width","auto","important");
-      row.classList.add("mi-status-position-ready");
-    }
-    function schedule(){
-      if(pending)return;
-      pending=true;
-      requestAnimationFrame(align);
-    }
-    function trackTransition(){
-      if(tracking)return;
-      tracking=true;
-      let frames=0;
-      function follow(){
-        align();
-        frames++;
-        if(frames<36)requestAnimationFrame(follow);
-        else tracking=false;
-      }
-      requestAnimationFrame(follow);
-    }
-    schedule();
-    window.addEventListener("resize",schedule,{passive:true});
-    /* Reposition synchronously at the moment the sidebar starts changing.
-       Waiting for requestAnimationFrame here lets the fixed row briefly remain
-       at its old/default left edge, which looks like a jump or overflow. */
-    document.body.addEventListener("transitionend",function(){align();schedule();},true);
-    document.body.addEventListener("transitionrun",function(){align();trackTransition();},true);
-    new MutationObserver(function(){
-      align();
-      trackTransition();
-    }).observe(document.body,{attributes:true,attributeFilter:["class"]});
-    if(window.ResizeObserver)new ResizeObserver(function(){schedule();}).observe(frame);
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
-  else init();
-})();
-</script>
+
+
 
 <style id="mi-status-row-single-group">
 /* Treat the message, view buttons, and zoom controls as one compact status-bar group. */
@@ -11076,15 +10909,7 @@ body.sidebar-collapsed .sidebar .brand:before{
 }
 </style>
 
-<style id="mi-status-row-hide-until-positioned">
-/* Prevent a first-paint flash at the fallback left edge during hard refresh. */
-#miProjectWorkStatus:not(.mi-status-position-ready){
-  visibility:hidden!important;
-}
-#miProjectWorkStatus.mi-status-position-ready{
-  visibility:visible!important;
-}
-</style>
+
 
 <style id="mi-sidebar-toggle-layout-stability">
 /* Keep the workspace from stretching during the sidebar open/close transition.
@@ -11601,4 +11426,28 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
  }
  #miDocumentEditor img[data-mi-document-image="true"],
  #miDocumentEditor [data-mi-document-image="true"]{max-width:100%!important;box-sizing:border-box!important}
+</style>
+
+
+<style id="mi-status-row-final-normal-flow-repair">
+/* Final correction: status row stays in the status group directly after the document editor.
+   Do not pin it to the viewport or move it with frame-measuring JavaScript. */
+#miStatusGroup > #miProjectWorkStatus{
+  position:relative!important;
+  inset:auto!important;
+  left:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  top:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:26px!important;
+  max-height:none!important;
+  margin:0!important;
+  align-self:stretch!important;
+  visibility:visible!important;
+  z-index:1!important;
+}
 </style>
