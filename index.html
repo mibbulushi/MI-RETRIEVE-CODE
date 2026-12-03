@@ -12010,7 +12010,7 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 </style>
 
 <style id="mi-ruler-and-editor-same-frame-width">
-/* Keep the document editor unchanged; set the ruler to the requested compact 120px width. */
+/* One shared responsive page width: ruler and editor always have identical outer edges. */
 .mi-main-textbox-frame{
   display:block!important;
   width:100%!important;
@@ -12020,12 +12020,12 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 }
 #miHorizontalRuler.mi-horizontal-ruler{
   display:block!important;
-  width:120px!important;
-  inline-size:120px!important;
-  min-width:120px!important;
-  max-width:120px!important;
+  width:100%!important;
+  inline-size:100%!important;
+  min-width:0!important;
+  max-width:816px!important;
   margin:0 auto!important;
-  flex:0 0 120px!important;
+  flex:none!important;
   box-sizing:border-box!important;
 }
 #miHorizontalRuler .mi-ruler-scale{
@@ -12037,9 +12037,11 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 }
 #miDocumentEditor.mi-document-editor{
   display:block!important;
-  width:min(100%,816px)!important;
+  width:100%!important;
+  inline-size:100%!important;
   max-width:816px!important;
   min-width:0!important;
+  margin:0 auto!important;
   box-sizing:border-box!important;
 }
 </style>
