@@ -5333,11 +5333,9 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
 </style>
 
 <style id="mi-ruler-width-70px-requested">
-/* Remove the fixed 70px setting: ruler follows the editor/page frame responsively. */
-#miHorizontalRuler.mi-horizontal-ruler{width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:auto!important;flex:1 1 auto!important;align-self:stretch!important;box-sizing:border-box!important;}
+/* Responsive ruler: use the existing page frame; do not turn the frame into a flex layout. */
+#miHorizontalRuler.mi-horizontal-ruler{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;flex:0 0 100%!important;box-sizing:border-box!important;}
 #miHorizontalRuler .mi-ruler-scale{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;}
-.mi-main-textbox-frame{display:flex!important;flex-direction:column!important;align-items:stretch!important;}
-#miDocumentEditor.mi-document-editor{align-self:stretch!important;}
 </style>
 </head>
 <body>
