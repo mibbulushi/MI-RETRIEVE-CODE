@@ -11591,6 +11591,32 @@ body{transition:padding-left 0s!important}
 
 
 
+
+<style id="mi-ruler-compact-height-final">
+/* Reduce ruler height only; keep its width and zoom synchronization unchanged. */
+#miHorizontalRuler.mi-horizontal-ruler{
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  box-sizing:border-box!important;
+}
+#miHorizontalRuler .mi-ruler-number{
+  top:9px!important;
+  font-size:10px!important;
+  line-height:12px!important;
+}
+#miHorizontalRuler .mi-ruler-first,
+#miHorizontalRuler .mi-ruler-right{top:17px!important}
+#miHorizontalRuler .mi-ruler-left{top:24px!important}
+@media(max-width:650px){
+  #miHorizontalRuler.mi-horizontal-ruler{
+    height:34px!important;
+    min-height:34px!important;
+    max-height:34px!important;
+  }
+}
+</style>
+
 </body>
 </html>
 
