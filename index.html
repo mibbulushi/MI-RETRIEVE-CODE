@@ -11421,14 +11421,14 @@ body{transition:padding-left 0s!important}
 
 
 <style id="mi-ruler-page-width-only">
-/* Match ruler width to its document frame; do not use a fixed paper width. */
+/* Set ruler to 600px while keeping it inside a narrower document frame. */
 #miHorizontalRuler.mi-horizontal-ruler{
   display:block!important;
-  width:100%!important;
+  width:600px!important;
   max-width:100%!important;
   min-width:0!important;
-  margin-left:0!important;
-  margin-right:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
   box-sizing:border-box!important;
 }
 #miHorizontalRuler .mi-ruler-scale{
