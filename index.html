@@ -11916,3 +11916,21 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   filter:brightness(.94) saturate(1.05)!important;
 }
 </style>
+
+<style id="mi-ruler-final-width-400">
+/* Final width rule: placed after earlier ruler styling so previous visual overrides cannot restore a larger width. */
+#miHorizontalRuler.mi-horizontal-ruler{
+  width:400px!important;
+  inline-size:400px!important;
+  max-width:400px!important;
+  min-width:0!important;
+  flex:0 0 400px!important;
+  margin-inline:auto!important;
+  box-sizing:border-box!important;
+}
+#miHorizontalRuler .mi-ruler-scale{
+  width:100%!important;
+  inline-size:100%!important;
+  box-sizing:border-box!important;
+}
+</style>
