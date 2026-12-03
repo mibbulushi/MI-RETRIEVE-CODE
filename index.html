@@ -11421,26 +11421,21 @@ body{transition:padding-left 0s!important}
 
 
 <style id="mi-ruler-page-width-only">
-/* Keep the ruler within the Word document page width; this patch changes width only. */
+/* Match ruler width to its document frame; do not use a fixed paper width. */
 #miHorizontalRuler.mi-horizontal-ruler{
   display:block!important;
-  width:min(100%,816px)!important;
-  max-width:816px!important;
+  width:100%!important;
+  max-width:100%!important;
   min-width:0!important;
-  margin-left:auto!important;
-  margin-right:auto!important;
+  margin-left:0!important;
+  margin-right:0!important;
   box-sizing:border-box!important;
 }
 #miHorizontalRuler .mi-ruler-scale{
   width:100%!important;
   max-width:100%!important;
+  min-width:0!important;
   box-sizing:border-box!important;
-}
-@media(max-width:650px){
-  #miHorizontalRuler.mi-horizontal-ruler{
-    width:100%!important;
-    max-width:100%!important;
-  }
 }
 </style>
 
