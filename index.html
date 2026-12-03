@@ -11907,7 +11907,7 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 </style>
 
 <style id="mi-ruler-and-editor-same-frame-width">
-/* Match the ruler and editable page to the exact same frame width. No fixed pixel width. */
+/* Set the ruler to the requested 150px and center it; keep the document page full-width. */
 .mi-main-textbox-frame{
   width:100%!important;
   max-width:100%!important;
@@ -11916,12 +11916,12 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 }
 #miHorizontalRuler.mi-horizontal-ruler{
   display:block!important;
-  width:100%!important;
-  inline-size:100%!important;
-  max-width:100%!important;
-  min-width:0!important;
-  margin:0!important;
-  flex:0 0 100%!important;
+  width:150px!important;
+  inline-size:150px!important;
+  max-width:150px!important;
+  min-width:150px!important;
+  margin-inline:auto!important;
+  flex:0 0 150px!important;
   box-sizing:border-box!important;
 }
 #miHorizontalRuler .mi-ruler-scale{
