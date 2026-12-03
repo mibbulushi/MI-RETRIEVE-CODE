@@ -11422,8 +11422,111 @@ body{transition:padding-left 0s!important}
 </script>
 
 <script id="mi-office-ruler-indent-controls">
-(function(){const ruler=document.getElementById("miHorizontalRuler"),editor=document.getElementById("miDocumentEditor");if(!ruler||!editor)return;let active=null;function block(){const sel=window.getSelection();let n=sel&&sel.anchorNode;if(n&&n.nodeType===3)n=n.parentElement;return n&&editor.contains(n)?(n.closest("p,li,blockquote,h1,h2,h3,h4,h5,h6,div")||editor):editor}function read(el,key){return parseFloat(el.style[key])||0}ruler.querySelectorAll("[data-ruler-marker]").forEach(marker=>{marker.addEventListener("pointerdown",e=>{if(ruler.hidden)return;e.preventDefault();marker.setPointerCapture(e.pointerId);active={marker,kind:marker.dataset.rulerMarker,startX:e.clientX,para:block(),left:read(block(),"marginLeft"),right:read(block(),"marginRight"),first:read(block(),"textIndent"),width:editor.clientWidth||800};});marker.addEventListener("pointermove",e=>{if(!active||active.marker!==marker)return;const dx=e.clientX-active.startX,scale=active.width/8,kind=active.kind,p=active.para;if(kind==="left"){p.style.marginLeft=Math.max(0,active.left+dx)+"px";p.style.textIndent=Math.min(0,active.first)+"px";}else if(kind==="first"){p.style.textIndent=active.first+dx+"px";}else{p.style.marginRight=Math.max(0,active.right-dx)+"px";}marker.style.left=Math.max(0,Math.min(100,parseFloat(marker.style.left||marker.offsetLeft/ruler.clientWidth*100)+(dx/Math.max(1,ruler.clientWidth)*100)))+"%";active.startX=e.clientX;});marker.addEventListener("pointerup",()=>{if(active&&active.marker===marker){active=null;if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted with the ruler. Save your project to keep the change.");}});marker.addEventListener("pointercancel",()=>active=null);});})();
-</scripyle>
+(function(){
+  const ruler=document.getElementById("miHorizontalRuler");
+  const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
+  const editor=document.getElementById("miDocumentEditor");
+  if(!ruler||!scale||!editor)return;
+  let active=null;
+  const markers={
+    first:ruler.querySelector('[data-ruler-marker="first"]'),
+    left:ruler.querySelector('[data-ruler-marker="left"]'),
+    right:ruler.querySelector('[data-ruler-marker="right"]')
+  };
+  function selectedBlock(){
+    const selection=window.getSelection();
+    let node=selection&&selection.anchorNode;
+    if(node&&node.nodeType===Node.TEXT_NODE)node=node.parentElement;
+    if(!node||!editor.contains(node))return editor;
+    return node.closest("p,li,blockquote,h1,h2,h3,h4,h5,h6,div")||editor;
+  }
+  function number(value){const parsed=parseFloat(value);return Number.isFinite(parsed)?parsed:0;}
+  function metrics(paragraph){
+    const style=getComputedStyle(paragraph);
+    return {
+      left:number(style.marginLeft),
+      right:number(style.marginRight),
+      first:number(style.textIndent)
+    };
+  }
+  function placeMarkers(paragraph){
+    const values=metrics(paragraph);
+    const width=Math.max(1,editor.clientWidth);
+    const leftBase=12.5;
+    const rightBase=87.5;
+    if(markers.left)markers.left.style.left=Math.max(0,Math.min(100,leftBase+values.left/width*100))+"%";
+    if(markers.first)markers.first.style.left=Math.max(0,Math.min(100,leftBase+(values.left+values.first)/width*100))+"%";
+    if(markers.right)markers.right.style.left=Math.max(0,Math.min(100,rightBase-values.right/width*100))+"%";
+  }
+  Object.values(markers).forEach(marker=>{
+    if(!marker)return;
+    marker.addEventListener("pointerdown",event=>{
+      if(ruler.hidden)return;
+      event.preventDefault();
+      const paragraph=selectedBlock();
+      const values=metrics(paragraph);
+      active={
+        marker,
+        kind:marker.dataset.rulerMarker,
+        paragraph,
+        startX:event.clientX,
+        startLeft:values.left,
+        startRight:values.right,
+        startFirst:values.first,
+        editorWidth:Math.max(1,editor.clientWidth),
+        rulerWidth:Math.max(1,scale.clientWidth)
+      };
+      marker.setPointerCapture(event.pointerId);
+    });
+    marker.addEventListener("pointermove",event=>{
+      if(!active||active.marker!==marker)return;
+      const dx=(event.clientX-active.startX)*(active.editorWidth/active.rulerWidth);
+      const paragraph=active.paragraph;
+      if(active.kind==="left"){
+        paragraph.style.marginLeft=Math.max(0,active.startLeft+dx)+"px";
+        paragraph.style.textIndent=active.startFirst+"px";
+      }else if(active.kind==="first"){
+        paragraph.style.textIndent=(active.startFirst+dx)+"px";
+      }else if(active.kind==="right"){
+        paragraph.style.marginRight=Math.max(0,active.startRight-dx)+"px";
+      }
+      placeMarkers(paragraph);
+    });
+    function finish(){
+      if(!active||active.marker!==marker)return;
+      const paragraph=active.paragraph;
+      active=null;
+      const content=document.getElementById("content");
+      if(content)content.value=editor.innerHTML;
+      if(typeof window.setMiWorkStatus==="function"){
+        window.setMiWorkStatus("Paragraph indent adjusted with the ruler. Save your project to keep the change.");
+      }
+      placeMarkers(paragraph);
+    }
+    marker.addEventListener("pointerup",finish);
+    marker.addEventListener("pointercancel",finish);
+    marker.addEventListener("lostpointercapture",finish);
+    marker.addEventListener("keydown",event=>{
+      if(!["ArrowLeft","ArrowRight"].includes(event.key))return;
+      event.preventDefault();
+      const paragraph=selectedBlock();
+      const step=event.shiftKey?10:2;
+      const direction=event.key==="ArrowRight"?1:-1;
+      const values=metrics(paragraph);
+      if(marker.dataset.rulerMarker==="left")paragraph.style.marginLeft=Math.max(0,values.left+direction*step)+"px";
+      else if(marker.dataset.rulerMarker==="first")paragraph.style.textIndent=(values.first+direction*step)+"px";
+      else paragraph.style.marginRight=Math.max(0,values.right-direction*step)+"px";
+      placeMarkers(paragraph);
+      const content=document.getElementById("content");
+      if(content)content.value=editor.innerHTML;
+      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted with the ruler. Save your project to keep the change.");
+    });
+  });
+  editor.addEventListener("keyup",()=>placeMarkers(selectedBlock()));
+  editor.addEventListener("mouseup",()=>placeMarkers(selectedBlock()));
+  editor.addEventListener("focus",()=>placeMarkers(selectedBlock()));
+})();
+</script>
 
 
 
@@ -11907,7 +12010,7 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 </style>
 
 <style id="mi-ruler-and-editor-same-frame-width">
-/* Keep ruler and document editor exactly aligned to the same responsive frame. */
+/* Keep the document editor unchanged; set the ruler to the requested compact 120px width. */
 .mi-main-textbox-frame{
   display:block!important;
   width:100%!important;
@@ -11917,12 +12020,12 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 }
 #miHorizontalRuler.mi-horizontal-ruler{
   display:block!important;
-  width:100%!important;
-  inline-size:100%!important;
-  max-width:100%!important;
-  min-width:0!important;
-  margin:0!important;
-  flex:none!important;
+  width:120px!important;
+  inline-size:120px!important;
+  min-width:120px!important;
+  max-width:120px!important;
+  margin:0 auto!important;
+  flex:0 0 120px!important;
   box-sizing:border-box!important;
 }
 #miHorizontalRuler .mi-ruler-scale{
@@ -11934,9 +12037,8 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 }
 #miDocumentEditor.mi-document-editor{
   display:block!important;
-  width:100%!important;
-  inline-size:100%!important;
-  max-width:100%!important;
+  width:min(100%,816px)!important;
+  max-width:816px!important;
   min-width:0!important;
   box-sizing:border-box!important;
 }
