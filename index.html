@@ -10404,6 +10404,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
         const zoomOut=document.createElement("button");
         zoomOut.type="button";zoomOut.className="mi-zoom-step";zoomOut.textContent="−";
         zoomOut.setAttribute("aria-label","Zoom out");zoomOut.title="Zoom out";
+        const ruler=document.getElementById("miHorizontalRuler");
         function setDocumentZoom(value){
           const next=Math.max(50,Math.min(200,Math.round(Number(value)/10)*10));
           const oldZoom=(Number(editor.style.zoom)||100/100);
@@ -10427,6 +10428,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
           zoomSlider.value=String(next);
           zoomValue.textContent=next+"%";
           editor.style.zoom=String(next/100);
+          if(ruler)ruler.style.zoom=String(next/100);
           const newRect=editor.getBoundingClientRect();
           if(anchor&&anchor.isConnected&&oldAnchorTop!==null){
             const newAnchorRect=anchor.getBoundingClientRect();
