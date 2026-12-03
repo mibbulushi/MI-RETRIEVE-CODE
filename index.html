@@ -11420,24 +11420,7 @@ body{transition:padding-left 0s!important}
 </scripyle>
 
 
-<style id="mi-ruler-page-width-only">
-/* Set ruler to 400px while keeping it inside a narrower document frame. */
-#miHorizontalRuler.mi-horizontal-ruler{
-  display:block!important;
-  width:400px!important;
-  max-width:100%!important;
-  min-width:0!important;
-  margin-left:auto!important;
-  margin-right:auto!important;
-  box-sizing:border-box!important;
-}
-#miHorizontalRuler .mi-ruler-scale{
-  width:100%!important;
-  max-width:100%!important;
-  min-width:0!important;
-  box-sizing:border-box!important;
-}
-</style>
+
 
 </body>
 </html>
@@ -11917,19 +11900,32 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 }
 </style>
 
-<style id="mi-ruler-responsive-to-page-frame">
-/* Ruler follows the same textbox/page frame width and flexes with its layout. */
+<style id="mi-ruler-and-editor-same-frame-width">
+/* Match the ruler and editable page to the exact same frame width. No fixed pixel width. */
+.mi-main-textbox-frame{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
 #miHorizontalRuler.mi-horizontal-ruler{
   display:block!important;
   width:100%!important;
   inline-size:100%!important;
   max-width:100%!important;
   min-width:0!important;
-  flex:1 1 100%!important;
   margin:0!important;
+  flex:0 0 100%!important;
   box-sizing:border-box!important;
 }
 #miHorizontalRuler .mi-ruler-scale{
+  width:100%!important;
+  inline-size:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#miDocumentEditor.mi-document-editor{
   width:100%!important;
   inline-size:100%!important;
   max-width:100%!important;
