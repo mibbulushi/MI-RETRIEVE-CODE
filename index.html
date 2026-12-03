@@ -11917,20 +11917,23 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 }
 </style>
 
-<style id="mi-ruler-final-width-150">
-/* Final width rule: 150px, placed after earlier ruler styling. */
+<style id="mi-ruler-responsive-to-page-frame">
+/* Ruler follows the same textbox/page frame width and flexes with its layout. */
 #miHorizontalRuler.mi-horizontal-ruler{
-  width:150px!important;
-  inline-size:150px!important;
-  max-width:150px!important;
+  display:block!important;
+  width:100%!important;
+  inline-size:100%!important;
+  max-width:100%!important;
   min-width:0!important;
-  flex:0 0 150px!important;
-  margin-inline:auto!important;
+  flex:1 1 100%!important;
+  margin:0!important;
   box-sizing:border-box!important;
 }
 #miHorizontalRuler .mi-ruler-scale{
   width:100%!important;
   inline-size:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
   box-sizing:border-box!important;
 }
 </style>
