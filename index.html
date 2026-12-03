@@ -5495,7 +5495,7 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
               <button type="button" class="secondary mi-format-icon" data-mi-align="justifyCenter" title="Center (Ctrl+E)" aria-label="Center"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M7 9h10M4 13h16M7 17h10M4 21h16"/></svg></button>
               <button type="button" class="secondary mi-format-icon" data-mi-align="justifyFull" title="Justify (Ctrl+J)" aria-label="Justify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h16M4 13h16M4 17h16M4 21h16"/></svg></button>
             </div>
-            <button type="button" id="miRulerToggle" class="secondary mi-format-icon" aria-pressed="false" title="Show or hide the document ruler">Ruler</button>
+            <button type="button" id="miRulerToggle" class="secondary mi-grammar-compact" aria-pressed="false" title="Show or hide the document ruler">Ruler</button>
             <div id="miPictureRibbon" class="mi-picture-ribbon" aria-label="Picture Format tools">
             <div class="mi-ribbon-group">
               <button type="button" data-mi-ribbon="crop" title="Crop picture"><svg class="mi-ribbon-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v12a2 2 0 0 0 2 2h10M2 6h12a2 2 0 0 1 2 2v10"/><path d="M6 6h8v8"/></svg><span>Crop</span></button>
@@ -11417,47 +11417,7 @@ body{transition:padding-left 0s!important}
 
 <script id="mi-office-ruler-indent-controls">
 (function(){const ruler=document.getElementById("miHorizontalRuler"),editor=document.getElementById("miDocumentEditor");if(!ruler||!editor)return;let active=null;function block(){const sel=window.getSelection();let n=sel&&sel.anchorNode;if(n&&n.nodeType===3)n=n.parentElement;return n&&editor.contains(n)?(n.closest("p,li,blockquote,h1,h2,h3,h4,h5,h6,div")||editor):editor}function read(el,key){return parseFloat(el.style[key])||0}ruler.querySelectorAll("[data-ruler-marker]").forEach(marker=>{marker.addEventListener("pointerdown",e=>{if(ruler.hidden)return;e.preventDefault();marker.setPointerCapture(e.pointerId);active={marker,kind:marker.dataset.rulerMarker,startX:e.clientX,para:block(),left:read(block(),"marginLeft"),right:read(block(),"marginRight"),first:read(block(),"textIndent"),width:editor.clientWidth||800};});marker.addEventListener("pointermove",e=>{if(!active||active.marker!==marker)return;const dx=e.clientX-active.startX,scale=active.width/8,kind=active.kind,p=active.para;if(kind==="left"){p.style.marginLeft=Math.max(0,active.left+dx)+"px";p.style.textIndent=Math.min(0,active.first)+"px";}else if(kind==="first"){p.style.textIndent=active.first+dx+"px";}else{p.style.marginRight=Math.max(0,active.right-dx)+"px";}marker.style.left=Math.max(0,Math.min(100,parseFloat(marker.style.left||marker.offsetLeft/ruler.clientWidth*100)+(dx/Math.max(1,ruler.clientWidth)*100)))+"%";active.startX=e.clientX;});marker.addEventListener("pointerup",()=>{if(active&&active.marker===marker){active=null;if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted with the ruler. Save your project to keep the change.");}});marker.addEventListener("pointercancel",()=>active=null);});})();
-</script>
-
-<style id="mi-ruler-toggle-compact-link">
-/* Keep the Ruler toggle functional, but present it as a small text link like OK/Cancel. */
-#miRulerToggle{
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  width:auto!important;
-  min-width:0!important;
-  min-height:0!important;
-  height:auto!important;
-  padding:2px 5px!important;
-  margin:0 2px!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  font:500 11px/1.25 "Segoe UI",Arial,sans-serif!important;
-  color:#2563a6!important;
-  text-decoration:underline!important;
-  text-underline-offset:2px!important;
-  cursor:pointer!important;
-}
-#miRulerToggle:hover{
-  background:#edf5fc!important;
-  color:#174f82!important;
-  box-shadow:none!important;
-}
-#miRulerToggle[aria-pressed="true"]{
-  background:transparent!important;
-  border:0!important;
-  box-shadow:none!important;
-  color:#174f82!important;
-  font-weight:600!important;
-}
-#miRulerToggle:focus-visible{
-  outline:1px solid #5b91c5!important;
-  outline-offset:1px!important;
-}
-</style>
+</scripyle>
 
 </body>
 </html>
