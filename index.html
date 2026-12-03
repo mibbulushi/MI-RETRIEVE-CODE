@@ -11869,3 +11869,29 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   outline-offset:2px!important;
 }
 </style>
+
+
+<style id="mi-ruler-indent-marker-contrast-colors">
+/* Three clearly contrasting indent markers against the pale ruler; ruler layout and behavior stay untouched. */
+#miHorizontalRuler .mi-ruler-first{
+  background:linear-gradient(180deg,#fff4d8 0%,#f6bd54 38%,#d98212 100%)!important;
+  border-color:#99560a!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(75,48,10,.35)!important;
+}
+#miHorizontalRuler .mi-ruler-left{
+  background:linear-gradient(180deg,#e6fff8 0%,#55c6ae 38%,#087d70 100%)!important;
+  border-color:#075d54!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(8,65,58,.35)!important;
+}
+#miHorizontalRuler .mi-ruler-right{
+  background:linear-gradient(180deg,#f4eaff 0%,#b28be8 38%,#7040b2 100%)!important;
+  border-color:#512b88!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(45,27,75,.35)!important;
+}
+#miHorizontalRuler .mi-ruler-marker:hover{
+  filter:brightness(1.08) saturate(1.08)!important;
+}
+#miHorizontalRuler .mi-ruler-marker:active{
+  filter:brightness(.94) saturate(1.05)!important;
+}
+</style>
