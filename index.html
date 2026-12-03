@@ -5331,6 +5331,12 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
 <style id="mi-office-ruler-refinement">
 .mi-horizontal-ruler{height:42px!important;padding:0 12px!important;background:linear-gradient(#fbfcfe,#eef2f7)!important;border:1px solid #b9c5d3!important;border-bottom:1px solid #aab7c7!important;border-radius:3px 3px 0 0!important;box-shadow:inset 0 1px #fff!important;overflow:visible!important;position:relative!important;z-index:2!important}.mi-ruler-scale{height:100%!important;background:repeating-linear-gradient(to right,#63758a 0,#63758a 1px,transparent 1px,transparent 12.5%)!important;background-size:12.5% 14px!important;background-position:top!important;background-repeat:repeat-x!important}.mi-ruler-scale:before{background:repeating-linear-gradient(to right,transparent 0,transparent calc(1.5625% - 1px),#aeb9c7 calc(1.5625% - 1px),#aeb9c7 1.5625%,transparent 1.5625%,transparent 3.125%)!important;opacity:1!important}.mi-ruler-number{top:15px!important;font:11px/14px "Segoe UI",Arial,sans-serif!important;font-weight:500!important;color:#42556c!important}.mi-ruler-margin-zone{position:absolute;left:0;right:0;top:0;height:12px;background:linear-gradient(90deg,#dce5ef 0%,#dce5ef 12.5%,#fff 12.5%,#fff 87.5%,#dce5ef 87.5%,#dce5ef 100%);border-bottom:1px solid #d1dae5;pointer-events:none}.mi-ruler-marker{position:absolute;z-index:4;width:12px;height:12px;padding:0;border:0!important;background:#2878bd!important;box-shadow:0 1px 2px #63758a!important;cursor:ew-resize!important;touch-action:none!important}.mi-ruler-first{top:13px;left:12.5%;clip-path:polygon(0 0,100% 0,50% 100%);transform:translateX(-50%)}.mi-ruler-left{top:25px;left:12.5%;clip-path:polygon(0 0,100% 0,50% 100%);transform:translateX(-50%)}.mi-ruler-right{top:13px;left:87.5%;clip-path:polygon(50% 0,0 100%,100% 100%);transform:translateX(-50%)}.mi-ruler-marker:focus-visible{outline:2px solid #0b57a4!important;outline-offset:2px!important}@media(max-width:650px){.mi-horizontal-ruler{padding-left:8px!important;padding-right:8px!important}}
 </style>
+
+<style id="mi-ruler-width-70px-requested">
+/* Requested ruler width adjustment only; leave editor, status row and toggle bar unchanged. */
+#miHorizontalRuler.mi-horizontal-ruler{width:70px!important;max-width:70px!important;}
+#miHorizontalRuler .mi-ruler-scale{width:100%!important;}
+</style>
 </head>
 <body>
   <div id="top"></div>
