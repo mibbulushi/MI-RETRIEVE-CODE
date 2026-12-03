@@ -5359,6 +5359,42 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="mi-fixed-document-page-width-final">
+/* Keep the document page and ruler at one consistent width in editing layouts.
+   They may shrink only when the viewport is narrower than the page. */
+.mi-main-textbox-frame #miHorizontalRuler.mi-horizontal-ruler{
+  display:block!important;
+  width:min(650px,100%)!important;
+  inline-size:min(650px,100%)!important;
+  max-width:650px!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  box-sizing:border-box!important;
+  flex:none!important;
+}
+.mi-main-textbox-frame #miHorizontalRuler .mi-ruler-scale{
+  width:100%!important;
+  inline-size:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+.mi-main-textbox-frame #miDocumentEditor.mi-document-editor,
+.mi-main-textbox-frame .mi-word-stage[data-view-mode="print"] #miDocumentEditor.mi-document-editor,
+.mi-main-textbox-frame .mi-word-stage[data-view-mode="web"] #miDocumentEditor.mi-document-editor,
+.mi-main-textbox-frame .mi-word-stage[data-view-mode="read"] #miDocumentEditor.mi-document-editor{
+  display:block!important;
+  width:min(650px,100%)!important;
+  inline-size:min(650px,100%)!important;
+  max-width:650px!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  box-sizing:border-box!important;
+}
+</style>
 </head>
 <body>
   <div id="top"></div>
