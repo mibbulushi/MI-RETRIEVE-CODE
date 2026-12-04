@@ -12147,3 +12147,15 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="mi-ruler-center-only-final-fix">
+/* Move the existing ruler to the document's center without changing its width or height. */
+#miHorizontalRuler.mi-horizontal-ruler{
+  position:relative!important;
+  left:50%!important;
+  right:auto!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  transform:translateX(-50%)!important;
+}
+</style>
