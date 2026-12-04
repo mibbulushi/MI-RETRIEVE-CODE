@@ -12173,8 +12173,8 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 </style>
 
 <style id="mi-ruler-width-minus-5px-left-only">
-/* Reduce ruler width by a further 5px from the left; keep its right edge and height unchanged. */
-#miHorizontalRuler.mi-horizontal-ruler{
+/* Apply the ruler's reduced width and left offset with the same higher specificity as the page-alignment rule; keep height unchanged. */
+.mi-main-textbox-frame #miHorizontalRuler.mi-horizontal-ruler{
   width:min(618px,calc(100% - 32px))!important;
   inline-size:min(618px,calc(100% - 32px))!important;
   max-width:618px!important;
