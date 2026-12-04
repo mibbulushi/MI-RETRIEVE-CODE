@@ -12590,3 +12590,59 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   background:#174f7d!important;
 }
 </style>
+
+
+<style id="mi-word-original-indent-icon-shapes">
+/* Word-style indent glyphs only. Preserve ruler geometry and existing drag targets. */
+#miHorizontalRuler .mi-ruler-marker{
+  width:14px!important;
+  height:14px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  clip-path:none!important;
+  transform:translateX(-50%)!important;
+  overflow:visible!important;
+}
+#miHorizontalRuler .mi-ruler-marker:before,
+#miHorizontalRuler .mi-ruler-marker:after{
+  content:"";
+  position:absolute;
+  display:block;
+  pointer-events:none;
+  box-shadow:0 0 0 .45px #26384b;
+}
+#miHorizontalRuler .mi-ruler-first:before{
+  left:1px;top:1px;width:12px;height:8px;
+  background:linear-gradient(#52677e,#34495e);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+}
+#miHorizontalRuler .mi-ruler-left:before{
+  left:1px;top:0;width:12px;height:8px;
+  background:linear-gradient(#52677e,#34495e);
+  clip-path:polygon(0 100%,100% 100%,50% 0);
+}
+#miHorizontalRuler .mi-ruler-left:after{
+  left:3px;top:8px;width:8px;height:5px;
+  background:linear-gradient(#71849a,#52677e);
+  border:1px solid #34495e;
+  box-sizing:border-box;
+  box-shadow:none;
+}
+#miHorizontalRuler .mi-ruler-right:before{
+  left:1px;top:1px;width:12px;height:8px;
+  background:linear-gradient(#52677e,#34495e);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform:rotate(180deg);
+}
+#miHorizontalRuler .mi-ruler-marker:hover:before,
+#miHorizontalRuler .mi-ruler-marker:focus-visible:before{
+  background:#1769aa;
+}
+#miHorizontalRuler .mi-ruler-left:hover:after,
+#miHorizontalRuler .mi-ruler-left:focus-visible:after{
+  background:#1769aa;
+}
+</style>
