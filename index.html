@@ -5395,6 +5395,21 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="mi-ruler-center-to-page-alignment">
+/* Align ruler center with the document page center.
+   The editor stage has more left than right padding, so compensate by half that difference. */
+.mi-main-textbox-frame #miHorizontalRuler.mi-horizontal-ruler{
+  margin-left:9px!important;
+  margin-right:auto!important;
+}
+@media(max-width:650px){
+  .mi-main-textbox-frame #miHorizontalRuler.mi-horizontal-ruler{
+    margin-left:3px!important;
+    margin-right:auto!important;
+  }
+}
+</style>
 </head>
 <body>
   <div id="top"></div>
