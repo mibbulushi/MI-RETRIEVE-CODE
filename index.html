@@ -12308,3 +12308,27 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   text-shadow:none!important;
 }
 </style>
+
+
+<style id="mi-ruler-word-gray-white-margin-pattern">
+/* Match Word's horizontal ruler: gray page margins at both ends, white writing area in the center.
+   Keep the existing ruler width, height, position, labels, and indent controls unchanged. */
+#miHorizontalRuler .mi-ruler-margin-zone{
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  top:0!important;
+  height:15px!important;
+  background:linear-gradient(
+    90deg,
+    #d6d6d6 0%,
+    #d6d6d6 12.5%,
+    #ffffff 12.5%,
+    #ffffff 87.5%,
+    #d6d6d6 87.5%,
+    #d6d6d6 100%
+  )!important;
+  border-bottom:0!important;
+  pointer-events:none!important;
+}
+</style>
