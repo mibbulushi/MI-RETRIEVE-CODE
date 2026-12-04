@@ -12438,3 +12438,28 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   text-shadow:none!important;
 }
 </style>
+
+
+<style id="mi-ruler-word-graduated-ticks">
+/* Match the graduated tick hierarchy of Microsoft Word. Visual styling only; no ruler geometry changes. */
+#miHorizontalRuler .mi-ruler-scale:before{
+  background-image:
+    linear-gradient(to bottom,#34495e 0 7px,transparent 7px),
+    linear-gradient(to bottom,#64748b 0 5px,transparent 5px),
+    linear-gradient(to bottom,#9aa8b7 0 3px,transparent 3px)!important;
+  background-size:12.5% 100%,6.25% 100%,3.125% 100%!important;
+  background-position:left top,left top,left top!important;
+  background-repeat:repeat-x,repeat-x,repeat-x!important;
+  opacity:1!important;
+}
+#miHorizontalRuler .mi-ruler-number{
+  color:#263746!important;
+  font-family:"Segoe UI",Arial,sans-serif!important;
+  font-size:8px!important;
+  font-weight:600!important;
+  letter-spacing:0!important;
+  -webkit-font-smoothing:antialiased!important;
+  text-rendering:geometricPrecision!important;
+  -webkit-text-stroke:0!important;
+}
+</style>
