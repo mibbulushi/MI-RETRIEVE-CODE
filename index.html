@@ -12552,3 +12552,41 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   else window.addEventListener("load",init,{once:true});
 })();
 </script>
+
+
+<style id="mi-word-indent-markers-crisp-finish">
+/* Crisp Microsoft Word-inspired indent handles.
+   Preserve the existing marker dimensions, positions, ruler geometry and drag behavior. */
+#miHorizontalRuler .mi-ruler-first,
+#miHorizontalRuler .mi-ruler-left,
+#miHorizontalRuler .mi-ruler-right{
+  box-sizing:border-box!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#286b9d!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 0 .35px #123e61)!important;
+  opacity:1!important;
+  image-rendering:crisp-edges!important;
+  -webkit-font-smoothing:antialiased!important;
+  transform:translateZ(0)!important;
+}
+#miHorizontalRuler .mi-ruler-first,
+#miHorizontalRuler .mi-ruler-left{
+  clip-path:polygon(0 0,100% 0,50% 100%)!important;
+}
+#miHorizontalRuler .mi-ruler-right{
+  clip-path:polygon(50% 0,0 100%,100% 100%)!important;
+}
+#miHorizontalRuler .mi-ruler-first:hover,
+#miHorizontalRuler .mi-ruler-left:hover,
+#miHorizontalRuler .mi-ruler-right:hover{
+  background:#1e5e90!important;
+  filter:drop-shadow(0 0 .5px #103653)!important;
+}
+#miHorizontalRuler .mi-ruler-first:active,
+#miHorizontalRuler .mi-ruler-left:active,
+#miHorizontalRuler .mi-ruler-right:active{
+  background:#174f7d!important;
+}
+</style>
