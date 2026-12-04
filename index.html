@@ -5397,17 +5397,16 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
 </style>
 
 <style id="mi-ruler-center-to-page-alignment">
-/* Match the ruler's center to the page center, compensating for the stage's asymmetric padding.
-   Desktop stage: 18px left / 0px right => 9px center shift.
-   Narrow stage (760px and below): 6px left / 0px right => 3px center shift. */
+/* Keep the ruler centered in its frame, then match the page's center,
+   which is shifted by half the word-stage's asymmetric horizontal padding. */
 .mi-main-textbox-frame #miHorizontalRuler.mi-horizontal-ruler{
-  margin-left:9px!important;
+  margin-left:auto!important;
   margin-right:auto!important;
+  transform:translateX(9px)!important;
 }
 @media(max-width:760px){
   .mi-main-textbox-frame #miHorizontalRuler.mi-horizontal-ruler{
-    margin-left:3px!important;
-    margin-right:auto!important;
+    transform:translateX(3px)!important;
   }
 }
 </style>
