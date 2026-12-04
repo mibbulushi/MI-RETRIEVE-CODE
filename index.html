@@ -12266,3 +12266,30 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   max-height:15px!important;
 }
 </style>
+
+
+<style id="mi-ruler-word-style-tick-alignment">
+/* Align inch and subdivision ticks with the existing 0–8 labels.
+   Visual tick styling only: do not change ruler dimensions, position, or number placement. */
+#miHorizontalRuler .mi-ruler-scale{
+  background-image:linear-gradient(to bottom,#718195 0,#718195 6px,transparent 6px)!important;
+  background-size:12.5% 100%!important;
+  background-position:left top!important;
+  background-repeat:repeat-x!important;
+}
+#miHorizontalRuler .mi-ruler-scale:before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  background-image:linear-gradient(to bottom,#b0bdca 0,#b0bdca 3px,transparent 3px)!important;
+  background-size:3.125% 100%!important;
+  background-position:left top!important;
+  background-repeat:repeat-x!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+#miHorizontalRuler .mi-ruler-number{
+  -webkit-font-smoothing:antialiased!important;
+  text-rendering:geometricPrecision!important;
+}
+</style>
