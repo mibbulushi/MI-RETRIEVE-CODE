@@ -12418,3 +12418,23 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   padding-right:0!important;
 }
 </style>
+
+
+<style id="mi-ruler-crisper-ticks-and-labels">
+/* Increase visual sharpness only. Preserve ruler/page width, height, position, spacing, and controls. */
+#miHorizontalRuler .mi-ruler-scale:before{
+  background-image:
+    linear-gradient(to right,#263746 0 1px,transparent 1px),
+    linear-gradient(to right,#718096 0 1px,transparent 1px)!important;
+  background-size:12.5% 7px,3.125% 4px!important;
+  background-position:left top,left top!important;
+  background-repeat:repeat-x,repeat-x!important;
+  opacity:1!important;
+}
+#miHorizontalRuler .mi-ruler-number{
+  color:#1f2937!important;
+  font-weight:700!important;
+  -webkit-text-stroke:.12px currentColor!important;
+  text-shadow:none!important;
+}
+</style>
