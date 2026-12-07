@@ -12762,7 +12762,6 @@ body.student-chat-mode{padding-top:0!important}
     if(!rect.width||e.clientY<rect.top||e.clientY>rect.bottom)return;
     const hit=boundaryAt(e.clientX,rect);
     if(!hit)return;
-    if(e.target&&e.target.closest&&e.target.closest('[data-ruler-marker="first"]'))return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if(baseLeft===null){
@@ -12771,9 +12770,11 @@ body.student-chat-mode{padding-top:0!important}
       baseRight=parseFloat(cs.paddingRight)||0;
     }
     drag={side:hit.side,startX:e.clientX,startEdge:hit.side==="left"?leftEdge:rightEdge,
-      rulerWidth:rect.width,editorWidth:editor.getBoundingClientRect().width};
-    window.addEventListener("mousemove",move,true);
-    window.addEventListener("mouseup",finish,true);
+      rulerWidth:rect.width,editorWidth:editor.getBoundingClientRect().width,pointerId:e.pointerId};
+    try{ruler.setPointerCapture(e.pointerId)}catch(_){}
+    window.addEventListener("pointermove",move,true);
+    window.addEventListener("pointerup",finish,true);
+    window.addEventListener("pointercancel",finish,true);
   }
   function move(e){
     if(!drag)return;
@@ -12792,20 +12793,23 @@ body.student-chat-mode{padding-top:0!important}
   }
   function finish(){
     if(!drag)return;
+    const pointerId=drag.pointerId;
     drag=null;
-    window.removeEventListener("mousemove",move,true);
-    window.removeEventListener("mouseup",finish,true);
+    window.removeEventListener("pointermove",move,true);
+    window.removeEventListener("pointerup",finish,true);
+    window.removeEventListener("pointercancel",finish,true);
+    try{if(ruler.hasPointerCapture(pointerId))ruler.releasePointerCapture(pointerId)}catch(_){}
     const content=document.getElementById("content");
     if(content)content.value=editor.innerHTML;
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
-  ruler.addEventListener("mousedown",begin,true);
-  ruler.addEventListener("mousemove",function(e){
+  ruler.addEventListener("pointerdown",begin,true);
+  ruler.addEventListener("pointermove",function(e){
     if(drag)return;
     const rect=scale.getBoundingClientRect();
     ruler.style.cursor=(!ruler.hidden&&rect.width&&e.clientY>=rect.top&&e.clientY<=rect.bottom&&boundaryAt(e.clientX,rect))?"ew-resize":"default";
   },true);
-  ruler.addEventListener("mouseleave",function(){if(!drag)ruler.style.cursor="default";},true);
+  ruler.addEventListener("pointerleave",function(){if(!drag)ruler.style.cursor="default";},true);
   paint();
 })();
 </script>
