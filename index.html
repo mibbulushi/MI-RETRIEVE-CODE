@@ -12509,12 +12509,12 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
    The ruler's existing dimensions, alignment, labels and indent markers remain unchanged. */
 #miHorizontalRuler .mi-ruler-margin-handle{
   position:absolute!important;
-  z-index:6!important;
+  z-index:10!important;
   top:0!important;
-  width:9px!important;
-  height:7px!important;
-  min-width:9px!important;
-  min-height:7px!important;
+  width:18px!important;
+  height:12px!important;
+  min-width:18px!important;
+  min-height:12px!important;
   padding:0!important;
   margin:0!important;
   border:0!important;
@@ -12524,16 +12524,18 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   transform:translateX(-50%)!important;
   cursor:col-resize!important;
   touch-action:none!important;
+  pointer-events:auto!important;
 }
 #miHorizontalRuler .mi-ruler-margin-handle:after{
   content:""!important;
   position:absolute!important;
-  left:4px!important;
+  left:8px!important;
   top:0!important;
-  width:1px!important;
-  height:7px!important;
+  width:2px!important;
+  height:12px!important;
   background:#52677e!important;
-  opacity:.85!important;
+  opacity:.95!important;
+  pointer-events:none!important;
 }
 #miHorizontalRuler .mi-ruler-margin-handle:hover:after,
 #miHorizontalRuler .mi-ruler-margin-handle:focus-visible:after{
