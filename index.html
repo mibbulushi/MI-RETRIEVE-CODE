@@ -12749,14 +12749,24 @@ body.student-chat-mode{padding-top:0!important}
     zone.style.setProperty("background",
       "linear-gradient(to right,#d1d1d1 0 "+leftEdge+"%,#fff "+leftEdge+"% "+rightEdge+"%,#d1d1d1 "+rightEdge+"% 100%)","important");
   }
+  function boundaryAt(clientX,rect){
+    const x=clientX-rect.left;
+    const leftX=rect.width*leftEdge/100;
+    const rightX=rect.width*rightEdge/100;
+    const leftDistance=Math.abs(x-leftX);
+    const rightDistance=Math.abs(x-rightX);
+    if(Math.min(leftDistance,rightDistance)>22)return null;
+    return {side:leftDistance<=rightDistance?"left":"right",distance:Math.min(leftDistance,rightDistance)};
+  }
   function begin(e){
-    if(ruler.hidden||e.button!==0)return;
-    const r=zone.getBoundingClientRect();
-    if(!r.width)return;
-    const x=e.clientX-r.left;
-    const lx=r.width*leftEdge/100,rx=r.width*rightEdge/100;
-    const dl=Math.abs(x-lx),dr=Math.abs(x-rx);
-    if(Math.min(dl,dr)>18)return;
+    if(ruler.hidden||e.button!==0||drag)return;
+    const zoneRect=zone.getBoundingClientRect();
+    const scaleRect=scale.getBoundingClientRect();
+    if(!scaleRect.width||e.clientY<zoneRect.top||e.clientY>zoneRect.bottom)return;
+    // Do not take clicks intended for the First Line Indent handle.
+    if(e.target&&e.target.closest&&e.target.closest(".mi-ruler-marker"))return;
+    const hit=boundaryAt(e.clientX,scaleRect);
+    if(!hit)return;
     e.preventDefault();
     e.stopPropagation();
     if(baseLeft===null){
@@ -12764,31 +12774,42 @@ body.student-chat-mode{padding-top:0!important}
       baseLeft=parseFloat(cs.paddingLeft)||0;
       baseRight=parseFloat(cs.paddingRight)||0;
     }
-    drag={side:dl<=dr?"left":"right",startX:e.clientX,startEdge:dl<=dr?leftEdge:rightEdge,width:r.width};
+    drag={
+      side:hit.side,
+      startX:e.clientX,
+      startEdge:hit.side==="left"?leftEdge:rightEdge,
+      rulerWidth:scaleRect.width,
+      editorWidth:editor.getBoundingClientRect().width,
+      pointerId:e.pointerId
+    };
+    try{scale.setPointerCapture(e.pointerId)}catch(_){}
     document.addEventListener("pointermove",move,true);
     document.addEventListener("pointerup",end,true);
     document.addEventListener("pointercancel",end,true);
   }
   function move(e){
     if(!drag)return;
-    const delta=(e.clientX-drag.startX)/drag.width*100;
+    e.preventDefault();
+    const delta=(e.clientX-drag.startX)/drag.rulerWidth*100;
     if(drag.side==="left"){
       leftEdge=clamp(drag.startEdge+delta,3,rightEdge-25);
-      const px=baseLeft+(leftEdge-12.5)/100*editor.clientWidth;
-      editor.style.setProperty("padding-left",px+"px","important");
+      const px=baseLeft+(leftEdge-12.5)/100*drag.editorWidth;
+      editor.style.setProperty("padding-left",Math.max(0,px)+"px","important");
     }else{
       rightEdge=clamp(drag.startEdge+delta,leftEdge+25,97);
-      const px=baseRight+(87.5-rightEdge)/100*editor.clientWidth;
-      editor.style.setProperty("padding-right",px+"px","important");
+      const px=baseRight+(87.5-rightEdge)/100*drag.editorWidth;
+      editor.style.setProperty("padding-right",Math.max(0,px)+"px","important");
     }
     paint();
   }
   function end(){
     if(!drag)return;
+    const pointerId=drag.pointerId;
     drag=null;
     document.removeEventListener("pointermove",move,true);
     document.removeEventListener("pointerup",end,true);
     document.removeEventListener("pointercancel",end,true);
+    try{if(scale.hasPointerCapture(pointerId))scale.releasePointerCapture(pointerId)}catch(_){}
     const content=document.getElementById("content");
     if(content)content.value=editor.innerHTML;
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
@@ -12796,11 +12817,14 @@ body.student-chat-mode{padding-top:0!important}
   scale.addEventListener("pointerdown",begin,true);
   scale.addEventListener("pointermove",function(e){
     if(drag)return;
-    const r=scale.getBoundingClientRect();
-    if(!r.width)return;
-    const x=e.clientX-r.left;
-    const dl=Math.abs(x-r.width*leftEdge/100),dr=Math.abs(x-r.width*rightEdge/100);
-    scale.style.cursor=Math.min(dl,dr)<=18?"ew-resize":"default";
+    const zoneRect=zone.getBoundingClientRect();
+    const scaleRect=scale.getBoundingClientRect();
+    if(!scaleRect.width||e.clientY<zoneRect.top||e.clientY>zoneRect.bottom){
+      scale.style.cursor="default";
+      return;
+    }
+    const hit=boundaryAt(e.clientX,scaleRect);
+    scale.style.cursor=hit?"ew-resize":"default";
   },true);
   scale.addEventListener("pointerleave",function(){if(!drag)scale.style.cursor="default";},true);
   paint();
