@@ -5410,6 +5410,45 @@ body #appArea #saveArea button.secondary:active:not(:disabled){
   }
 }
 </style>
+
+<style id="mi-compact-top-page-spacing">
+/* Compact only the upper page area; keep the editor, ruler and bottom status row unchanged. */
+body{padding-top:8px!important}
+.container>header{
+  margin:0 0 8px!important;
+  padding:8px 14px 10px!important;
+}
+.container>header .tagline{margin:3px 0 0!important}
+.container>#dashboardArea,
+.container>#studentRetrieveArea,
+.container>#accountArea,
+#saveArea{
+  margin-top:8px!important;
+  margin-bottom:8px!important;
+  padding-top:14px!important;
+  padding-bottom:14px!important;
+}
+.container>#dashboardArea h2,
+.container>#accountArea h2,
+#saveArea h2{margin-bottom:6px!important}
+#dashboardArea>p{margin:4px 0 8px!important}
+#dashboardArea .row{gap:5px!important}
+#saveArea .mi-project-tabbar{margin:0 0 4px!important;padding-top:0!important;padding-bottom:0!important}
+#saveArea .mi-save-layout{margin:0!important;gap:6px!important}
+#saveArea .mi-save-details,
+#saveArea .mi-save-actions{gap:6px!important;margin-top:0!important;margin-bottom:0!important}
+#saveArea .title-validation{margin:0!important;padding:0!important;min-height:0!important}
+#saveArea .mi-builder-panel{margin-top:5px!important}
+@media(max-width:760px){
+  body{padding-top:4px!important}
+  .container>header{margin-bottom:6px!important;padding:7px 12px 8px!important}
+  .container>#dashboardArea,
+  .container>#studentRetrieveArea,
+  .container>#accountArea,
+  #saveArea{margin-top:6px!important;margin-bottom:6px!important;padding-top:11px!important;padding-bottom:11px!important}
+}
+</style>
+
 </head>
 <body>
   <div id="top"></div>
