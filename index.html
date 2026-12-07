@@ -12736,7 +12736,7 @@ body.student-chat-mode{padding-top:0!important}
 #miHorizontalRuler .mi-ruler-number{position:absolute!important}
 </style>
 <script id="mi-ruler-gray-white-margin-drag">
-(function(){
+function initMiRulerMarginDrag(){
   const ruler=document.getElementById("miHorizontalRuler");
   const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
   const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
@@ -12804,5 +12804,10 @@ body.student-chat-mode{padding-top:0!important}
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
   paint();
-})();
+}
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",initMiRulerMarginDrag,{once:true});
+}else{
+  initMiRulerMarginDrag();
+}
 </script>
