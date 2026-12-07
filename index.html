@@ -12803,12 +12803,19 @@ body.student-chat-mode{padding-top:0!important}
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
   window.addEventListener("pointerdown",begin,true);
-  ruler.addEventListener("pointermove",function(e){
+  function updateMarginCursor(e){
     if(drag)return;
+    const path=typeof e.composedPath==="function"?e.composedPath():[];
+    const onRuler=path.includes(ruler)||(e.target&&ruler.contains(e.target));
     const rect=scale.getBoundingClientRect();
-    ruler.style.cursor=(!ruler.hidden&&rect.width&&e.clientY>=rect.top&&e.clientY<=rect.bottom&&boundaryAt(e.clientX,rect))?"ew-resize":"default";
-  },true);
-  ruler.addEventListener("pointerleave",function(){if(!drag)ruler.style.cursor="default";},true);
+    const active=onRuler&&!ruler.hidden&&rect.width>0&&e.clientY>=rect.top-2&&e.clientY<=rect.bottom+2&&!!boundaryAt(e.clientX,rect);
+    const cursor=active?"ew-resize":"default";
+    ruler.style.setProperty("cursor",cursor,"important");
+    scale.style.setProperty("cursor",cursor,"important");
+    zone.style.setProperty("cursor",cursor,"important");
+  }
+  document.addEventListener("pointermove",updateMarginCursor,true);
+  document.addEventListener("pointerleave",function(){if(!drag){ruler.style.setProperty("cursor","default","important");scale.style.setProperty("cursor","default","important");zone.style.setProperty("cursor","default","important");}},true);
   paint();
 })();
 </script>
