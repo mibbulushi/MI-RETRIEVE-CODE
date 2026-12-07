@@ -12748,35 +12748,36 @@ body.student-chat-mode{padding-top:0!important}
   function paint(){
     zone.style.setProperty("background",
       "linear-gradient(to right,#d1d1d1 0 "+leftEdge+"%,#fff "+leftEdge+"% "+rightEdge+"%,#d1d1d1 "+rightEdge+"% 100%)","important");
+    leftHandle.style.left=leftEdge+"%";
+    rightHandle.style.left=rightEdge+"%";
   }
-  function boundaryAt(clientX,rect){
-    const x=clientX-rect.left;
-    const dl=Math.abs(x-rect.width*leftEdge/100);
-    const dr=Math.abs(x-rect.width*rightEdge/100);
-    if(Math.min(dl,dr)>26)return null;
-    return {side:dl<=dr?"left":"right"};
+  function makeHandle(side){
+    const handle=document.createElement("div");
+    handle.setAttribute("data-mi-margin-handle",side);
+    handle.setAttribute("aria-label",side==="left"?"Adjust left page margin":"Adjust right page margin");
+    handle.style.cssText="position:absolute!important;top:0!important;bottom:0!important;width:20px!important;margin-left:-10px!important;background:transparent!important;border:0!important;padding:0!important;z-index:20!important;cursor:ew-resize!important;pointer-events:auto!important;touch-action:none!important;";
+    scale.appendChild(handle);
+    handle.addEventListener("pointerdown",function(e){
+      if(ruler.hidden||e.button!==0||drag)return;
+      e.preventDefault();
+      e.stopPropagation();
+      if(baseLeft===null){
+        const cs=getComputedStyle(editor);
+        baseLeft=parseFloat(cs.paddingLeft)||0;
+        baseRight=parseFloat(cs.paddingRight)||0;
+      }
+      const rect=scale.getBoundingClientRect();
+      drag={side,startX:e.clientX,startEdge:side==="left"?leftEdge:rightEdge,
+        rulerWidth:Math.max(1,rect.width),editorWidth:Math.max(1,editor.getBoundingClientRect().width)};
+      handle.setPointerCapture?.(e.pointerId);
+      window.addEventListener("pointermove",move,true);
+      window.addEventListener("pointerup",finish,true);
+      window.addEventListener("pointercancel",finish,true);
+    });
+    return handle;
   }
-  function begin(e){
-    if(ruler.hidden||e.button!==0||drag)return;
-    const path=typeof e.composedPath==="function"?e.composedPath():[];
-    if(!path.includes(ruler))return;
-    const rect=scale.getBoundingClientRect();
-    if(!rect.width||e.clientY<rect.top-2||e.clientY>rect.bottom+2)return;
-    const hit=boundaryAt(e.clientX,rect);
-    if(!hit)return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if(baseLeft===null){
-      const cs=getComputedStyle(editor);
-      baseLeft=parseFloat(cs.paddingLeft)||0;
-      baseRight=parseFloat(cs.paddingRight)||0;
-    }
-    drag={side:hit.side,startX:e.clientX,startEdge:hit.side==="left"?leftEdge:rightEdge,
-      rulerWidth:rect.width,editorWidth:editor.getBoundingClientRect().width};
-    window.addEventListener("pointermove",move,true);
-    window.addEventListener("pointerup",finish,true);
-    window.addEventListener("pointercancel",finish,true);
-  }
+  const leftHandle=makeHandle("left");
+  const rightHandle=makeHandle("right");
   function move(e){
     if(!drag)return;
     e.preventDefault();
@@ -12802,20 +12803,6 @@ body.student-chat-mode{padding-top:0!important}
     if(content)content.value=editor.innerHTML;
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
-  window.addEventListener("pointerdown",begin,true);
-  function updateMarginCursor(e){
-    if(drag)return;
-    const path=typeof e.composedPath==="function"?e.composedPath():[];
-    const onRuler=path.includes(ruler)||(e.target&&ruler.contains(e.target));
-    const rect=scale.getBoundingClientRect();
-    const active=onRuler&&!ruler.hidden&&rect.width>0&&e.clientY>=rect.top-2&&e.clientY<=rect.bottom+2&&!!boundaryAt(e.clientX,rect);
-    const cursor=active?"ew-resize":"default";
-    ruler.style.setProperty("cursor",cursor,"important");
-    scale.style.setProperty("cursor",cursor,"important");
-    zone.style.setProperty("cursor",cursor,"important");
-  }
-  document.addEventListener("pointermove",updateMarginCursor,true);
-  document.addEventListener("pointerleave",function(){if(!drag){ruler.style.setProperty("cursor","default","important");scale.style.setProperty("cursor","default","important");zone.style.setProperty("cursor","default","important");}},true);
   paint();
 })();
 </script>
