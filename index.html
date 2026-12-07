@@ -8454,6 +8454,8 @@ body{padding-top:8px!important}
     let miProjectWorkspaces = [];
     let miActiveWorkspaceId = "";
     let miWorkspaceCounter = 1;
+    const miSelectedWorkspaceIds = new Set();
+    let miWorkspaceSelectionAnchor = "";
     function miCaptureWorkspace() {
       const existingWorkspace = miProjectWorkspaces.find(item => item.id === miActiveWorkspaceId);
       return {
@@ -8529,6 +8531,11 @@ body{padding-top:8px!important}
           scheduleMiLocalDraftSave();
         });
         tab.setAttribute("role", "tab");
+        if (miSelectedWorkspaceIds.has(String(workspace.id))) {
+          tab.style.setProperty("background", "#dceafa", "important");
+          tab.style.setProperty("outline", "1px solid #6f9bc5", "important");
+          tab.style.setProperty("outline-offset", "-2px", "important");
+        }
         tab.setAttribute("aria-selected", String(workspace.id === miActiveWorkspaceId));
         if(workspace.tabColor){
           tab.style.setProperty("border-bottom","4px solid "+workspace.tabColor,"important");
@@ -8547,7 +8554,32 @@ body{padding-top:8px!important}
         const name = document.createElement("span");
         name.className = "mi-project-tab-name";
         name.textContent = workspace.tabName;
-        tab.addEventListener("click", () => miSwitchProjectTab(workspace.id));
+        tab.addEventListener("click", event => {
+          const clickedId = String(workspace.id);
+          if (event.ctrlKey || event.metaKey) {
+            if (miSelectedWorkspaceIds.has(clickedId)) miSelectedWorkspaceIds.delete(clickedId);
+            else miSelectedWorkspaceIds.add(clickedId);
+            miWorkspaceSelectionAnchor = clickedId;
+            miRenderProjectTabs();
+            return;
+          }
+          if (event.shiftKey && miWorkspaceSelectionAnchor) {
+            const ids = miProjectWorkspaces.map(item => String(item.id));
+            const start = ids.indexOf(miWorkspaceSelectionAnchor);
+            const end = ids.indexOf(clickedId);
+            if (start >= 0 && end >= 0) {
+              miSelectedWorkspaceIds.clear();
+              ids.slice(Math.min(start,end), Math.max(start,end)+1).forEach(value => miSelectedWorkspaceIds.add(value));
+              miRenderProjectTabs();
+              return;
+            }
+          }
+          miSelectedWorkspaceIds.clear();
+          miSelectedWorkspaceIds.add(clickedId);
+          miWorkspaceSelectionAnchor = clickedId;
+          miSwitchProjectTab(workspace.id);
+          miRenderProjectTabs();
+        });
         name.addEventListener("dblclick", event => {
           event.stopPropagation();
           miRenameProjectTab(workspace.id);
@@ -8725,6 +8757,12 @@ body{padding-top:8px!important}
     }
 
     function miShowProjectTabMenu(event, id) {
+      if (!miSelectedWorkspaceIds.has(String(id))) {
+        miSelectedWorkspaceIds.clear();
+        miSelectedWorkspaceIds.add(String(id));
+        miWorkspaceSelectionAnchor = String(id);
+        miRenderProjectTabs();
+      }
       document.getElementById("miProjectTabContextMenu")?.remove();
       const menu = document.createElement("div");
       menu.id = "miProjectTabContextMenu";
@@ -8732,7 +8770,7 @@ body{padding-top:8px!important}
       const icon = (paths) => '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + paths + '</svg>';
       const items = [
         {label:"Insert...", svg:icon('<rect x="2.5" y="2.5" width="11" height="11" rx=".5"/><path d="M8 4.5v7M4.5 8h7"/>'), run:()=>miAddProjectTab()},
-        {label:"Delete", svg:icon('<path d="M3 4.5h10M6 4.5V3h4v1.5M5 5.5l.5 7h5l.5-7"/>'), run:()=>miRemoveProjectTab(id)},
+        {label:miSelectedWorkspaceIds.size>1?"Delete Selected Sheets":"Delete", svg:icon('<path d="M3 4.5h10M6 4.5V3h4v1.5M5 5.5l.5 7h5l.5-7"/>'), run:()=>miSelectedWorkspaceIds.size>1?miRemoveSelectedProjectTabs():miRemoveProjectTab(id)},
         {label:"Rename", svg:icon('<path d="M3 12.5l.7-2.8L10.8 2.6a1.4 1.4 0 012 2l-7.1 7.1L3 12.5zM9.8 3.6l2.6 2.6"/>'), run:()=>miRenameProjectTab(id)},
         {divider:true},
         {label:"Move or Copy...", svg:icon('<rect x="2.5" y="3" width="8" height="10" rx=".7"/><path d="M5 6h3.5M5 8.5h3.5M8.5 2h5v9"/>'), run:()=>miShowMoveCopyDialog(id)},
@@ -8743,7 +8781,7 @@ body{padding-top:8px!important}
         {label:"Hide", disabled:true, svg:icon('<path d="M2 8s2.2-3.5 6-3.5S14 8 14 8s-2.2 3.5-6 3.5S2 8 2 8z"/><path d="M3 3l10 10"/>')},
         {label:"Unhide...", disabled:true, svg:icon('<path d="M2 8s2.2-3.5 6-3.5S14 8 14 8s-2.2 3.5-6 3.5S2 8 2 8z"/><circle cx="8" cy="8" r="1.5"/>')},
         {divider:true},
-        {label:"Select All Sheets", disabled:true, svg:icon('<rect x="2.5" y="3.5" width="8" height="9" rx=".5"/><path d="M5 2h8.5v9"/>')}
+        {label:"Select All Sheets", svg:icon('<rect x="2.5" y="3.5" width="8" height="9" rx=".5"/><path d="M5 2h8.5v9"/>'), run:()=>{miSelectedWorkspaceIds.clear();miProjectWorkspaces.forEach(item=>miSelectedWorkspaceIds.add(String(item.id)));miWorkspaceSelectionAnchor=String(miActiveWorkspaceId||miProjectWorkspaces[0]?.id||"");miRenderProjectTabs();menu.remove();}}
       ];
       items.forEach(entry=>{
         if(entry.divider){
@@ -9245,6 +9283,31 @@ body{padding-top:8px!important}
       miApplyWorkspace(next);
       scheduleMiLocalDraftSave();
     }
+    function miRemoveSelectedProjectTabs() {
+      const ids = new Set(Array.from(miSelectedWorkspaceIds, value => String(value)));
+      if (!ids.size) return;
+      if (miProjectWorkspaces.length - ids.size < 1) {
+        alert("At least one sheet must remain. Please deselect one sheet before deleting.");
+        return;
+      }
+      if (!confirm("Delete " + ids.size + " selected sheets? This action cannot be undone.")) return;
+      miStoreActiveWorkspace();
+      const activeDeleted = ids.has(String(miActiveWorkspaceId));
+      miProjectWorkspaces = miProjectWorkspaces.filter(item => !ids.has(String(item.id)));
+      miSelectedWorkspaceIds.clear();
+      if (activeDeleted) {
+        const nextWorkspace = miProjectWorkspaces[0];
+        miSelectedWorkspaceIds.add(String(nextWorkspace.id));
+        miWorkspaceSelectionAnchor = String(nextWorkspace.id);
+        miApplyWorkspace(nextWorkspace);
+      } else {
+        miSelectedWorkspaceIds.add(String(miActiveWorkspaceId));
+        miWorkspaceSelectionAnchor = String(miActiveWorkspaceId);
+        miRenderProjectTabs();
+      }
+      scheduleMiLocalDraftSave();
+    }
+
     function miAddProjectTab() {
       miStoreActiveWorkspace();
       miWorkspaceCounter++;
