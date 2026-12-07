@@ -12757,11 +12757,17 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 
 
 <style id="mi-reduce-project-tabs-title-gap">
-/* Match the total gap below Project + Sheet tabs to the 6px spacing used by nearby rows. */
+/* Keep the small 2px spacing consistent across the Project title and password area. */
 #saveArea .mi-save-details .mi-password-position-spacer{
   height:2px!important;
   min-height:2px!important;
   flex:0 0 2px!important;
+}
+#saveArea .mi-save-details{
+  column-gap:2px!important;
+}
+#saveArea .mi-save-layout{
+  gap:2px!important;
 }
 </style>
 <style id="mi-compact-upper-page-spacing">
