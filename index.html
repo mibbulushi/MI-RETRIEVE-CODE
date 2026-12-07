@@ -5473,6 +5473,39 @@ body{padding-top:8px!important}
   pointer-events:none!important;
 }
 </style>
+<style id="mi-sheet-context-popup-refined">
+/* Match the sheet context popup to other compact Office-style dialogs. */
+#miProjectTabContextMenu{
+  background:linear-gradient(180deg,#ffffff 0%,#f7faff 100%)!important;
+  border:1px solid #8fa9c2!important;
+  border-radius:4px!important;
+  box-shadow:0 8px 24px rgba(20,45,75,.18),0 1px 3px rgba(0,0,0,.14)!important;
+  padding:4px 0!important;
+  color:#172b40!important;
+  font:12px/1.3 "Segoe UI",Arial,sans-serif!important;
+}
+#miProjectTabContextMenu .mi-project-tab-menu-item{
+  height:26px!important;
+  min-height:26px!important;
+  padding:2px 9px 2px 8px!important;
+  background:transparent!important;
+  color:#263b52!important;
+  border:1px solid transparent!important;
+  border-radius:2px!important;
+  font:12px/18px "Segoe UI",Arial,sans-serif!important;
+}
+#miProjectTabContextMenu .mi-project-tab-menu-item:hover:not(:disabled),
+#miProjectTabContextMenu .mi-project-tab-menu-item:focus-visible{
+  background:#eaf2fb!important;
+  color:#153e68!important;
+  border:1px solid #c2d5e9!important;
+  border-radius:2px!important;
+}
+#miProjectTabContextMenu .mi-project-tab-menu-divider{
+  background:#d5e0eb!important;
+  margin:4px 8px!important;
+}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -9146,7 +9179,7 @@ body{padding-top:8px!important}
       });
       document.body.append(menu);
       const x=Math.min(event.clientX,window.innerWidth-menu.offsetWidth-8);
-      const y=Math.min(event.clientY,window.innerHeight-menu.offsetHeight-8);
+      const y=Math.min(event.clientY+10,window.innerHeight-menu.offsetHeight-8);
       menu.style.left=Math.max(8,x)+"px";
       menu.style.top=Math.max(8,y)+"px";
       const closeMenu=e=>{
