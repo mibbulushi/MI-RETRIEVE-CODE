@@ -12751,24 +12751,21 @@ body.student-chat-mode{padding-top:0!important}
   }
   function boundaryAt(clientX,rect){
     const x=clientX-rect.left;
-    const leftX=rect.width*leftEdge/100;
-    const rightX=rect.width*rightEdge/100;
-    const leftDistance=Math.abs(x-leftX);
-    const rightDistance=Math.abs(x-rightX);
-    if(Math.min(leftDistance,rightDistance)>22)return null;
-    return {side:leftDistance<=rightDistance?"left":"right",distance:Math.min(leftDistance,rightDistance)};
+    const dl=Math.abs(x-rect.width*leftEdge/100);
+    const dr=Math.abs(x-rect.width*rightEdge/100);
+    if(Math.min(dl,dr)>24)return null;
+    return {side:dl<=dr?"left":"right"};
   }
   function begin(e){
     if(ruler.hidden||e.button!==0||drag)return;
-    const zoneRect=zone.getBoundingClientRect();
-    const scaleRect=scale.getBoundingClientRect();
-    if(!scaleRect.width||e.clientY<zoneRect.top||e.clientY>zoneRect.bottom)return;
-    // Do not take clicks intended for the First Line Indent handle.
-    if(e.target&&e.target.closest&&e.target.closest(".mi-ruler-marker"))return;
-    const hit=boundaryAt(e.clientX,scaleRect);
+    const rect=scale.getBoundingClientRect();
+    if(!rect.width||e.clientY<rect.top||e.clientY>rect.bottom)return;
+    const hit=boundaryAt(e.clientX,rect);
     if(!hit)return;
+    // Leave the visible first-line marker's own drag behavior untouched.
+    if(e.target&&e.target.closest&&e.target.closest('[data-ruler-marker="first"]'))return;
     e.preventDefault();
-    e.stopPropagation();
+    e.stopImmediatePropagation();
     if(baseLeft===null){
       const cs=getComputedStyle(editor);
       baseLeft=parseFloat(cs.paddingLeft)||0;
@@ -12778,14 +12775,14 @@ body.student-chat-mode{padding-top:0!important}
       side:hit.side,
       startX:e.clientX,
       startEdge:hit.side==="left"?leftEdge:rightEdge,
-      rulerWidth:scaleRect.width,
+      rulerWidth:rect.width,
       editorWidth:editor.getBoundingClientRect().width,
       pointerId:e.pointerId
     };
-    try{scale.setPointerCapture(e.pointerId)}catch(_){}
-    document.addEventListener("pointermove",move,true);
-    document.addEventListener("pointerup",end,true);
-    document.addEventListener("pointercancel",end,true);
+    try{ruler.setPointerCapture(e.pointerId)}catch(_){}
+    window.addEventListener("pointermove",move,true);
+    window.addEventListener("pointerup",end,true);
+    window.addEventListener("pointercancel",end,true);
   }
   function move(e){
     if(!drag)return;
@@ -12806,27 +12803,25 @@ body.student-chat-mode{padding-top:0!important}
     if(!drag)return;
     const pointerId=drag.pointerId;
     drag=null;
-    document.removeEventListener("pointermove",move,true);
-    document.removeEventListener("pointerup",end,true);
-    document.removeEventListener("pointercancel",end,true);
-    try{if(scale.hasPointerCapture(pointerId))scale.releasePointerCapture(pointerId)}catch(_){}
+    window.removeEventListener("pointermove",move,true);
+    window.removeEventListener("pointerup",end,true);
+    window.removeEventListener("pointercancel",end,true);
+    try{if(ruler.hasPointerCapture(pointerId))ruler.releasePointerCapture(pointerId)}catch(_){}
     const content=document.getElementById("content");
     if(content)content.value=editor.innerHTML;
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
-  scale.addEventListener("pointerdown",begin,true);
-  scale.addEventListener("pointermove",function(e){
+  ruler.addEventListener("pointerdown",begin,true);
+  ruler.addEventListener("pointermove",function(e){
     if(drag)return;
-    const zoneRect=zone.getBoundingClientRect();
-    const scaleRect=scale.getBoundingClientRect();
-    if(!scaleRect.width||e.clientY<zoneRect.top||e.clientY>zoneRect.bottom){
-      scale.style.cursor="default";
+    const rect=scale.getBoundingClientRect();
+    if(!rect.width||e.clientY<rect.top||e.clientY>rect.bottom){
+      ruler.style.cursor="default";
       return;
     }
-    const hit=boundaryAt(e.clientX,scaleRect);
-    scale.style.cursor=hit?"ew-resize":"default";
+    ruler.style.cursor=boundaryAt(e.clientX,rect)?"ew-resize":"default";
   },true);
-  scale.addEventListener("pointerleave",function(){if(!drag)scale.style.cursor="default";},true);
+  ruler.addEventListener("pointerleave",function(){if(!drag)ruler.style.cursor="default";},true);
   paint();
 })();
 </script>
