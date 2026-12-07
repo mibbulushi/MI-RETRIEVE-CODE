@@ -12689,3 +12689,28 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
   filter:brightness(1.3)!important;
 }
 </style>
+
+
+<style id="mi-equal-project-title-password-boxes">
+/* Keep only the Project Title and Set a Password input boxes exactly equal in size. */
+<!-- MI: equal Project Title and Set a Password input dimensions -->
+#saveArea input#title,
+#saveArea input#newSharePassword{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:150px!important;
+  min-width:150px!important;
+  max-width:150px!important;
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+}
+@media(max-width:760px){
+  #saveArea input#title,
+  #saveArea input#newSharePassword{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+}
+</style>
