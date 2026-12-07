@@ -12753,13 +12753,15 @@ body.student-chat-mode{padding-top:0!important}
     const x=clientX-rect.left;
     const dl=Math.abs(x-rect.width*leftEdge/100);
     const dr=Math.abs(x-rect.width*rightEdge/100);
-    if(Math.min(dl,dr)>24)return null;
+    if(Math.min(dl,dr)>26)return null;
     return {side:dl<=dr?"left":"right"};
   }
   function begin(e){
     if(ruler.hidden||e.button!==0||drag)return;
+    const path=typeof e.composedPath==="function"?e.composedPath():[];
+    if(!path.includes(ruler))return;
     const rect=scale.getBoundingClientRect();
-    if(!rect.width||e.clientY<rect.top||e.clientY>rect.bottom)return;
+    if(!rect.width||e.clientY<rect.top-2||e.clientY>rect.bottom+2)return;
     const hit=boundaryAt(e.clientX,rect);
     if(!hit)return;
     e.preventDefault();
@@ -12770,8 +12772,7 @@ body.student-chat-mode{padding-top:0!important}
       baseRight=parseFloat(cs.paddingRight)||0;
     }
     drag={side:hit.side,startX:e.clientX,startEdge:hit.side==="left"?leftEdge:rightEdge,
-      rulerWidth:rect.width,editorWidth:editor.getBoundingClientRect().width,pointerId:e.pointerId};
-    try{ruler.setPointerCapture(e.pointerId)}catch(_){}
+      rulerWidth:rect.width,editorWidth:editor.getBoundingClientRect().width};
     window.addEventListener("pointermove",move,true);
     window.addEventListener("pointerup",finish,true);
     window.addEventListener("pointercancel",finish,true);
@@ -12793,17 +12794,15 @@ body.student-chat-mode{padding-top:0!important}
   }
   function finish(){
     if(!drag)return;
-    const pointerId=drag.pointerId;
     drag=null;
     window.removeEventListener("pointermove",move,true);
     window.removeEventListener("pointerup",finish,true);
     window.removeEventListener("pointercancel",finish,true);
-    try{if(ruler.hasPointerCapture(pointerId))ruler.releasePointerCapture(pointerId)}catch(_){}
     const content=document.getElementById("content");
     if(content)content.value=editor.innerHTML;
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
-  ruler.addEventListener("pointerdown",begin,true);
+  window.addEventListener("pointerdown",begin,true);
   ruler.addEventListener("pointermove",function(e){
     if(drag)return;
     const rect=scale.getBoundingClientRect();
