@@ -12717,13 +12717,20 @@ body.student-chat-mode{padding-top:0!important}
 
 
 <style id="mi-ruler-draggable-page-margins">
-/* Drag directly on the existing gray/white boundary; no extra handles. */
+/* Keep ruler labels visible above the gray strip while the strip receives boundary drags. */
 #miHorizontalRuler .mi-ruler-margin-zone{
-  z-index:3!important;
+  z-index:2!important;
   pointer-events:auto!important;
   touch-action:none!important;
   cursor:ew-resize!important;
 }
+#miHorizontalRuler .mi-ruler-numbers,
+#miHorizontalRuler .mi-ruler-number{
+  position:relative!important;
+  z-index:4!important;
+  pointer-events:none!important;
+}
+#miHorizontalRuler .mi-ruler-number{position:absolute!important}
 </style>
 <script id="mi-ruler-gray-white-margin-drag">
 (function(){
@@ -12746,7 +12753,7 @@ body.student-chat-mode{padding-top:0!important}
     const x=e.clientX-r.left;
     const lx=r.width*leftEdge/100,rx=r.width*rightEdge/100;
     const dl=Math.abs(x-lx),dr=Math.abs(x-rx);
-    if(Math.min(dl,dr)>10)return;
+    if(Math.min(dl,dr)>18)return;
     e.preventDefault();
     e.stopPropagation();
     if(baseLeft===null){
