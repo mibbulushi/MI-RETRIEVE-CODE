@@ -12717,17 +12717,12 @@ body.student-chat-mode{padding-top:0!important}
 
 
 <style id="mi-ruler-draggable-page-margins">
-/* Drag the existing gray/white boundaries; do not add visible indent or margin handles. */
+/* Drag directly on the existing gray/white boundary; no extra handles. */
 #miHorizontalRuler .mi-ruler-margin-zone{
+  z-index:3!important;
   pointer-events:auto!important;
   touch-action:none!important;
   cursor:ew-resize!important;
-  background:linear-gradient(
-    to right,
-    #d1d1d1 0 var(--mi-left-edge,12.5%),
-    #ffffff var(--mi-left-edge,12.5%) var(--mi-right-edge,87.5%),
-    #d1d1d1 var(--mi-right-edge,87.5%) 100%
-  )!important;
 }
 </style>
 <script id="mi-ruler-gray-white-margin-drag">
@@ -12738,56 +12733,57 @@ body.student-chat-mode{padding-top:0!important}
   const editor=document.getElementById("miDocumentEditor");
   if(!ruler||!scale||!zone||!editor)return;
 
-  let leftEdge=12.5,rightEdge=87.5,active=null;
-  let baseLeft=null,baseRight=null;
-  function render(){
-    zone.style.setProperty("--mi-left-edge",leftEdge+"%");
-    zone.style.setProperty("--mi-right-edge",rightEdge+"%");
+  let leftEdge=12.5,rightEdge=87.5,drag=null,baseLeft=null,baseRight=null;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function paint(){
+    zone.style.setProperty("background",
+      "linear-gradient(to right,#d1d1d1 0 "+leftEdge+"%,#fff "+leftEdge+"% "+rightEdge+"%,#d1d1d1 "+rightEdge+"% 100%)","important");
   }
-  function start(event){
-    if(ruler.hidden||event.button!==0)return;
-    const rect=scale.getBoundingClientRect();
-    if(!rect.width)return;
-    const x=event.clientX-rect.left;
-    const leftX=rect.width*leftEdge/100;
-    const rightX=rect.width*rightEdge/100;
-    const dl=Math.abs(x-leftX),dr=Math.abs(x-rightX);
-    if(Math.min(dl,dr)>18)return;
-    event.preventDefault();
-    event.stopPropagation();
+  function begin(e){
+    if(ruler.hidden||e.button!==0)return;
+    const r=zone.getBoundingClientRect();
+    if(!r.width)return;
+    const x=e.clientX-r.left;
+    const lx=r.width*leftEdge/100,rx=r.width*rightEdge/100;
+    const dl=Math.abs(x-lx),dr=Math.abs(x-rx);
+    if(Math.min(dl,dr)>10)return;
+    e.preventDefault();
+    e.stopPropagation();
     if(baseLeft===null){
       const cs=getComputedStyle(editor);
       baseLeft=parseFloat(cs.paddingLeft)||0;
       baseRight=parseFloat(cs.paddingRight)||0;
     }
-    active={side:dl<=dr?"left":"right",x:event.clientX,edge:dl<=dr?leftEdge:rightEdge,width:rect.width};
-    try{scale.setPointerCapture(event.pointerId);}catch(e){}
+    drag={side:dl<=dr?"left":"right",startX:e.clientX,startEdge:dl<=dr?leftEdge:rightEdge,width:r.width};
+    document.addEventListener("pointermove",move,true);
+    document.addEventListener("pointerup",end,true);
+    document.addEventListener("pointercancel",end,true);
   }
-  function move(event){
-    if(!active)return;
-    const delta=(event.clientX-active.x)/active.width*100;
-    if(active.side==="left"){
-      leftEdge=Math.max(3,Math.min(rightEdge-25,active.edge+delta));
-      editor.style.paddingLeft=(baseLeft+(leftEdge-12.5)/100*editor.clientWidth)+"px";
+  function move(e){
+    if(!drag)return;
+    const delta=(e.clientX-drag.startX)/drag.width*100;
+    if(drag.side==="left"){
+      leftEdge=clamp(drag.startEdge+delta,3,rightEdge-25);
+      const px=baseLeft+(leftEdge-12.5)/100*editor.clientWidth;
+      editor.style.setProperty("padding-left",px+"px","important");
     }else{
-      rightEdge=Math.min(97,Math.max(leftEdge+25,active.edge+delta));
-      editor.style.paddingRight=(baseRight+(87.5-rightEdge)/100*editor.clientWidth)+"px";
+      rightEdge=clamp(drag.startEdge+delta,leftEdge+25,97);
+      const px=baseRight+(87.5-rightEdge)/100*editor.clientWidth;
+      editor.style.setProperty("padding-right",px+"px","important");
     }
-    render();
+    paint();
   }
-  function finish(){
-    if(!active)return;
-    active=null;
+  function end(){
+    if(!drag)return;
+    drag=null;
+    document.removeEventListener("pointermove",move,true);
+    document.removeEventListener("pointerup",end,true);
+    document.removeEventListener("pointercancel",end,true);
     const content=document.getElementById("content");
     if(content)content.value=editor.innerHTML;
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
-  scale.addEventListener("pointerdown",start,true);
-  scale.addEventListener("pointermove",move);
-  scale.addEventListener("pointerup",finish);
-  scale.addEventListener("pointercancel",finish);
-  scale.addEventListener("lostpointercapture",finish);
-  zone.style.pointerEvents="none";
-  render();
+  zone.addEventListener("pointerdown",begin,true);
+  paint();
 })();
 </script>
