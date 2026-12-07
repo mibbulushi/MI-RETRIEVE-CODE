@@ -12714,3 +12714,94 @@ body.student-chat-mode{padding-top:0!important}
 .side-nav a{padding-top:7px!important;padding-bottom:7px!important}
 </style>
 
+
+
+<style id="mi-ruler-draggable-page-margins">
+/* Drag the existing gray/white boundaries; do not add visible indent or margin handles. */
+#miHorizontalRuler .mi-ruler-margin-zone{
+  pointer-events:auto!important;
+  touch-action:none!important;
+  cursor:ew-resize!important;
+  background:linear-gradient(
+    to right,
+    #d1d1d1 0 var(--mi-left-edge,12.5%),
+    #ffffff var(--mi-left-edge,12.5%) var(--mi-right-edge,87.5%),
+    #d1d1d1 var(--mi-right-edge,87.5%) 100%
+  )!important;
+}
+</style>
+<script id="mi-ruler-gray-white-margin-drag">
+(function(){
+  const ruler=document.getElementById("miHorizontalRuler");
+  const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
+  const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
+  const editor=document.getElementById("miDocumentEditor");
+  if(!ruler||!scale||!zone||!editor)return;
+
+  let leftEdge=12.5;
+  let rightEdge=87.5;
+  let active=null;
+  let initialized=false;
+
+  function render(){
+    zone.style.setProperty("--mi-left-edge",leftEdge+"%");
+    zone.style.setProperty("--mi-right-edge",rightEdge+"%");
+  }
+  function applyPageMargins(){
+    const width=Math.max(1,editor.clientWidth);
+    editor.style.paddingLeft=(width*leftEdge/100)+"px";
+    editor.style.paddingRight=(width*(100-rightEdge)/100)+"px";
+  }
+  function start(event){
+    if(ruler.hidden)return;
+    const rect=scale.getBoundingClientRect();
+    if(!rect.width)return;
+    const x=event.clientX-rect.left;
+    const leftX=rect.width*leftEdge/100;
+    const rightX=rect.width*rightEdge/100;
+    const leftDistance=Math.abs(x-leftX);
+    const rightDistance=Math.abs(x-rightX);
+    const hit=14;
+    if(leftDistance>hit&&rightDistance>hit)return;
+    event.preventDefault();
+    if(!initialized){
+      applyPageMargins();
+      initialized=true;
+    }
+    active={
+      side:leftDistance<=rightDistance?"left":"right",
+      startX:event.clientX,
+      startEdge:leftDistance<=rightDistance?leftEdge:rightEdge,
+      width:rect.width
+    };
+    zone.setPointerCapture(event.pointerId);
+  }
+  function move(event){
+    if(!active)return;
+    const delta=(event.clientX-active.startX)/active.width*100;
+    if(active.side==="left"){
+      leftEdge=Math.max(3,Math.min(rightEdge-25,active.startEdge+delta));
+    }else{
+      rightEdge=Math.min(97,Math.max(leftEdge+25,active.startEdge+delta));
+    }
+    render();
+    applyPageMargins();
+  }
+  function finish(){
+    if(!active)return;
+    active=null;
+    const content=document.getElementById("content");
+    if(content)content.value=editor.innerHTML;
+    if(typeof window.setMiWorkStatus==="function"){
+      window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
+    }
+  }
+  zone.addEventListener("pointerdown",start);
+  zone.addEventListener("pointermove",move);
+  zone.addEventListener("pointerup",finish);
+  zone.addEventListener("pointercancel",finish);
+  zone.addEventListener("lostpointercapture",finish);
+  zone.title="Drag either gray/white boundary to increase or decrease the page margins";
+  render();
+})();
+</script>
