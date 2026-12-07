@@ -5463,6 +5463,16 @@ body{padding-top:8px!important}
 }
 </style>
 
+
+<style id="mi-hide-left-right-indent-controls">
+/* Hide only the two requested indent markers. Keep first-line indent and gray margin drag controls unchanged. */
+#miHorizontalRuler button[data-ruler-marker="left"],
+#miHorizontalRuler button[data-ruler-marker="right"]{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -12836,12 +12846,3 @@ body.student-chat-mode{padding-top:0!important}
 .side-nav a{padding-top:7px!important;padding-bottom:7px!important}
 </style>
 
-<style id="mi-hide-left-right-indent-controls">
-/* Remove only the left and right indent markers; retain first-line indent and gray margin controls. */
-#miHorizontalRuler .mi-ruler-left,
-#miHorizontalRuler .mi-ruler-right{
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-}
-</style>
