@@ -12742,81 +12742,67 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||document.documentElement.dataset.miMarginDragReady==="1")return;
-    document.documentElement.dataset.miMarginDragReady="1";
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="ready")return;
+    scale.dataset.miMarginHandles="ready";
 
-    let leftEdge=12.5,rightEdge=87.5,drag=null,baseLeft=null,baseRight=null;
+    let left=12.5,right=87.5,drag=null,initialLeft=null,initialRight=null;
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-    const hitWidth=8;
-    function geometry(){
-      const r=zone.getBoundingClientRect();
-      return {rect:r,left:r.left+r.width*leftEdge/100,right:r.left+r.width*rightEdge/100};
-    }
-    function hit(e){
-      if(ruler.hidden)return null;
-      const g=geometry();
-      if(!g.rect.width||e.clientY<g.rect.top-2||e.clientY>g.rect.bottom+2)return null;
-      const dl=Math.abs(e.clientX-g.left),dr=Math.abs(e.clientX-g.right);
-      if(dl<=hitWidth&&dl<=dr)return "left";
-      if(dr<=hitWidth)return "right";
-      return null;
-    }
-    function paint(){
+    function draw(){
       zone.style.setProperty("background",
-        "linear-gradient(to right,#d1d1d1 0 "+leftEdge+"%,#fff "+leftEdge+"% "+rightEdge+"%,#d1d1d1 "+rightEdge+"% 100%)","important");
+        "linear-gradient(to right,#d1d1d1 0 "+left+"%,#fff "+left+"% "+right+"%,#d1d1d1 "+right+"% 100%)","important");
+      leftHandle.style.left=left+"%";
+      rightHandle.style.left=right+"%";
     }
-    function updateCursor(e){
-      if(drag)return;
-      const near=hit(e);
-      ruler.style.setProperty("cursor",near?"ew-resize":"default","important");
+    function createHandle(side){
+      const h=document.createElement("div");
+      h.setAttribute("role","separator");
+      h.setAttribute("aria-orientation","vertical");
+      h.setAttribute("aria-label",side==="left"?"Adjust left page margin":"Adjust right page margin");
+      h.dataset.miPageMarginHandle=side;
+      h.style.cssText="position:absolute!important;left:"+(side==="left"?left:right)+"%!important;top:0!important;width:22px!important;height:15px!important;margin-left:-11px!important;z-index:10000!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
+      scale.appendChild(h);
+      h.addEventListener("pointerdown",function(e){
+        if(e.button!==0||ruler.hidden||drag)return;
+        e.preventDefault();e.stopPropagation();
+        if(initialLeft===null){
+          const cs=getComputedStyle(editor);
+          initialLeft=parseFloat(cs.paddingLeft)||0;
+          initialRight=parseFloat(cs.paddingRight)||0;
+        }
+        const rect=scale.getBoundingClientRect();
+        drag={side,startX:e.clientX,startValue:side==="left"?left:right,
+          width:Math.max(1,rect.width),editorWidth:Math.max(1,editor.getBoundingClientRect().width),
+          pointerId:e.pointerId};
+        try{h.setPointerCapture(e.pointerId)}catch(_){}
+      });
+      return h;
     }
-    function start(e){
-      if(e.button!==0||drag)return;
-      const side=hit(e);
-      if(!side)return;
-      e.preventDefault();
-      e.stopPropagation();
-      if(baseLeft===null){
-        const cs=getComputedStyle(editor);
-        baseLeft=parseFloat(cs.paddingLeft)||0;
-        baseRight=parseFloat(cs.paddingRight)||0;
-      }
-      const g=geometry();
-      drag={side,startX:e.clientX,startEdge:side==="left"?leftEdge:rightEdge,
-        rulerWidth:Math.max(1,g.rect.width),editorWidth:Math.max(1,editor.getBoundingClientRect().width)};
-      ruler.style.setProperty("cursor","ew-resize","important");
-      if(e.target&&e.target.setPointerCapture){
-        try{e.target.setPointerCapture(e.pointerId)}catch(_){}
-      }
-    }
+    const leftHandle=createHandle("left");
+    const rightHandle=createHandle("right");
     function move(e){
-      if(!drag){updateCursor(e);return;}
+      if(!drag)return;
       e.preventDefault();
-      const delta=(e.clientX-drag.startX)/drag.rulerWidth*100;
+      const delta=(e.clientX-drag.startX)/drag.width*100;
       if(drag.side==="left"){
-        leftEdge=clamp(drag.startEdge+delta,3,rightEdge-25);
-        const px=baseLeft+(leftEdge-12.5)/100*drag.editorWidth;
-        editor.style.setProperty("padding-left",Math.max(0,px)+"px","important");
+        left=clamp(drag.startValue+delta,3,right-25);
+        editor.style.setProperty("padding-left",Math.max(0,initialLeft+(left-12.5)/100*drag.editorWidth)+"px","important");
       }else{
-        rightEdge=clamp(drag.startEdge+delta,leftEdge+25,97);
-        const px=baseRight+(87.5-rightEdge)/100*drag.editorWidth;
-        editor.style.setProperty("padding-right",Math.max(0,px)+"px","important");
+        right=clamp(drag.startValue+delta,left+25,97);
+        editor.style.setProperty("padding-right",Math.max(0,initialRight+(87.5-right)/100*drag.editorWidth)+"px","important");
       }
-      paint();
+      draw();
     }
     function finish(){
       if(!drag)return;
       drag=null;
-      ruler.style.removeProperty("cursor");
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
-      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
+      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted. Save your project to keep the change.");
     }
-    document.addEventListener("pointerdown",start,true);
     document.addEventListener("pointermove",move,true);
     document.addEventListener("pointerup",finish,true);
     document.addEventListener("pointercancel",finish,true);
-    paint();
+    draw();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
