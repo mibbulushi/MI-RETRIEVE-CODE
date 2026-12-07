@@ -12717,12 +12717,15 @@ body.student-chat-mode{padding-top:0!important}
 
 
 <style id="mi-ruler-draggable-page-margins">
-/* Keep ruler labels visible above the gray strip while the strip receives boundary drags. */
+/* Keep gray margins behind crisp ruler ticks; numbers remain on top. */
 #miHorizontalRuler .mi-ruler-margin-zone{
-  z-index:2!important;
-  pointer-events:auto!important;
+  z-index:0!important;
+  pointer-events:none!important;
   touch-action:none!important;
-  cursor:ew-resize!important;
+}
+#miHorizontalRuler .mi-ruler-scale:before{
+  z-index:2!important;
+  pointer-events:none!important;
 }
 #miHorizontalRuler .mi-ruler-numbers,
 #miHorizontalRuler .mi-ruler-number{
@@ -12790,7 +12793,16 @@ body.student-chat-mode{padding-top:0!important}
     if(content)content.value=editor.innerHTML;
     if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted with the ruler. Save your project to keep the change.");
   }
-  zone.addEventListener("pointerdown",begin,true);
+  scale.addEventListener("pointerdown",begin,true);
+  scale.addEventListener("pointermove",function(e){
+    if(drag)return;
+    const r=scale.getBoundingClientRect();
+    if(!r.width)return;
+    const x=e.clientX-r.left;
+    const dl=Math.abs(x-r.width*leftEdge/100),dr=Math.abs(x-r.width*rightEdge/100);
+    scale.style.cursor=Math.min(dl,dr)<=18?"ew-resize":"default";
+  },true);
+  scale.addEventListener("pointerleave",function(){if(!drag)scale.style.cursor="default";},true);
   paint();
 })();
 </script>
