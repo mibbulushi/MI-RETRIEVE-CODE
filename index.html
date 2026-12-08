@@ -12937,24 +12937,22 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v4")return;
-    scale.dataset.miMarginHandles="boundary-drag-v4";
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v5")return;
+    scale.dataset.miMarginHandles="boundary-drag-v5";
 
     let left=12.5,right=87.5,drag=null,baseLeft=null,baseRight=null;
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-    const readBase=()=>{
+    function readBase(){
       if(baseLeft!==null)return;
       const cs=getComputedStyle(editor);
       baseLeft=parseFloat(cs.paddingLeft)||0;
       baseRight=parseFloat(cs.paddingRight)||0;
-    };
+    }
     function draw(){
       zone.style.setProperty("background",
         "linear-gradient(to right,#d1d1d1 0 "+left+"%,#fff "+left+"% "+right+"%,#d1d1d1 "+right+"% 100%)","important");
       leftHandle.style.setProperty("left",left+"%","important");
       rightHandle.style.setProperty("left",right+"%","important");
-      leftHandle.setAttribute("aria-valuenow",String(Math.round(left*10)/10));
-      rightHandle.setAttribute("aria-valuenow",String(Math.round(right*10)/10));
     }
     function applyMargins(){
       readBase();
@@ -12963,88 +12961,57 @@ body.student-chat-mode{padding-top:0!important}
       editor.style.setProperty("padding-right",Math.max(0,baseRight+(87.5-right)/100*width)+"px","important");
       draw();
     }
-    function makeHandle(side){
+    function createHandle(side){
       const h=document.createElement("div");
       h.dataset.miPageMarginHandle=side;
       h.setAttribute("role","slider");
-      h.setAttribute("aria-orientation","vertical");
-      h.setAttribute("aria-label",side==="left"?"Adjust left gray page margin":"Adjust right gray page margin");
+      h.setAttribute("aria-label",side==="left"?"Left page margin":"Right page margin");
       h.setAttribute("aria-valuemin",side==="left"?"3":"28");
       h.setAttribute("aria-valuemax",side==="left"?"72":"97");
-      h.setAttribute("aria-valuenow",String(side==="left"?left:right));
       h.tabIndex=0;
-      h.style.cssText="position:absolute!important;top:0!important;left:"+(side==="left"?left:right)+"%!important;width:36px!important;height:100%!important;min-height:15px!important;margin-left:-18px!important;z-index:10001!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;outline:none!important;";
+      h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:0!important;left:"+(side==="left"?left:right)+"%!important;width:28px!important;height:100%!important;margin-left:-14px!important;z-index:2147483000!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
-
-      h.addEventListener("pointerdown",e=>begin(e,side));
-      h.addEventListener("mousedown",e=>beginMouse(e,side));
-      h.addEventListener("keydown",e=>{
+      h.addEventListener("pointerdown",function(e){
+        if(e.button!==0||drag)return;
+        e.preventDefault();e.stopPropagation();
+        readBase();
+        drag={side:side,id:e.pointerId,x:e.clientX,value:side==="left"?left:right,
+          width:Math.max(1,scale.getBoundingClientRect().width)};
+        try{h.setPointerCapture(e.pointerId);}catch(_){}
+        document.documentElement.style.setProperty("cursor","ew-resize","important");
+      });
+      h.addEventListener("keydown",function(e){
         if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
         e.preventDefault();
-        const delta=(e.key==="ArrowRight"?1:-1)*(e.shiftKey?1:0.25);
-        if(side==="left")left=clamp(left+delta,3,right-25);
-        else right=clamp(right+delta,left+25,97);
+        const d=(e.key==="ArrowRight"?1:-1)*(e.shiftKey?1:0.25);
+        if(side==="left")left=clamp(left+d,3,right-25);
+        else right=clamp(right+d,left+25,97);
         applyMargins();
       });
       return h;
     }
-    const leftHandle=makeHandle("left");
-    const rightHandle=makeHandle("right");
+    const leftHandle=createHandle("left");
+    const rightHandle=createHandle("right");
 
-    function begin(e,side){
-      if(ruler.hidden||drag||(e.button!==undefined&&e.button!==0))return;
-      e.preventDefault();
-      e.stopPropagation();
-      readBase();
-      drag={side,pointerId:e.pointerId,startX:e.clientX,startValue:side==="left"?left:right,
-        rulerWidth:Math.max(1,scale.getBoundingClientRect().width),mouse:false};
-      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}
-      document.documentElement.style.setProperty("cursor","ew-resize","important");
-    }
-    function beginMouse(e,side){
-      if(ruler.hidden||drag||e.button!==0)return;
-      e.preventDefault();
-      e.stopPropagation();
-      readBase();
-      drag={side,startX:e.clientX,startValue:side==="left"?left:right,
-        rulerWidth:Math.max(1,scale.getBoundingClientRect().width),mouse:true};
-      document.documentElement.style.setProperty("cursor","ew-resize","important");
-    }
-    function move(e){
-      if(!drag)return;
-      if(drag.mouse ? e.type!=="mousemove" : e.pointerId!==drag.pointerId)return;
+    function onMove(e){
+      if(!drag||e.pointerId!==drag.id)return;
       if(e.cancelable)e.preventDefault();
-      const delta=(e.clientX-drag.startX)/drag.rulerWidth*100;
-      const value=drag.startValue+delta;
-      if(drag.side==="left")left=clamp(value,3,right-25);
-      else right=clamp(value,left+25,97);
+      const next=drag.value+(e.clientX-drag.x)/drag.width*100;
+      if(drag.side==="left")left=clamp(next,3,right-25);
+      else right=clamp(next,left+25,97);
       applyMargins();
     }
-    function finish(e){
-      if(!drag)return;
-      if(!drag.mouse&&e&&e.pointerId!==undefined&&e.pointerId!==drag.pointerId)return;
-      if(drag.mouse&&e&&e.type!=="mouseup")return;
+    function onUp(e){
+      if(!drag||e.pointerId!==drag.id)return;
       drag=null;
       document.documentElement.style.removeProperty("cursor");
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
       if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted.");
     }
-
-    ruler.addEventListener("pointerdown",e=>{
-      if(e.button!==0||e.target.closest?.(".mi-ruler-marker"))return;
-      const sr=scale.getBoundingClientRect();
-      const x=e.clientX-sr.left;
-      const lx=sr.width*left/100,rx=sr.width*right/100;
-      const dl=Math.abs(x-lx),dr=Math.abs(x-rx);
-      if(Math.min(dl,dr)>22)return;
-      begin(e,dl<=dr?"left":"right");
-    },true);
-    document.addEventListener("pointermove",move,true);
-    document.addEventListener("pointerup",finish,true);
-    document.addEventListener("pointercancel",finish,true);
-    document.addEventListener("mousemove",move,true);
-    document.addEventListener("mouseup",finish,true);
+    window.addEventListener("pointermove",onMove,{capture:true,passive:false});
+    window.addEventListener("pointerup",onUp,true);
+    window.addEventListener("pointercancel",onUp,true);
     draw();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
