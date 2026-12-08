@@ -6207,12 +6207,12 @@ body{padding-top:8px!important}
         flatStyle.textContent=".mi-word-text-effects-menu{font-family:'Segoe UI',Arial,sans-serif!important;color:#25313d!important;}.mi-word-text-effects-menu button{appearance:none!important;-webkit-appearance:none!important;box-shadow:none!important;filter:none!important;transform:none!important;border-radius:2px!important;outline-offset:-2px;background:#fff!important;color:#25313d!important;border:1px solid transparent!important;}.mi-word-text-effects-menu .mi-text-effect-preview{text-shadow:var(--mi-preview-shadow,none)!important;}.mi-word-text-effects-menu button:hover{background:#edf3f8!important;border-color:#d5e0eb!important;}.mi-word-text-effects-menu button:active{background:#e4edf5!important;}.mi-word-text-effects-menu button:focus-visible{outline:2px solid #8aaed0!important;outline-offset:-2px!important;}"
         document.head.append(flatStyle);
       }
-      menu.style.cssText="position:fixed;z-index:20000;top:"+Math.max(8,Math.min(window.innerHeight-470,rect.bottom+4))+"px;left:"+Math.max(8,Math.min(window.innerWidth-294,rect.left))+"px;width:280px;max-height:min(470px,calc(100vh - 16px));overflow:auto;padding:6px 0;background:#fff;border:1px solid #cbd3dc;border-radius:3px;box-shadow:none;font:12px 'Segoe UI',Arial,sans-serif;color:#25313d;";
+      menu.style.cssText="position:fixed;z-index:20000;top:"+Math.max(8,Math.min(window.innerHeight-430,rect.bottom+4))+"px;left:"+Math.max(8,Math.min(window.innerWidth-274,rect.left))+"px;width:260px;max-height:min(430px,calc(100vh - 16px));overflow:auto;padding:0;background:#fff;border:1px solid #cbd3dc;border-radius:2px;box-shadow:none;font:11px 'Segoe UI',Arial,sans-serif;color:#25313d;";
       // A dedicated title bar lets the Text Effects & Typography popup move without disturbing its controls.
       const dragBar=document.createElement("div");
       dragBar.textContent="Text Effects & Typography";
       dragBar.setAttribute("aria-label","Drag to move Text Effects and Typography popup");
-      dragBar.style.cssText="position:sticky;top:0;z-index:5;display:flex;align-items:center;min-height:25px;box-sizing:border-box;padding:4px 8px;margin:-4px 0 4px;background:#edf3fa;border-bottom:1px solid #c8d5e2;color:#26384b;font:600 11px 'Segoe UI',Arial,sans-serif;cursor:move;user-select:none;touch-action:none;";
+      dragBar.style.cssText="position:sticky;top:0;z-index:5;display:flex;align-items:center;min-height:29px;box-sizing:border-box;padding:5px 9px;margin:0 0 3px;background:#f5f7f9;border-bottom:1px solid #dce2e8;color:#344454;font:600 11px 'Segoe UI',Arial,sans-serif;cursor:move;user-select:none;touch-action:none;";
       let popupDrag=null;
       dragBar.addEventListener("pointerdown",event=>{
         if(event.button!==0)return;
@@ -6238,10 +6238,10 @@ body{padding-top:8px!important}
         {color:"#999"},{color:"#5b91bd",textShadow:"1px 1px 1px #d0d0d0"},{color:"#d8b33e"},{color:"#fff",WebkitTextStroke:"1px #9db7c5"},{color:"#666"},
         {color:"#222",textShadow:"1px 1px 1px #bbb"},{color:"#38566b",WebkitTextStroke:".6px #38566b"},{color:"#7da6c2"},{color:"#fff",WebkitTextStroke:"1px #d99675"},{color:"#aaa"}
       ];
-      const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px 7px 8px;border-bottom:1px solid #e2e7ec;margin-bottom:4px;";
+      const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 6px 6px;border-bottom:1px solid #e2e7ec;margin-bottom:3px;";
       styles.forEach((style,index)=>{
         const b=document.createElement("button");b.type="button";b.title="Text effect style "+(index+1);b.setAttribute("aria-label",b.title);b.textContent="A";
-        b.className="mi-text-effect-preview";b.style.cssText="height:43px;min-width:0;padding:2px;margin:0;border:1px solid #e0e5ea;border-radius:2px;background:#fff;color:#25313d;font:27px Georgia,'Times New Roman',serif;line-height:1;cursor:default;box-shadow:none;";
+        b.className="mi-text-effect-preview";b.style.cssText="height:36px;min-width:0;padding:2px;margin:0;border:1px solid #e0e5ea;border-radius:2px;background:#fff;color:#25313d;font:24px Georgia,'Times New Roman',serif;line-height:1;cursor:default;box-shadow:none;";
         Object.assign(b.style,style);b.style.setProperty("--mi-preview-shadow",style.textShadow||"none");b.addEventListener("pointerdown",e=>e.preventDefault());
         b.addEventListener("mouseenter",()=>b.style.background="#edf3f8");b.addEventListener("mouseleave",()=>b.style.background="#fff");
         b.addEventListener("click",()=>{const ok=miWrapSelectedText(style);miCloseTextEffectsMenu();setMiWorkStatus(ok?"Text effect applied. Save your project to store the change.":"Select text in the document first, then choose a style.","working");});
@@ -6259,13 +6259,13 @@ body{padding-top:8px!important}
       cats.forEach(cat=>{
         const row=document.createElement("div"),head=document.createElement("button"),icon=document.createElement("span"),label=document.createElement("span"),arrow=document.createElement("span"),sub=document.createElement("div");
         head.type="button";head.setAttribute("aria-haspopup","true");head.setAttribute("aria-expanded","false");
-        head.style.cssText="display:flex;align-items:center;gap:9px;width:100%;height:30px;padding:4px 10px;margin:0;border:0;border-radius:2px;background:#fff;color:#25313d;text-align:left;font:12px 'Segoe UI',Arial,sans-serif;cursor:default;box-shadow:none;text-shadow:none;";
-        icon.textContent=cat.i;icon.style.cssText="display:inline-flex;align-items:center;justify-content:center;width:20px;color:#607487;font:12px Georgia,serif;";
+        head.style.cssText="display:flex;align-items:center;gap:8px;width:100%;height:27px;padding:3px 9px;margin:0;border:0;border-radius:0;background:#fff;color:#344454;text-align:left;font:11px 'Segoe UI',Arial,sans-serif;cursor:default;box-shadow:none;text-shadow:none;";
+        icon.textContent=cat.i;icon.style.cssText="display:inline-flex;align-items:center;justify-content:center;width:18px;color:#718090;font:11px Georgia,serif;";
         label.textContent=cat.n;label.style.flex="1";arrow.textContent="›";arrow.style.cssText="font-size:17px;line-height:12px;color:#333;";
-        head.append(icon,label,arrow);sub.style.cssText="display:none;padding:4px 0;background:#f8fafc;border-top:1px solid #e7edf2;border-bottom:1px solid #e7edf2;";
+        head.append(icon,label,arrow);sub.style.cssText="display:none;padding:2px 0;background:#fafbfc;border-top:1px solid #edf0f3;border-bottom:1px solid #edf0f3;";
         cat.a.forEach(([name,style])=>{
           const b=document.createElement("button");b.type="button";b.textContent=name;
-          b.style.cssText="display:block;width:100%;padding:7px 12px 7px 39px;margin:0;border:0;border-radius:0;background:transparent;color:#344454;text-align:left;font:12px 'Segoe UI',Arial,sans-serif;cursor:default;box-shadow:none;text-shadow:none;";
+          b.style.cssText="display:block;width:100%;padding:5px 10px 5px 35px;margin:0;border:0;border-radius:0;background:transparent;color:#465565;text-align:left;font:11px 'Segoe UI',Arial,sans-serif;cursor:default;box-shadow:none;text-shadow:none;";
           b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("mouseenter",()=>b.style.background="#edf3f8");b.addEventListener("mouseleave",()=>b.style.background="#fff");
           b.addEventListener("click",()=>{const ok=miWrapSelectedText(style);miCloseTextEffectsMenu();setMiWorkStatus(ok?name+" applied. Save your project to store the change.":"Select text in the document first, then choose a style.","working");});sub.append(b);
         });
@@ -6273,7 +6273,7 @@ body{padding-top:8px!important}
         head.addEventListener("click",()=>{const open=sub.style.display==="none";sub.style.display=open?"block":"none";head.setAttribute("aria-expanded",String(open));head.style.background=open?"#e9e9e9":"#fff";});
         row.append(head,sub);menu.append(row);
       });
-      const note=document.createElement("div");note.textContent="Select text first to apply a style.";note.style.cssText="padding:8px 10px 5px;border-top:1px solid #e2e7ec;color:#687786;font:11px 'Segoe UI',Arial,sans-serif;";menu.append(note);
+      const note=document.createElement("div");note.textContent="Select text first to apply a style.";note.style.cssText="padding:6px 9px 5px;border-top:1px solid #e2e7ec;color:#718090;font:10px 'Segoe UI',Arial,sans-serif;";menu.append(note);
       document.body.append(menu);
       const closeOnOutside=e=>{if(!menu.contains(e.target)&&e.target!==miTextEffectsButton){miCloseTextEffectsMenu();document.removeEventListener("pointerdown",closeOnOutside,true);}};
       document.addEventListener("pointerdown",closeOnOutside,true);
