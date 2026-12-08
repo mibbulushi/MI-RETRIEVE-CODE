@@ -12903,14 +12903,14 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v2")return;
-    scale.dataset.miMarginHandles="boundary-drag-v2";
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v3")return;
+    scale.dataset.miMarginHandles="boundary-drag-v3";
 
     let left=12.5,right=87.5,drag=null,baseLeft=null,baseRight=null;
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
     const readBase=()=>{
       if(baseLeft!==null)return;
-      const cs=getComputedStyle(editor);
+      const cs=window.getComputedStyle(editor);
       baseLeft=parseFloat(cs.paddingLeft)||0;
       baseRight=parseFloat(cs.paddingRight)||0;
     };
@@ -12919,24 +12919,30 @@ body.student-chat-mode{padding-top:0!important}
         "linear-gradient(to right,#d1d1d1 0 "+left+"%,#fff "+left+"% "+right+"%,#d1d1d1 "+right+"% 100%)","important");
       leftHandle.style.setProperty("left",left+"%","important");
       rightHandle.style.setProperty("left",right+"%","important");
+      leftHandle.setAttribute("aria-valuenow",String(Math.round(left*10)/10));
+      rightHandle.setAttribute("aria-valuenow",String(Math.round(right*10)/10));
     }
     function applyMargins(){
       readBase();
       const width=Math.max(1,editor.getBoundingClientRect().width);
-      editor.style.setProperty("padding-left",Math.max(0,baseLeft+(left-12.5)/100*width)+"px","important");
-      editor.style.setProperty("padding-right",Math.max(0,baseRight+(87.5-right)/100*width)+"px","important");
+      const leftPadding=Math.max(0,baseLeft+(left-12.5)/100*width);
+      const rightPadding=Math.max(0,baseRight+(87.5-right)/100*width);
+      editor.style.setProperty("padding-left",leftPadding+"px","important");
+      editor.style.setProperty("padding-right",rightPadding+"px","important");
       draw();
     }
     function makeHandle(side){
       const h=document.createElement("div");
       h.dataset.miPageMarginHandle=side;
-      h.setAttribute("role","separator");
+      h.setAttribute("role","slider");
       h.setAttribute("aria-orientation","vertical");
-      h.setAttribute("aria-label",side==="left"?"Adjust left page margin":"Adjust right page margin");
+      h.setAttribute("aria-label",side==="left"?"Adjust left gray page margin":"Adjust right gray page margin");
+      h.setAttribute("aria-valuemin",side==="left"?"3":"28");
+      h.setAttribute("aria-valuemax",side==="left"?"72":"97");
+      h.setAttribute("aria-valuenow",String(side==="left"?left:right));
       h.tabIndex=0;
-      h.style.cssText="position:absolute!important;top:0!important;left:"+(side==="left"?left:right)+"%!important;width:30px!important;height:100%!important;min-height:15px!important;margin-left:-15px!important;z-index:10001!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;outline:none!important;";
+      h.style.cssText="position:absolute!important;top:0!important;left:"+(side==="left"?left:right)+"%!important;width:36px!important;height:100%!important;min-height:15px!important;margin-left:-18px!important;z-index:10001!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;outline:none!important;";
       scale.appendChild(h);
-      h.addEventListener("pointerdown",e=>begin(e,side));
       h.addEventListener("keydown",e=>{
         if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
         e.preventDefault();
@@ -12958,8 +12964,26 @@ body.student-chat-mode{padding-top:0!important}
       readBase();
       drag={side,pointerId:e.pointerId,startX:e.clientX,startValue:side==="left"?left:right,
         rulerWidth:Math.max(1,scale.getBoundingClientRect().width)};
-      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}
+      try{ruler.setPointerCapture(e.pointerId);}catch(_){}
+      document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
+    // Start dragging from the actual gray/white boundary strip, not from a
+    // tiny triangle or a visual-only cursor area elsewhere on the ruler.
+    ruler.addEventListener("pointerdown",e=>{
+      if(e.button!==0||e.target.closest(".mi-ruler-marker"))return;
+      const zr=zone.getBoundingClientRect();
+      if(e.clientY<zr.top-3||e.clientY>zr.bottom+3)return;
+      const sr=scale.getBoundingClientRect();
+      const x=e.clientX-sr.left;
+      const leftX=sr.width*left/100;
+      const rightX=sr.width*right/100;
+      const leftDistance=Math.abs(x-leftX);
+      const rightDistance=Math.abs(x-rightX);
+      const tolerance=22;
+      if(Math.min(leftDistance,rightDistance)>tolerance)return;
+      begin(e,leftDistance<=rightDistance?"left":"right");
+    },true);
+
     function move(e){
       if(!drag||e.pointerId!==drag.pointerId)return;
       if(e.cancelable)e.preventDefault();
@@ -12970,8 +12994,9 @@ body.student-chat-mode{padding-top:0!important}
       applyMargins();
     }
     function finish(e){
-      if(!drag||(e&&e.pointerId!==drag.pointerId))return;
+      if(!drag||(e&&e.pointerId!==undefined&&e.pointerId!==drag.pointerId))return;
       drag=null;
+      document.documentElement.style.removeProperty("cursor");
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
       if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted.");
