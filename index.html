@@ -12945,13 +12945,14 @@ body.student-chat-mode{padding-top:0!important}
       editor.style.setProperty("box-sizing","border-box","important");
       const er=editor.getBoundingClientRect();
       const zr=zone.getBoundingClientRect();
-      const cs=getComputedStyle(editor);
+      /* clientLeft/clientWidth measure the real editable inner edge,
+         excluding borders and the reserved vertical scrollbar gutter. */
+      const contentLeft=er.left+editor.clientLeft;
+      const contentRight=contentLeft+editor.clientWidth;
       const leftEdge=zr.left+zr.width*left/100;
       const rightEdge=zr.left+zr.width*right/100;
-      const borderLeft=parseFloat(cs.borderLeftWidth)||0;
-      const borderRight=parseFloat(cs.borderRightWidth)||0;
-      const padLeft=Math.max(0,leftEdge-er.left-borderLeft);
-      const padRight=Math.max(0,er.right-rightEdge-borderRight);
+      const padLeft=Math.max(0,leftEdge-contentLeft);
+      const padRight=Math.max(0,contentRight-rightEdge);
       editor.style.setProperty("padding-left",padLeft+"px","important");
       editor.style.setProperty("padding-right",padRight+"px","important");
       editor.style.setProperty("overflow-wrap","anywhere","important");
