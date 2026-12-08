@@ -9323,24 +9323,50 @@ body{padding-top:8px!important}
         alert("At least one sheet must remain. Please deselect one sheet before deleting.");
         return;
       }
-      if (!confirm("Delete " + ids.size + " selected sheets? This action cannot be undone.")) return;
-      miStoreActiveWorkspace();
-      const activeDeleted = ids.has(String(miActiveWorkspaceId));
-      miProjectWorkspaces = miProjectWorkspaces.filter(item => !ids.has(String(item.id)));
-      miSelectedWorkspaceIds.clear();
-      if (activeDeleted) {
-        const nextWorkspace = miProjectWorkspaces[0];
-        miSelectedWorkspaceIds.add(String(nextWorkspace.id));
-        miWorkspaceSelectionAnchor = String(nextWorkspace.id);
-        miApplyWorkspace(nextWorkspace);
-      } else {
-        miSelectedWorkspaceIds.add(String(miActiveWorkspaceId));
-        miWorkspaceSelectionAnchor = String(miActiveWorkspaceId);
-        miRenderProjectTabs();
-      }
-      scheduleMiLocalDraftSave();
+      document.getElementById("miExcelDeleteSheetDialog")?.remove();
+      const selectedNames = miProjectWorkspaces
+        .filter(item => ids.has(String(item.id)))
+        .map(item => item.tabName || item.title || item.name || "Untitled sheet");
+      const overlay = document.createElement("div");
+      overlay.id = "miExcelDeleteSheetDialog";
+      overlay.className = "mi-excel-dialog-overlay";
+      overlay.innerHTML = '<section class="mi-excel-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="miExcelDeleteTitle"><header id="miExcelDeleteTitle">Delete Selected Sheets</header><div class="mi-excel-delete-body"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5L29 27H3L16 3.5z" fill="#f8d64e" stroke="#9a7714" stroke-width="1.2"/><path d="M16 10v9" stroke="#333" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="23" r="1.25" fill="#333"/></svg><div><div class="mi-excel-delete-message">The selected sheets will be permanently deleted.</div><div class="mi-excel-delete-question">Do you want to continue?</div><div class="mi-excel-delete-sheet-name"></div></div></div><footer><button type="button" class="mi-excel-delete-confirm">Delete</button><button type="button" class="mi-excel-delete-cancel">Cancel</button></footer></section>';
+      const names = overlay.querySelector(".mi-excel-delete-sheet-name");
+      names.textContent = selectedNames.join(", ");
+      overlay.querySelector(".mi-excel-delete-message").textContent =
+        selectedNames.length + " selected " + (selectedNames.length === 1 ? "sheet" : "sheets") + " will be permanently deleted.";
+      document.body.append(overlay);
+      const cancel = () => overlay.remove();
+      overlay.querySelector(".mi-excel-delete-cancel").addEventListener("click", cancel);
+      overlay.addEventListener("click", e => { if (e.target === overlay) cancel(); });
+      const onKey = e => {
+        if (e.key === "Escape" && document.getElementById("miExcelDeleteSheetDialog")) {
+          cancel();
+          document.removeEventListener("keydown", onKey);
+        }
+      };
+      document.addEventListener("keydown", onKey);
+      overlay.querySelector(".mi-excel-delete-confirm").addEventListener("click", () => {
+        cancel();
+        document.removeEventListener("keydown", onKey);
+        miStoreActiveWorkspace();
+        const activeDeleted = ids.has(String(miActiveWorkspaceId));
+        miProjectWorkspaces = miProjectWorkspaces.filter(item => !ids.has(String(item.id)));
+        miSelectedWorkspaceIds.clear();
+        if (activeDeleted) {
+          const nextWorkspace = miProjectWorkspaces[0];
+          miSelectedWorkspaceIds.add(String(nextWorkspace.id));
+          miWorkspaceSelectionAnchor = String(nextWorkspace.id);
+          miApplyWorkspace(nextWorkspace);
+        } else {
+          miSelectedWorkspaceIds.add(String(miActiveWorkspaceId));
+          miWorkspaceSelectionAnchor = String(miActiveWorkspaceId);
+          miRenderProjectTabs();
+        }
+        scheduleMiLocalDraftSave();
+      });
+      overlay.querySelector(".mi-excel-delete-cancel").focus();
     }
-
     function miAddProjectTab() {
       miStoreActiveWorkspace();
       miWorkspaceCounter++;
