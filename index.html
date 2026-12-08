@@ -11822,6 +11822,7 @@ body{transition:padding-left 0s!important}
  btn.addEventListener("click",function(){
   const show=ruler.hidden;
   ruler.hidden=!show;
+  ruler.style.setProperty("display",show?"block":"none","important");
   ruler.setAttribute("aria-hidden",String(!show));
   btn.setAttribute("aria-pressed",String(show));
   btn.textContent=show?"Ruler ✓":"Ruler";
