@@ -6216,6 +6216,7 @@ body{padding-top:8px!important}
       }
     });
     function miCloseTextEffectsMenu(){
+      document.querySelectorAll(".mi-text-effects-flyout").forEach(el=>el.remove());
       if(miTextEffectsMenu){miTextEffectsMenu.remove();miTextEffectsMenu=null;}
     }
     miTextEffectsButton.addEventListener("click",()=>{
@@ -6294,7 +6295,7 @@ body{padding-top:8px!important}
         head.style.cssText="display:flex;align-items:center;gap:10px;width:100%;min-height:31px;height:31px;padding:5px 10px;margin:0;border:1px solid transparent;border-radius:3px;background:transparent;color:#242a33;text-align:left;font:13px/1.3 'Segoe UI',Arial,sans-serif;cursor:default;box-shadow:none;text-shadow:none;";
         icon.textContent=cat.i;icon.style.cssText="display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;width:26px;height:22px;color:#526171;font:13px Georgia,serif;";
         label.textContent=cat.n;label.style.flex="1";arrow.textContent="›";arrow.style.cssText="font-size:17px;line-height:12px;color:#333;";
-        head.append(icon,label,arrow);sub.style.cssText="display:none;position:fixed;z-index:20002;width:210px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;background:#fff;border:1px solid #d8dce2;border-radius:4px;box-shadow:none;";
+        head.append(icon,label,arrow);sub.className="mi-text-effects-flyout";sub.style.cssText="display:none;position:fixed;z-index:20002;width:210px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px;background:rgba(255,255,255,.58);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(170,185,200,.55);border-radius:4px;box-shadow:none;";
         cat.a.forEach(([name,style])=>{
           const b=document.createElement("button"),sample=document.createElement("span"),caption=document.createElement("span");
           const unsupportedStylisticSet=cat.n==="Stylistic Sets"&&style.fontFeatureSettings==='"ss19"';
@@ -6324,12 +6325,12 @@ body{padding-top:8px!important}
           });sub.append(b);
         });
         head.addEventListener("pointerdown",e=>e.preventDefault());head.addEventListener("mouseenter",()=>head.style.background="#edf3f8");head.addEventListener("mouseleave",()=>head.style.background=sub.style.display==="block"?"#e9e9e9":"#fff");
-        head.addEventListener("click",()=>{const open=sub.style.display==="none";document.querySelectorAll(".mi-word-text-effects-menu [data-mi-text-flyout]").forEach(el=>{el.style.display="none";});document.querySelectorAll(".mi-word-text-effects-menu button[aria-haspopup=true]").forEach(el=>{el.setAttribute("aria-expanded","false");if(el!==head)el.style.background="#fff";});if(open){const r=head.getBoundingClientRect(),w=210;sub.style.maxHeight=Math.max(120,window.innerHeight-24)+"px";sub.style.height="auto";sub.style.overflowY="auto";sub.style.overflowX="hidden";sub.style.display="block";sub.dataset.miTextFlyout="true";const h=Math.min(sub.getBoundingClientRect().height,window.innerHeight-16);let left=menu.getBoundingClientRect().right+4;if(left+w>window.innerWidth-8)left=menu.getBoundingClientRect().left-w-4;left=Math.max(8,Math.min(window.innerWidth-w-8,left));let top=Math.max(8,Math.min(window.innerHeight-h-8,r.top));sub.style.left=left+"px";sub.style.top=top+"px";head.setAttribute("aria-expanded","true");head.style.background="#e9e9e9";}else{sub.style.display="none";head.setAttribute("aria-expanded","false");head.style.background="#fff";}});
-        row.append(head,sub);menu.append(row);
+        head.addEventListener("click",()=>{const open=sub.style.display==="none";document.querySelectorAll(".mi-text-effects-flyout").forEach(el=>{el.style.display="none";});menu.querySelectorAll("button[aria-haspopup=true]").forEach(el=>{el.setAttribute("aria-expanded","false");if(el!==head)el.style.background="transparent";});if(open){const r=head.getBoundingClientRect(),w=210;sub.style.maxHeight=Math.max(120,window.innerHeight-24)+"px";sub.style.height="auto";sub.style.overflowY="auto";sub.style.overflowX="hidden";sub.style.display="block";sub.dataset.miTextFlyout="true";const h=Math.min(sub.getBoundingClientRect().height,window.innerHeight-16);let left=menu.getBoundingClientRect().right+4;if(left+w>window.innerWidth-8)left=menu.getBoundingClientRect().left-w-4;left=Math.max(8,Math.min(window.innerWidth-w-8,left));let top=Math.max(8,Math.min(window.innerHeight-h-8,r.top));sub.style.left=left+"px";sub.style.top=top+"px";head.setAttribute("aria-expanded","true");head.style.background="rgba(220,232,244,.62)";}else{sub.style.display="none";head.setAttribute("aria-expanded","false");head.style.background="transparent";}});
+        row.append(head);menu.append(row);document.body.append(sub);
       });
       const note=document.createElement("div");note.textContent="Select text first to apply a style.";note.style.cssText="padding:7px 8px 5px;border-top:1px solid #e7eaf0;color:#7a8491;font:11px/1.3 'Segoe UI',Arial,sans-serif;";menu.append(note);
       document.body.append(menu);
-      const closeOnOutside=e=>{if(!menu.contains(e.target)&&e.target!==miTextEffectsButton){miCloseTextEffectsMenu();document.removeEventListener("pointerdown",closeOnOutside,true);}};
+      const closeOnOutside=e=>{const flyout=e.target&&e.target.closest?e.target.closest(".mi-text-effects-flyout"):null;if(!menu.contains(e.target)&&!flyout&&e.target!==miTextEffectsButton){miCloseTextEffectsMenu();document.removeEventListener("pointerdown",closeOnOutside,true);}};
       document.addEventListener("pointerdown",closeOnOutside,true);
     });
         // Highlight the saved selection, not the toolbar's current focus.
