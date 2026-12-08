@@ -8525,7 +8525,33 @@ body{padding-top:8px!important}
       miRenderProjectTabs();
       setTimeout(() => { miDraftRestoring = false; }, 80);
     }
+    function miSheetNameKey(value) {
+      return String(value || "").trim().toLocaleLowerCase();
+    }
+    function miSheetNameInUse(name, exceptId) {
+      const key = miSheetNameKey(name);
+      if (!key) return false;
+      return miProjectWorkspaces.some(item =>
+        String(item.id) !== String(exceptId) &&
+        miSheetNameKey(item.tabName || item.name || "") === key
+      );
+    }
+    function miEnsureUniqueProjectTabNames() {
+      const used = new Set();
+      miProjectWorkspaces.forEach((workspace, index) => {
+        const original = String(workspace.tabName || workspace.name || ("Project " + (index + 1))).trim().slice(0, 40) || ("Project " + (index + 1));
+        let candidate = original;
+        let suffixNumber = 2;
+        while (used.has(miSheetNameKey(candidate))) {
+          const suffix = " (" + suffixNumber++ + ")";
+          candidate = original.slice(0, Math.max(1, 40 - suffix.length)) + suffix;
+        }
+        workspace.tabName = candidate;
+        used.add(miSheetNameKey(candidate));
+      });
+    }
     function miRenderProjectTabs() {
+      miEnsureUniqueProjectTabNames();
       const host = $("miProjectTabs");
       if (!host) return;
       host.replaceChildren();
@@ -8581,8 +8607,6 @@ body{padding-top:8px!important}
           tab.style.removeProperty("background-color");
           delete tab.dataset.tabColor;
         }
-        const defaultTabName = workspace.name || ("Project " + (index + 1));
-        if (!workspace.tabName) workspace.tabName = defaultTabName;
         tab.title = "Double-click to rename; right-click for sheet options: " + workspace.tabName;
         const name = document.createElement("span");
         name.className = "mi-project-tab-name";
@@ -9263,7 +9287,7 @@ body{padding-top:8px!important}
       input.style.setProperty("font-size","12px","important");
       input.style.setProperty("line-height","14px","important");
       const hint = document.createElement("div");
-      hint.textContent = "Up to 40 characters";
+      hint.textContent = "Up to 40 characters. Sheet names must be unique.";
       hint.style.cssText = "font-size:11px;line-height:14px;color:#718196;";
       body.append(label,input,hint);
       
@@ -9288,12 +9312,22 @@ body{padding-top:8px!important}
           input.focus();
           return;
         }
+        if (miSheetNameInUse(cleanName, workspace.id)) {
+          input.setCustomValidity("A sheet with this name already exists. Choose a different name.");
+          input.reportValidity();
+          input.focus();
+          return;
+        }
         workspace.tabName = cleanName;
         miRenderProjectTabs();
         scheduleMiLocalDraftSave();
         close();
       });
-      input.addEventListener("input",() => input.setCustomValidity(""));
+      input.addEventListener("input",() => {
+        input.setCustomValidity("");
+        hint.textContent = "Up to 40 characters. Sheet names must be unique.";
+        hint.style.color = "#718196";
+      });
       input.addEventListener("keydown",event => {
         if (event.key === "Enter") { event.preventDefault(); ok.click(); }
         if (event.key === "Escape") { event.preventDefault(); close(); }
