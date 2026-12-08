@@ -12949,8 +12949,11 @@ body.student-chat-mode{padding-top:0!important}
          excluding borders and the reserved vertical scrollbar gutter. */
       const contentLeft=er.left+editor.clientLeft;
       const contentRight=contentLeft+editor.clientWidth;
-      const leftEdge=zr.left+zr.width*left/100;
-      const rightEdge=zr.left+zr.width*right/100;
+      /* Apply the ruler percentages to the editor's usable inner width.
+         This keeps both text edges inside the same coordinate system,
+         including the reserved scrollbar gutter. */
+      const leftEdge=contentLeft+editor.clientWidth*left/100;
+      const rightEdge=contentLeft+editor.clientWidth*right/100;
       const padLeft=Math.max(0,leftEdge-contentLeft);
       const padRight=Math.max(0,contentRight-rightEdge);
       editor.style.setProperty("padding-left",padLeft+"px","important");
