@@ -11997,6 +11997,25 @@ body{transition:padding-left 0s!important}
 }
 </style>
 
+
+<style id="mi-ruler-gray-edge-extension">
+/* Extend only the gray ruler margin strips to the page's outer edges.
+   The white writing-width band, scale, markers and editor alignment stay unchanged. */
+#miHorizontalRuler .mi-ruler-margin-zone::before,
+#miHorizontalRuler .mi-ruler-margin-zone::after{
+  content:""!important;
+  position:absolute!important;
+  top:0!important;
+  bottom:0!important;
+  width:12px!important;
+  background:#d1d1d1!important;
+  border:0!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+#miHorizontalRuler .mi-ruler-margin-zone::before{left:-12px!important;right:auto!important;}
+#miHorizontalRuler .mi-ruler-margin-zone::after{right:-12px!important;left:auto!important;}
+</style>
 </body>
 </html>
 
