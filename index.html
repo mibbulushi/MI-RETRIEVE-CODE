@@ -6208,6 +6208,31 @@ body{padding-top:8px!important}
         document.head.append(flatStyle);
       }
       menu.style.cssText="position:fixed;z-index:20000;top:"+Math.max(8,Math.min(window.innerHeight-390,rect.bottom+4))+"px;left:"+Math.max(8,Math.min(window.innerWidth-250,rect.left))+"px;width:238px;max-height:min(390px,calc(100vh - 16px));overflow:auto;padding:4px 0;background:#fff;border:1px solid #c8c8c8;border-radius:0;box-shadow:none;font:9px 'Segoe UI',Arial,sans-serif;color:#222;";
+      // A dedicated title bar lets the Text Effects & Typography popup move without disturbing its controls.
+      const dragBar=document.createElement("div");
+      dragBar.textContent="Text Effects & Typography";
+      dragBar.setAttribute("aria-label","Drag to move Text Effects and Typography popup");
+      dragBar.style.cssText="position:sticky;top:0;z-index:5;display:flex;align-items:center;min-height:25px;box-sizing:border-box;padding:4px 8px;margin:-4px 0 4px;background:#edf3fa;border-bottom:1px solid #c8d5e2;color:#26384b;font:600 11px 'Segoe UI',Arial,sans-serif;cursor:move;user-select:none;touch-action:none;";
+      let popupDrag=null;
+      dragBar.addEventListener("pointerdown",event=>{
+        if(event.button!==0)return;
+        event.preventDefault();event.stopPropagation();
+        const r=menu.getBoundingClientRect();
+        popupDrag={id:event.pointerId,x:event.clientX,y:event.clientY,left:r.left,top:r.top};
+        try{dragBar.setPointerCapture(event.pointerId);}catch(_){}
+      });
+      dragBar.addEventListener("pointermove",event=>{
+        if(!popupDrag||event.pointerId!==popupDrag.id)return;
+        if(event.cancelable)event.preventDefault();
+        const w=menu.offsetWidth,h=menu.offsetHeight;
+        const left=Math.max(0,Math.min(window.innerWidth-w,popupDrag.left+event.clientX-popupDrag.x));
+        const top=Math.max(0,Math.min(window.innerHeight-h,popupDrag.top+event.clientY-popupDrag.y));
+        menu.style.left=left+"px";menu.style.top=top+"px";
+      });
+      const endPopupDrag=event=>{if(popupDrag&&event.pointerId===popupDrag.id)popupDrag=null;};
+      dragBar.addEventListener("pointerup",endPopupDrag);
+      dragBar.addEventListener("pointercancel",endPopupDrag);
+      menu.append(dragBar);
       const styles=[
         {color:"#111"},{color:"#4472c4"},{color:"#d99675"},{color:"#9db7c5",WebkitTextStroke:".35px #9db7c5"},{color:"#c9a227"},
         {color:"#999"},{color:"#5b91bd",textShadow:"1px 1px 1px #d0d0d0"},{color:"#d8b33e"},{color:"#fff",WebkitTextStroke:"1px #9db7c5"},{color:"#666"},
