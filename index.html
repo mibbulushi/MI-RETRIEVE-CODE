@@ -12998,15 +12998,15 @@ body.student-chat-mode{padding-top:0!important}
       readBase();
       drag={side,pointerId:e.pointerId,startX:e.clientX,startValue:side==="left"?left:right,
         rulerWidth:Math.max(1,scale.getBoundingClientRect().width)};
-      try{ruler.setPointerCapture(e.pointerId);}catch(_){}
+      try{(e.target&&e.target.setPointerCapture?e.target:ruler).setPointerCapture(e.pointerId);}catch(_){}
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
     // Start dragging from the actual gray/white boundary strip, not from a
     // tiny triangle or a visual-only cursor area elsewhere on the ruler.
     ruler.addEventListener("pointerdown",e=>{
       if(e.button!==0||e.target.closest(".mi-ruler-marker"))return;
-      const zr=zone.getBoundingClientRect();
-      if(e.clientY<zr.top-3||e.clientY>zr.bottom+3)return;
+      const rr=ruler.getBoundingClientRect();
+      if(e.clientY<rr.top-2||e.clientY>rr.bottom+2)return;
       const sr=scale.getBoundingClientRect();
       const x=e.clientX-sr.left;
       const leftX=sr.width*left/100;
