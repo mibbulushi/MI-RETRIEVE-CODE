@@ -6453,14 +6453,16 @@ body{padding-top:8px!important}
         if (notice) notice.textContent = "No basic grammar or spelling suggestions were found. Browser spellcheck is also available while you type.";
         return;
       }
-      notice.textContent = "Suggestions found: " + unique.join(" ");
+      if (notice) notice.textContent = "Suggestions found: " + unique.join(" ");
+      else setMiWorkStatus("Grammar suggestions found: " + unique.join(" "), "working");
       if (window.confirm("Optional grammar check found " + replacements.length + " text part(s). Apply these suggested corrections? Your original text will only change if you choose OK.")) {
         replacements.forEach(item => item.node.nodeValue = item.value);
         $("content").value = miDocumentEditor.innerHTML;
-        notice.textContent = "Selected basic corrections applied. Please review the text; this check may not detect every grammar issue.";
+        if (notice) notice.textContent = "Selected basic corrections applied. Please review the text; this check may not detect every grammar issue.";
         setMiWorkStatus("Grammar suggestions applied — review and save your project.");
       } else {
-        notice.textContent = "No changes made. Your original text is unchanged.";
+        if (notice) notice.textContent = "No changes made. Your original text is unchanged.";
+        else setMiWorkStatus("No grammar changes made. Your original text is unchanged.");
       }
     });
     miDocumentEditor.addEventListener("input", () => setMiWorkStatus("Unsaved changes — select Save complete project to store your work."));
