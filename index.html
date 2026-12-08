@@ -5464,15 +5464,7 @@ body{padding-top:8px!important}
 </style>
 
 
-<style id="mi-hide-left-right-indent-controls">
-/* Hide only the two requested indent markers. Keep first-line indent and gray margin drag controls unchanged. */
-#miHorizontalRuler button[data-ruler-marker="left"],
-#miHorizontalRuler button[data-ruler-marker="right"]{
-  display:none!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-}
-</style>
+
 <style id="mi-sheet-context-popup-refined">
 /* Match the sheet context popup to other compact Office-style dialogs. */
 #miProjectTabContextMenu{
@@ -5696,8 +5688,8 @@ body{padding-top:8px!important}
                 <div class="mi-ruler-margin-zone" aria-hidden="true"></div>
                 <div class="mi-ruler-numbers" aria-hidden="true"><span class="mi-ruler-number" style="left:0%">0</span><span class="mi-ruler-number" style="left:12.5%">1</span><span class="mi-ruler-number" style="left:25%">2</span><span class="mi-ruler-number" style="left:37.5%">3</span><span class="mi-ruler-number" style="left:50%">4</span><span class="mi-ruler-number" style="left:62.5%">5</span><span class="mi-ruler-number" style="left:75%">6</span><span class="mi-ruler-number" style="left:87.5%">7</span><span class="mi-ruler-number" style="left:100%">8</span></div>
                 <button type="button" class="mi-ruler-marker mi-ruler-first" data-ruler-marker="first" aria-label="First Line Indent" title="First Line Indent" data-indent-name="First Line Indent"></button>
-                
-                
+                <button type="button" class="mi-ruler-marker mi-ruler-left" data-ruler-marker="left" aria-label="Left Indent" title="Left Indent" data-indent-name="Left Indent"></button>
+                <button type="button" class="mi-ruler-marker mi-ruler-right" data-ruler-marker="right" aria-label="Right Indent" title="Right Indent" data-indent-name="Right Indent"></button>
               </div>
             </div>
             <div id="miDocumentEditor" class="mi-document-editor" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="sentences" role="textbox" aria-label="Project document" aria-multiline="true"></div>
