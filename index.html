@@ -12016,6 +12016,14 @@ body{transition:padding-left 0s!important}
 #miHorizontalRuler .mi-ruler-margin-zone::before{left:-12px!important;right:auto!important;}
 #miHorizontalRuler .mi-ruler-margin-zone::after{right:-12px!important;left:auto!important;}
 </style>
+
+<style id="mi-ruler-gray-edge-extension-final">
+/* Allow only the gray margin strip to extend beyond the slightly inset ruler shell. */
+#miHorizontalRuler.mi-horizontal-ruler{overflow:visible!important;}
+#miHorizontalRuler .mi-ruler-margin-zone{left:-9px!important;right:-8px!important;}
+#miHorizontalRuler .mi-ruler-margin-zone::before,
+#miHorizontalRuler .mi-ruler-margin-zone::after{content:none!important;}
+</style>
 </body>
 </html>
 
@@ -13038,8 +13046,16 @@ body.student-chat-mode{padding-top:0!important}
     let left=12.5,right=87.5,drag=null;
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
     function draw(){
+      /* Extend the gray strip to the page edges without moving either white boundary. */
+      const leftOffset=9-left*0.17;
+      const rightOffset=9-right*0.17;
+      const stop=(value,offset)=>"calc("+value+"% "+(offset<0?"- "+Math.abs(offset):"+ "+offset)+"px)";
+      const leftStop=stop(left,leftOffset);
+      const rightStop=stop(right,rightOffset);
+      zone.style.setProperty("left","-9px","important");
+      zone.style.setProperty("right","-8px","important");
       zone.style.setProperty("background",
-        "linear-gradient(to right,#d1d1d1 0 "+left+"%,#fff "+left+"% "+right+"%,#d1d1d1 "+right+"% 100%)","important");
+        "linear-gradient(to right,#d1d1d1 0,"+leftStop+",#fff "+leftStop+" "+rightStop+",#d1d1d1 "+rightStop+" 100%)","important");
       leftHandle.style.setProperty("left",left+"%","important");
       rightHandle.style.setProperty("left",right+"%","important");
     }
