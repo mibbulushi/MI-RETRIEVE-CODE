@@ -12941,11 +12941,19 @@ body.student-chat-mode{padding-top:0!important}
       rightHandle.style.setProperty("left",right+"%","important");
     }
     function applyMargins(){
-      const width=Math.max(1,editor.getBoundingClientRect().width);
-      /* Match the editable text inset exactly to the ruler's white writing area. */
+      /* Use the ruler's actual screen coordinates so text begins/ends exactly at the gray-white edges. */
       editor.style.setProperty("box-sizing","border-box","important");
-      editor.style.setProperty("padding-left",(width*left/100)+"px","important");
-      editor.style.setProperty("padding-right",(width*(100-right)/100)+"px","important");
+      const er=editor.getBoundingClientRect();
+      const zr=zone.getBoundingClientRect();
+      const cs=getComputedStyle(editor);
+      const leftEdge=zr.left+zr.width*left/100;
+      const rightEdge=zr.left+zr.width*right/100;
+      const borderLeft=parseFloat(cs.borderLeftWidth)||0;
+      const borderRight=parseFloat(cs.borderRightWidth)||0;
+      const padLeft=Math.max(0,leftEdge-er.left-borderLeft);
+      const padRight=Math.max(0,er.right-rightEdge-borderRight);
+      editor.style.setProperty("padding-left",padLeft+"px","important");
+      editor.style.setProperty("padding-right",padRight+"px","important");
       editor.style.setProperty("overflow-wrap","anywhere","important");
       editor.style.setProperty("word-break","normal","important");
       draw();
