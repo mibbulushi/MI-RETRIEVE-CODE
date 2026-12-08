@@ -12937,17 +12937,11 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v5")return;
-    scale.dataset.miMarginHandles="boundary-drag-v5";
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v6")return;
+    scale.dataset.miMarginHandles="boundary-drag-v6";
 
-    let left=12.5,right=87.5,drag=null,baseLeft=null,baseRight=null;
+    let left=12.5,right=87.5,drag=null;
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-    function readBase(){
-      if(baseLeft!==null)return;
-      const cs=getComputedStyle(editor);
-      baseLeft=parseFloat(cs.paddingLeft)||0;
-      baseRight=parseFloat(cs.paddingRight)||0;
-    }
     function draw(){
       zone.style.setProperty("background",
         "linear-gradient(to right,#d1d1d1 0 "+left+"%,#fff "+left+"% "+right+"%,#d1d1d1 "+right+"% 100%)","important");
@@ -12955,10 +12949,13 @@ body.student-chat-mode{padding-top:0!important}
       rightHandle.style.setProperty("left",right+"%","important");
     }
     function applyMargins(){
-      readBase();
       const width=Math.max(1,editor.getBoundingClientRect().width);
-      editor.style.setProperty("padding-left",Math.max(0,baseLeft+(left-12.5)/100*width)+"px","important");
-      editor.style.setProperty("padding-right",Math.max(0,baseRight+(87.5-right)/100*width)+"px","important");
+      /* Match the editable text inset exactly to the ruler's white writing area. */
+      editor.style.setProperty("box-sizing","border-box","important");
+      editor.style.setProperty("padding-left",(width*left/100)+"px","important");
+      editor.style.setProperty("padding-right",(width*(100-right)/100)+"px","important");
+      editor.style.setProperty("overflow-wrap","anywhere","important");
+      editor.style.setProperty("word-break","normal","important");
       draw();
     }
     function createHandle(side){
@@ -12974,7 +12971,6 @@ body.student-chat-mode{padding-top:0!important}
       h.addEventListener("pointerdown",function(e){
         if(e.button!==0||drag)return;
         e.preventDefault();e.stopPropagation();
-        readBase();
         drag={side:side,id:e.pointerId,x:e.clientX,value:side==="left"?left:right,
           width:Math.max(1,scale.getBoundingClientRect().width)};
         try{h.setPointerCapture(e.pointerId);}catch(_){}
@@ -13012,7 +13008,9 @@ body.student-chat-mode{padding-top:0!important}
     window.addEventListener("pointermove",onMove,{capture:true,passive:false});
     window.addEventListener("pointerup",onUp,true);
     window.addEventListener("pointercancel",onUp,true);
-    draw();
+    window.addEventListener("resize",applyMargins);
+    /* Apply the same left/right boundaries before the user starts typing. */
+    applyMargins();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
