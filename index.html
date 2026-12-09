@@ -13130,8 +13130,8 @@ body.student-chat-mode{padding-top:0!important}
       zone.style.setProperty("background",
         "linear-gradient(to right,#d1d1d1 0,#d1d1d1 "+leftStop+"px,#fff "+leftStop+"px "+rightStop+"px,#d1d1d1 "+rightStop+"px 100%)","important");
       /* Align handles to the actual gray/white boundary using the gray strip coordinates. */
-      leftHandle.style.setProperty("left",((leftEdge-zoneRect.left)/Math.max(1,zoneRect.width)*100)+"%","important");
-      rightHandle.style.setProperty("left",((rightEdge-zoneRect.left)/Math.max(1,zoneRect.width)*100)+"%","important");
+      leftHandle.style.setProperty("left",(leftEdge-scaleRect.left)+"px","important");
+      rightHandle.style.setProperty("left",(rightEdge-scaleRect.left)+"px","important");
       const handleHeight=Math.max(12,Math.round(zoneRect.height));
       leftHandle.style.setProperty("height",handleHeight+"px","important");
       rightHandle.style.setProperty("height",handleHeight+"px","important");
