@@ -6654,21 +6654,97 @@ body{padding-top:8px!important}
     miDocumentEditor.addEventListener("paste", event => {
       const clipboard = event.clipboardData;
       const plainText = clipboard?.getData("text/plain") || "";
-      const htmlText = clipboard?.getData("text/html") || "";
+      let htmlText = clipboard?.getData("text/html") || "";
       const items = Array.from(clipboard?.items || []);
       const imageItems = items.filter(item => item.type.startsWith("image/"));
 
-      // Accept HTML markup from either clipboard format, including plain-text HTML.
-      const plainLooksLikeHtml = /<\s*(?:p|div|span|img|br|section|strong|b|em|i|ul|ol|li)\b/i.test(plainText);
-      const htmlLooksLikeHtml = /<\s*(?:p|div|span|img|br|section|strong|b|em|i|ul|ol|li)\b/i.test(htmlText);
-      const pastedMarkup = plainLooksLikeHtml ? plainText : (htmlLooksLikeHtml ? htmlText : "");
+      // Word and some browsers provide CF_HTML headers around the actual HTML fragment.
+      const fragmentStart = htmlText.indexOf("<!--StartFragment-->");
+      const fragmentEnd = htmlText.indexOf("<!--EndFragment-->");
+      if (fragmentStart >= 0 && fragmentEnd > fragmentStart) {
+        htmlText = htmlText.slice(fragmentStart + "<!--StartFragment-->".length, fragmentEnd);
+      } else if (!/<\s*(?:html|body|p|div|span|table|ul|ol|h[1-6])\b/i.test(htmlText)) {
+        const htmlStart = htmlText.search(/<(?:html|body|p|div|span|table|ul|ol|h[1-6])\b/i);
+        if (htmlStart >= 0) htmlText = htmlText.slice(htmlStart);
+      }
+
+      // Prefer the browser's rich HTML clipboard representation over plain text.
+      const pastedMarkup = /<\s*[a-z][^>]*>/i.test(htmlText)
+        ? htmlText
+        : (/<\s*[a-z][^>]*>/i.test(plainText) ? plainText : "");
 
       if (pastedMarkup) {
         event.preventDefault();
         const parsed = new DOMParser().parseFromString(pastedMarkup, "text/html");
         const fragment = document.createDocumentFragment();
 
-        // Preserve safe rich-text formatting while removing unsafe markup and attributes.
+        const safeStyleProperties = new Set([
+          "color", "background-color", "font-family", "font-size", "font-weight",
+          "font-style", "font-variant", "text-decoration", "text-decoration-line",
+          "text-decoration-color", "text-decoration-style", "vertical-align",
+          "letter-spacing", "word-spacing", "text-align", "text-align-last",
+          "line-height", "white-space", "text-indent", "margin", "margin-top",
+          "margin-right", "margin-bottom", "margin-left", "padding-left",
+          "list-style-type", "list-style-position", "border", "border-color",
+          "border-style", "border-width"
+        ]);
+
+        // Word often stores paragraph styles in class rules in a <style> block.
+        const classStyles = new Map();
+        parsed.querySelectorAll("style").forEach(styleNode => {
+          const css = styleNode.textContent || "";
+          const rulePattern = /([^{}]+)\{([^{}]*)\}/g;
+          let match;
+          while ((match = rulePattern.exec(css))) {
+            const declarations = match[2];
+            const safeDeclarations = [];
+            declarations.split(";").forEach(rule => {
+              const colon = rule.indexOf(":");
+              if (colon < 1) return;
+              const property = rule.slice(0, colon).trim().toLowerCase();
+              const value = rule.slice(colon + 1).trim().replace(/\s*!important\s*$/i, "");
+              if (safeStyleProperties.has(property) && value &&
+                  !/url\s*\(|expression\s*\(|javascript:|[<>]/i.test(value)) {
+                safeDeclarations.push(property + ":" + value);
+              }
+            });
+            if (!safeDeclarations.length) continue;
+            const declarationText = safeDeclarations.join(";");
+            const classMatches = match[1].match(/\.([a-zA-Z_][\w-]*)/g) || [];
+            classMatches.forEach(className => {
+              const key = className.slice(1);
+              classStyles.set(key, (classStyles.get(key) || "") + ";" + declarationText);
+            });
+          }
+        });
+
+        const applySafeStyles = (source, target) => {
+          const classNames = Array.from(source.classList || []);
+          classNames.forEach(className => {
+            const declarations = classStyles.get(className);
+            if (declarations) {
+              declarations.split(";").forEach(rule => {
+                const colon = rule.indexOf(":");
+                if (colon < 1) return;
+                const property = rule.slice(0, colon).trim();
+                const value = rule.slice(colon + 1).trim();
+                if (safeStyleProperties.has(property) && value) target.style.setProperty(property, value);
+              });
+            }
+          });
+          const style = source.getAttribute("style") || "";
+          style.split(";").forEach(rule => {
+            const colon = rule.indexOf(":");
+            if (colon < 1) return;
+            const property = rule.slice(0, colon).trim().toLowerCase();
+            const value = rule.slice(colon + 1).trim().replace(/\s*!important\s*$/i, "");
+            if (safeStyleProperties.has(property) && value &&
+                !/url\s*\(|expression\s*\(|javascript:|[<>]/i.test(value)) {
+              target.style.setProperty(property, value);
+            }
+          });
+        };
+
         const copySafeNodes = (source, target) => {
           Array.from(source.childNodes).forEach(node => {
             if (node.nodeType === Node.TEXT_NODE) {
@@ -6677,6 +6753,10 @@ body{padding-top:8px!important}
             }
             if (node.nodeType !== Node.ELEMENT_NODE) return;
             const tag = node.tagName.toLowerCase();
+
+            // Never import active content or stylesheet markup into the editor.
+            if (["script", "style", "meta", "link", "object", "embed", "form", "input", "button"].includes(tag)) return;
+
             if (tag === "img") {
               const src = node.getAttribute("src") || "";
               if (/^(?:data:image\/(?:png|jpe?g|webp|gif);base64,|https?:\/\/)/i.test(src)) {
@@ -6685,20 +6765,37 @@ body{padding-top:8px!important}
                 image.alt = node.getAttribute("alt") || "Project picture";
                 image.dataset.miDocumentImage = "true";
                 image.draggable = true;
+                applySafeStyles(node, image);
                 target.append(image);
               }
               return;
             }
-            if (tag === "br") {
-              target.append(document.createElement("br"));
+
+            if (tag === "br" || tag === "hr") {
+              target.append(document.createElement(tag));
               return;
             }
-            if (["p", "div", "section", "article", "blockquote"].includes(tag)) {
-              const block = document.createElement(tag === "blockquote" ? "blockquote" : "p");
+
+            const blockTags = new Set([
+              "p", "div", "section", "article", "blockquote",
+              "h1", "h2", "h3", "h4", "h5", "h6",
+              "ul", "ol", "li", "pre", "table", "thead", "tbody",
+              "tfoot", "tr", "td", "th"
+            ]);
+            if (blockTags.has(tag)) {
+              const block = document.createElement(tag);
+              applySafeStyles(node, block);
+              if (tag === "td" || tag === "th") {
+                ["colspan", "rowspan"].forEach(name => {
+                  const value = node.getAttribute(name);
+                  if (value && /^\d{1,2}$/.test(value)) block.setAttribute(name, value);
+                });
+              }
               copySafeNodes(node, block);
               target.append(block);
               return;
             }
+
             const safeInlineTags = new Set([
               "span", "b", "strong", "i", "em", "u", "s", "strike", "del",
               "sub", "sup", "mark", "small", "font", "a", "code"
@@ -6708,6 +6805,8 @@ body{padding-top:8px!important}
               if (tag === "a") {
                 const href = node.getAttribute("href") || "";
                 if (/^(https?:|mailto:|#)/i.test(href)) clean.setAttribute("href", href);
+                const title = node.getAttribute("title");
+                if (title) clean.setAttribute("title", title.slice(0, 300));
               }
               if (tag === "font") {
                 ["color", "face", "size"].forEach(name => {
@@ -6715,49 +6814,46 @@ body{padding-top:8px!important}
                   if (value && !/[<>]/.test(value)) clean.setAttribute(name, value);
                 });
               }
-              const style = node.getAttribute("style") || "";
-              const allowedStyles = new Set([
-                "color", "background-color", "font-family", "font-size",
-                "font-weight", "font-style", "text-decoration", "text-decoration-line",
-                "vertical-align", "letter-spacing", "word-spacing"
-              ]);
-              style.split(";").forEach(rule => {
-                const colon = rule.indexOf(":");
-                if (colon < 1) return;
-                const property = rule.slice(0, colon).trim().toLowerCase();
-                const value = rule.slice(colon + 1).trim();
-                if (allowedStyles.has(property) && value && !/url\s*\(|expression\s*\(|[<>]/i.test(value)) {
-                  clean.style.setProperty(property, value);
-                }
-              });
+              applySafeStyles(node, clean);
               copySafeNodes(node, clean);
               target.append(clean);
               return;
             }
-            // Unsupported wrappers are unwrapped, not allowed to discard their text.
+
+            // Unrecognized harmless wrappers are unwrapped so their text remains.
             copySafeNodes(node, target);
           });
         };
+
         copySafeNodes(parsed.body, fragment);
 
         const selection = window.getSelection();
         let range = selection && selection.rangeCount && miDocumentEditor.contains(selection.anchorNode)
-          ? selection.getRangeAt(0) : null;
+          ? selection.getRangeAt(0).cloneRange() : null;
         if (!range) {
           range = document.createRange();
           range.selectNodeContents(miDocumentEditor);
           range.collapse(false);
         }
         range.deleteContents();
+        const lastInsertedNode = fragment.lastChild;
         range.insertNode(fragment);
-        const spacer = document.createElement("p");
-        spacer.append(document.createElement("br"));
-        miDocumentEditor.append(spacer);
-        $("content").value = miDocumentEditor.innerHTML;
+
+        // Keep the caret immediately after the pasted content rather than jumping
+        // to the end of the entire document; preserve normal subsequent typing.
         if (selection) {
           selection.removeAllRanges();
-          selection.collapse(miDocumentEditor, miDocumentEditor.childNodes.length);
+          const caretRange = document.createRange();
+          if (lastInsertedNode && lastInsertedNode.parentNode) {
+            caretRange.setStartAfter(lastInsertedNode);
+          } else {
+            caretRange.selectNodeContents(miDocumentEditor);
+            caretRange.collapse(false);
+          }
+          caretRange.collapse(true);
+          selection.addRange(caretRange);
         }
+        $("content").value = miDocumentEditor.innerHTML;
         return;
       }
 
