@@ -12072,7 +12072,7 @@ body{transition:padding-left 0s!important}
       active=null;
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
-      if(typeof window.scheduleMiLocalDraftSave==="function")window.scheduleMiLocalDraftSave();
+      if(typeof window.writeMiLocalDraft==="function"){window.writeMiLocalDraft().catch(error=>{console.warn("MI ruler indent save:",error);if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Indent save failed: "+(error.message||"storage unavailable"),"error");});}
       if(typeof window.setMiWorkStatus==="function"){
         window.setMiWorkStatus("Paragraph indent adjusted. Automatically saving your change...");
       }
@@ -12094,7 +12094,7 @@ body{transition:padding-left 0s!important}
       placeMarkers(paragraph);
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
-      if(typeof window.scheduleMiLocalDraftSave==="function")window.scheduleMiLocalDraftSave();
+      if(typeof window.writeMiLocalDraft==="function"){window.writeMiLocalDraft().catch(error=>{console.warn("MI ruler indent save:",error);if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Indent save failed: "+(error.message||"storage unavailable"),"error");});}
       if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted. Automatically saving your change...");
     });
   });
