@@ -12072,8 +12072,9 @@ body{transition:padding-left 0s!important}
       active=null;
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
+      if(typeof window.scheduleMiLocalDraftSave==="function")window.scheduleMiLocalDraftSave();
       if(typeof window.setMiWorkStatus==="function"){
-        window.setMiWorkStatus("Paragraph indent adjusted with the ruler. Save your project to keep the change.");
+        window.setMiWorkStatus("Paragraph indent adjusted. Automatically saving your change...");
       }
       placeMarkers(paragraph);
     }
@@ -12093,7 +12094,8 @@ body{transition:padding-left 0s!important}
       placeMarkers(paragraph);
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
-      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted with the ruler. Save your project to keep the change.");
+      if(typeof window.scheduleMiLocalDraftSave==="function")window.scheduleMiLocalDraftSave();
+      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted. Automatically saving your change...");
     });
   });
   editor.addEventListener("keyup",()=>placeMarkers(selectedBlock()));
