@@ -6679,73 +6679,82 @@ body{padding-top:8px!important}
         const fragment = document.createDocumentFragment();
 
         const safeStyleProperties = new Set([
-          "color", "background-color", "font-family", "font-size", "font-weight",
-          "font-style", "font-variant", "text-decoration", "text-decoration-line",
-          "text-decoration-color", "text-decoration-style", "vertical-align",
-          "letter-spacing", "word-spacing", "text-align", "text-align-last",
-          "line-height", "white-space", "text-indent", "margin", "margin-top",
-          "margin-right", "margin-bottom", "margin-left", "padding-left",
-          "list-style-type", "list-style-position", "border", "border-color",
-          "border-style", "border-width"
+          "color", "background", "background-color", "font", "font-family", "font-size",
+          "font-weight", "font-style", "font-variant", "font-stretch", "text-decoration",
+          "text-decoration-line", "text-decoration-color", "text-decoration-style",
+          "text-transform", "text-shadow", "vertical-align", "letter-spacing", "word-spacing",
+          "text-align", "text-align-last", "line-height", "white-space", "text-indent",
+          "direction", "margin", "margin-top", "margin-right", "margin-bottom", "margin-left",
+          "padding", "padding-top", "padding-right", "padding-bottom", "padding-left",
+          "list-style", "list-style-type", "list-style-position", "border", "border-color",
+          "border-style", "border-width", "border-top", "border-right", "border-bottom",
+          "border-left", "border-collapse", "border-spacing", "width", "height"
         ]);
 
-        // Word often stores paragraph styles in class rules in a <style> block.
+        // Word often stores formatting in class rules, element rules, and body defaults.
         const classStyles = new Map();
-        parsed.querySelectorAll("style").forEach(styleNode => {
-          const css = styleNode.textContent || "";
-          const rulePattern = /([^{}]+)\{([^{}]*)\}/g;
-          let match;
-          while ((match = rulePattern.exec(css))) {
-            const declarations = match[2];
-            const safeDeclarations = [];
-            declarations.split(";").forEach(rule => {
-              const colon = rule.indexOf(":");
-              if (colon < 1) return;
-              const property = rule.slice(0, colon).trim().toLowerCase();
-              const value = rule.slice(colon + 1).trim().replace(/\s*!important\s*$/i, "");
-              if (safeStyleProperties.has(property) && value &&
-                  !/url\s*\(|expression\s*\(|javascript:|[<>]/i.test(value)) {
-                safeDeclarations.push(property + ":" + value);
-              }
-            });
-            if (!safeDeclarations.length) continue;
-            const declarationText = safeDeclarations.join(";");
-            const classMatches = match[1].match(/\.([a-zA-Z_][\w-]*)/g) || [];
-            classMatches.forEach(className => {
-              const key = className.slice(1);
-              classStyles.set(key, (classStyles.get(key) || "") + ";" + declarationText);
-            });
-          }
-        });
-
-        const applySafeStyles = (source, target) => {
-          const classNames = Array.from(source.classList || []);
-          classNames.forEach(className => {
-            const declarations = classStyles.get(className);
-            if (declarations) {
-              declarations.split(";").forEach(rule => {
-                const colon = rule.indexOf(":");
-                if (colon < 1) return;
-                const property = rule.slice(0, colon).trim();
-                const value = rule.slice(colon + 1).trim();
-                if (safeStyleProperties.has(property) && value) target.style.setProperty(property, value);
-              });
-            }
-          });
-          const style = source.getAttribute("style") || "";
-          style.split(";").forEach(rule => {
+        const tagStyles = new Map();
+        const readSafeDeclarations = declarations => {
+          const result = [];
+          declarations.split(";").forEach(rule => {
             const colon = rule.indexOf(":");
             if (colon < 1) return;
             const property = rule.slice(0, colon).trim().toLowerCase();
             const value = rule.slice(colon + 1).trim().replace(/\s*!important\s*$/i, "");
             if (safeStyleProperties.has(property) && value &&
                 !/url\s*\(|expression\s*\(|javascript:|[<>]/i.test(value)) {
-              target.style.setProperty(property, value);
+              result.push([property, value]);
+            }
+          });
+          return result;
+        };
+        const addStyleRules = (selectorText, declarations) => {
+          const safe = readSafeDeclarations(declarations);
+          if (!safe.length) return;
+          selectorText.split(",").forEach(rawSelector => {
+            const selector = rawSelector.trim();
+            const classMatches = selector.match(/\.([a-zA-Z_][\w-]*)/g) || [];
+            classMatches.forEach(className => {
+              const key = className.slice(1);
+              const values = classStyles.get(key) || [];
+              values.push(...safe);
+              classStyles.set(key, values);
+            });
+            const tagMatch = selector.match(/^\s*([a-z][\w-]*)\b/i);
+            if (tagMatch) {
+              const key = tagMatch[1].toLowerCase();
+              const values = tagStyles.get(key) || [];
+              values.push(...safe);
+              tagStyles.set(key, values);
             }
           });
         };
+        parsed.querySelectorAll("style").forEach(styleNode => {
+          const css = styleNode.textContent || "";
+          const rulePattern = /([^{}]+)\{([^{}]*)\}/g;
+          let match;
+          while ((match = rulePattern.exec(css))) addStyleRules(match[1], match[2]);
+        });
 
-        const copySafeNodes = (source, target) => {
+        const applyDeclarations = (declarations, target) => {
+          declarations.forEach(([property, value]) => target.style.setProperty(property, value));
+        };
+        const applySafeStyles = (source, target, includeBody = false) => {
+          if (includeBody) {
+            applyDeclarations(tagStyles.get("body") || [], target);
+            Array.from(parsed.body.classList || []).forEach(name =>
+              applyDeclarations(classStyles.get(name) || [], target));
+            readSafeDeclarations(parsed.body.getAttribute("style") || "").forEach(([p, v]) =>
+              target.style.setProperty(p, v));
+          }
+          applyDeclarations(tagStyles.get((source.tagName || "").toLowerCase()) || [], target);
+          Array.from(source.classList || []).forEach(name =>
+            applyDeclarations(classStyles.get(name) || [], target));
+          readSafeDeclarations(source.getAttribute("style") || "").forEach(([p, v]) =>
+            target.style.setProperty(p, v));
+        };
+
+        const copySafeNodes = (source, target, isRoot = false) => {
           Array.from(source.childNodes).forEach(node => {
             if (node.nodeType === Node.TEXT_NODE) {
               target.append(document.createTextNode(node.nodeValue || ""));
@@ -6765,7 +6774,7 @@ body{padding-top:8px!important}
                 image.alt = node.getAttribute("alt") || "Project picture";
                 image.dataset.miDocumentImage = "true";
                 image.draggable = true;
-                applySafeStyles(node, image);
+                applySafeStyles(node, image, isRoot);
                 target.append(image);
               }
               return;
@@ -6784,7 +6793,7 @@ body{padding-top:8px!important}
             ]);
             if (blockTags.has(tag)) {
               const block = document.createElement(tag);
-              applySafeStyles(node, block);
+              applySafeStyles(node, block, isRoot);
               if (tag === "td" || tag === "th") {
                 ["colspan", "rowspan"].forEach(name => {
                   const value = node.getAttribute(name);
@@ -6814,7 +6823,7 @@ body{padding-top:8px!important}
                   if (value && !/[<>]/.test(value)) clean.setAttribute(name, value);
                 });
               }
-              applySafeStyles(node, clean);
+              applySafeStyles(node, clean, isRoot);
               copySafeNodes(node, clean);
               target.append(clean);
               return;
@@ -6825,7 +6834,7 @@ body{padding-top:8px!important}
           });
         };
 
-        copySafeNodes(parsed.body, fragment);
+        copySafeNodes(parsed.body, fragment, true);
 
         const selection = window.getSelection();
         let range = selection && selection.rangeCount && miDocumentEditor.contains(selection.anchorNode)
