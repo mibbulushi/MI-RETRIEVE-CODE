@@ -5687,9 +5687,6 @@ body{padding-top:8px!important}
               <div class="mi-ruler-scale" aria-label="Word-style horizontal ruler, eight inches">
                 <div class="mi-ruler-margin-zone" aria-hidden="true"></div>
                 <div class="mi-ruler-numbers" aria-hidden="true"><span class="mi-ruler-number" style="left:0%">0</span><span class="mi-ruler-number" style="left:12.5%">1</span><span class="mi-ruler-number" style="left:25%">2</span><span class="mi-ruler-number" style="left:37.5%">3</span><span class="mi-ruler-number" style="left:50%">4</span><span class="mi-ruler-number" style="left:62.5%">5</span><span class="mi-ruler-number" style="left:75%">6</span><span class="mi-ruler-number" style="left:87.5%">7</span><span class="mi-ruler-number" style="left:100%">8</span></div>
-                <button type="button" class="mi-ruler-marker mi-ruler-first" data-ruler-marker="first" aria-label="First Line Indent" title="First Line Indent" data-indent-name="First Line Indent"></button>
-                <button type="button" class="mi-ruler-marker mi-ruler-left" data-ruler-marker="left" aria-label="Left Indent" title="Left Indent" data-indent-name="Left Indent"></button>
-                <button type="button" class="mi-ruler-marker mi-ruler-right" data-ruler-marker="right" aria-label="Right Indent" title="Right Indent" data-indent-name="Right Indent"></button>
               </div>
             </div>
             <div id="miDocumentEditor" class="mi-document-editor" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="sentences" role="textbox" aria-label="Project document" aria-multiline="true"></div>
@@ -11995,114 +11992,7 @@ body{transition:padding-left 0s!important}
 })();
 </script>
 
-<script id="mi-office-ruler-indent-controls">
-(function(){
-  const ruler=document.getElementById("miHorizontalRuler");
-  const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
-  const editor=document.getElementById("miDocumentEditor");
-  if(!ruler||!scale||!editor)return;
-  let active=null;
-  const markers={
-    first:ruler.querySelector('[data-ruler-marker="first"]'),
-    left:ruler.querySelector('[data-ruler-marker="left"]'),
-    right:ruler.querySelector('[data-ruler-marker="right"]')
-  };
-  function selectedBlock(){
-    const selection=window.getSelection();
-    let node=selection&&selection.anchorNode;
-    if(node&&node.nodeType===Node.TEXT_NODE)node=node.parentElement;
-    if(!node||!editor.contains(node))return editor;
-    return node.closest("p,li,blockquote,h1,h2,h3,h4,h5,h6,div")||editor;
-  }
-  function number(value){const parsed=parseFloat(value);return Number.isFinite(parsed)?parsed:0;}
-  function metrics(paragraph){
-    const style=getComputedStyle(paragraph);
-    return {
-      left:number(style.marginLeft),
-      right:number(style.marginRight),
-      first:number(style.textIndent)
-    };
-  }
-  function placeMarkers(paragraph){
-    const values=metrics(paragraph);
-    const width=Math.max(1,editor.clientWidth);
-    const leftBase=12.5;
-    const rightBase=87.5;
-    if(markers.left)markers.left.style.left=Math.max(0,Math.min(100,leftBase+values.left/width*100))+"%";
-    if(markers.first)markers.first.style.left=Math.max(0,Math.min(100,leftBase+(values.left+values.first)/width*100))+"%";
-    if(markers.right)markers.right.style.left=Math.max(0,Math.min(100,rightBase-values.right/width*100))+"%";
-  }
-  Object.values(markers).forEach(marker=>{
-    if(!marker)return;
-    marker.addEventListener("pointerdown",event=>{
-      if(ruler.hidden)return;
-      event.preventDefault();
-      const paragraph=selectedBlock();
-      const values=metrics(paragraph);
-      active={
-        marker,
-        kind:marker.dataset.rulerMarker,
-        paragraph,
-        startX:event.clientX,
-        startLeft:values.left,
-        startRight:values.right,
-        startFirst:values.first,
-        editorWidth:Math.max(1,editor.clientWidth),
-        rulerWidth:Math.max(1,scale.clientWidth)
-      };
-      marker.setPointerCapture(event.pointerId);
-    });
-    marker.addEventListener("pointermove",event=>{
-      if(!active||active.marker!==marker)return;
-      const dx=(event.clientX-active.startX)*(active.editorWidth/active.rulerWidth);
-      const paragraph=active.paragraph;
-      if(active.kind==="left"){
-        paragraph.style.marginLeft=Math.max(0,active.startLeft+dx)+"px";
-        paragraph.style.textIndent=active.startFirst+"px";
-      }else if(active.kind==="first"){
-        paragraph.style.textIndent=(active.startFirst+dx)+"px";
-      }else if(active.kind==="right"){
-        paragraph.style.marginRight=Math.max(0,active.startRight-dx)+"px";
-      }
-      placeMarkers(paragraph);
-    });
-    function finish(){
-      if(!active||active.marker!==marker)return;
-      const paragraph=active.paragraph;
-      active=null;
-      const content=document.getElementById("content");
-      if(content)content.value=editor.innerHTML;
-      if(typeof window.writeMiLocalDraft==="function"){window.writeMiLocalDraft().catch(error=>{console.warn("MI ruler indent save:",error);if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Indent save failed: "+(error.message||"storage unavailable"),"error");});}
-      if(typeof window.setMiWorkStatus==="function"){
-        window.setMiWorkStatus("Paragraph indent adjusted. Automatically saving your change...");
-      }
-      placeMarkers(paragraph);
-    }
-    marker.addEventListener("pointerup",finish);
-    marker.addEventListener("pointercancel",finish);
-    marker.addEventListener("lostpointercapture",finish);
-    marker.addEventListener("keydown",event=>{
-      if(!["ArrowLeft","ArrowRight"].includes(event.key))return;
-      event.preventDefault();
-      const paragraph=selectedBlock();
-      const step=event.shiftKey?10:2;
-      const direction=event.key==="ArrowRight"?1:-1;
-      const values=metrics(paragraph);
-      if(marker.dataset.rulerMarker==="left")paragraph.style.marginLeft=Math.max(0,values.left+direction*step)+"px";
-      else if(marker.dataset.rulerMarker==="first")paragraph.style.textIndent=(values.first+direction*step)+"px";
-      else paragraph.style.marginRight=Math.max(0,values.right-direction*step)+"px";
-      placeMarkers(paragraph);
-      const content=document.getElementById("content");
-      if(content)content.value=editor.innerHTML;
-      if(typeof window.writeMiLocalDraft==="function"){window.writeMiLocalDraft().catch(error=>{console.warn("MI ruler indent save:",error);if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Indent save failed: "+(error.message||"storage unavailable"),"error");});}
-      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted. Automatically saving your change...");
-    });
-  });
-  editor.addEventListener("keyup",()=>placeMarkers(selectedBlock()));
-  editor.addEventListener("mouseup",()=>placeMarkers(selectedBlock()));
-  editor.addEventListener("focus",()=>placeMarkers(selectedBlock()));
-})();
-</script>
+
 
 
 
