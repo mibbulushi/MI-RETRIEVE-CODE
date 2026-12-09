@@ -13224,18 +13224,22 @@ body.student-chat-mode{padding-top:0!important}
     }
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
     function draw(){
-      /* Extend the gray strip to the page edges without moving either white boundary. */
-      const leftOffset=9-left*0.17;
-      const rightOffset=9-right*0.17;
-      const stop=(value,offset)=>"calc("+value+"% "+(offset<0?"- "+Math.abs(offset):"+ "+offset)+"px)";
-      const leftStop=stop(left,leftOffset);
-      const rightStop=stop(right,rightOffset);
-      zone.style.setProperty("left","-9px","important");
-      zone.style.setProperty("right","-8px","important");
+      /* Map the gray strip and both drag handles to the document page's real screen coordinates. */
+      const pageRect=editor.getBoundingClientRect();
+      const scaleRect=scale.getBoundingClientRect();
+      const contentLeft=pageRect.left+editor.clientLeft;
+      const leftEdge=contentLeft+editor.clientWidth*left/100;
+      const rightEdge=contentLeft+editor.clientWidth*right/100;
+      const pageWidth=Math.max(1,pageRect.width);
+      const leftStop=clamp(leftEdge-pageRect.left,0,pageWidth);
+      const rightStop=clamp(rightEdge-pageRect.left,leftStop,pageWidth);
+      zone.style.setProperty("left",(pageRect.left-scaleRect.left)+"px","important");
+      zone.style.setProperty("right","auto","important");
+      zone.style.setProperty("width",pageWidth+"px","important");
       zone.style.setProperty("background",
-        "linear-gradient(to right,#d1d1d1 0,"+leftStop+",#fff "+leftStop+" "+rightStop+",#d1d1d1 "+rightStop+" 100%)","important");
-      leftHandle.style.setProperty("left",left+"%","important");
-      rightHandle.style.setProperty("left",right+"%","important");
+        "linear-gradient(to right,#d1d1d1 0,#d1d1d1 "+leftStop+"px,#fff "+leftStop+"px "+rightStop+"px,#d1d1d1 "+rightStop+"px 100%)","important");
+      leftHandle.style.setProperty("left",(leftEdge-scaleRect.left)+"px","important");
+      rightHandle.style.setProperty("left",(rightEdge-scaleRect.left)+"px","important");
     }
     function applyMargins(){
       /* Use the ruler's actual screen coordinates so text begins/ends exactly at the gray-white edges. */
