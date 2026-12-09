@@ -13326,18 +13326,18 @@ body.student-chat-mode{padding-top:0!important}
 </script>
 
 <style id="mi-right-indent-marker-access-fix">
-/* Keep only the Right Indent control inside the ruler's clipped 25px area. */
+/* Keep the Right Indent control fully inside the compact ruler. */
 #miHorizontalRuler .mi-ruler-right{
-  top:10px!important;
+  top:0!important;
 }
 </style>
 
 <style id="mi-left-right-indent-drag-access-fix">
-/* Keep the two paragraph-indent drag controls inside the compact ruler
+/* Keep both paragraph-indent drag controls fully inside the compact ruler
    and above the page-margin handles without changing ruler geometry. */
 #miHorizontalRuler .mi-ruler-left,
 #miHorizontalRuler .mi-ruler-right{
-  top:10px!important;
+  top:0!important;
   z-index:6!important;
   pointer-events:auto!important;
   touch-action:none!important;
