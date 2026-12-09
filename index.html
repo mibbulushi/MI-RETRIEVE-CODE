@@ -13129,8 +13129,12 @@ body.student-chat-mode{padding-top:0!important}
       const rightStop=clamp(rightEdge-zoneRect.left,leftStop,zoneRect.width);
       zone.style.setProperty("background",
         "linear-gradient(to right,#d1d1d1 0,#d1d1d1 "+leftStop+"px,#fff "+leftStop+"px "+rightStop+"px,#d1d1d1 "+rightStop+"px 100%)","important");
-      leftHandle.style.setProperty("left",((leftEdge-scaleRect.left)/scaleRect.width*100)+"%","important");
-      rightHandle.style.setProperty("left",((rightEdge-scaleRect.left)/scaleRect.width*100)+"%","important");
+      /* Align handles to the actual gray/white boundary using the gray strip coordinates. */
+      leftHandle.style.setProperty("left",((leftEdge-zoneRect.left)/Math.max(1,zoneRect.width)*100)+"%","important");
+      rightHandle.style.setProperty("left",((rightEdge-zoneRect.left)/Math.max(1,zoneRect.width)*100)+"%","important");
+      const handleHeight=Math.max(12,Math.round(zoneRect.height));
+      leftHandle.style.setProperty("height",handleHeight+"px","important");
+      rightHandle.style.setProperty("height",handleHeight+"px","important");
     }
     function applyMargins(){
       /* Use the ruler's actual screen coordinates so text begins/ends exactly at the gray-white edges. */
@@ -13162,13 +13166,13 @@ body.student-chat-mode{padding-top:0!important}
       h.setAttribute("aria-valuemin",side==="left"?"3":"28");
       h.setAttribute("aria-valuemax",side==="left"?"72":"97");
       h.tabIndex=0;
-      h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:14px!important;height:8px!important;margin-left:-7px!important;z-index:5!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
+      h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:22px!important;height:15px!important;margin-left:-11px!important;z-index:10!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
       h.addEventListener("pointerdown",function(e){
         if(e.button!==0||drag)return;
         e.preventDefault();e.stopPropagation();
         drag={side:side,id:e.pointerId,x:e.clientX,value:side==="left"?left:right,
-          width:Math.max(1,scale.getBoundingClientRect().width)};
+          width:Math.max(1,zone.getBoundingClientRect().width)};
         try{h.setPointerCapture(e.pointerId);}catch(_){}
         document.documentElement.style.setProperty("cursor","ew-resize","important");
       });
