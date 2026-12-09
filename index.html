@@ -6668,7 +6668,7 @@ body{padding-top:8px!important}
         const parsed = new DOMParser().parseFromString(pastedMarkup, "text/html");
         const fragment = document.createDocumentFragment();
 
-        // Keep ordinary text and paragraphs, but turn Base64 image markup into real images.
+        // Preserve safe rich-text formatting while removing unsafe markup and attributes.
         const copySafeNodes = (source, target) => {
           Array.from(source.childNodes).forEach(node => {
             if (node.nodeType === Node.TEXT_NODE) {
@@ -6679,7 +6679,7 @@ body{padding-top:8px!important}
             const tag = node.tagName.toLowerCase();
             if (tag === "img") {
               const src = node.getAttribute("src") || "";
-              if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(src)) {
+              if (/^(?:data:image\/(?:png|jpe?g|webp|gif);base64,|https?:\/\/)/i.test(src)) {
                 const image = document.createElement("img");
                 image.src = src;
                 image.alt = node.getAttribute("alt") || "Project picture";
@@ -6693,12 +6693,48 @@ body{padding-top:8px!important}
               target.append(document.createElement("br"));
               return;
             }
-            if (["p", "div", "section"].includes(tag)) {
-              const block = document.createElement("p");
+            if (["p", "div", "section", "article", "blockquote"].includes(tag)) {
+              const block = document.createElement(tag === "blockquote" ? "blockquote" : "p");
               copySafeNodes(node, block);
               target.append(block);
               return;
             }
+            const safeInlineTags = new Set([
+              "span", "b", "strong", "i", "em", "u", "s", "strike", "del",
+              "sub", "sup", "mark", "small", "font", "a", "code"
+            ]);
+            if (safeInlineTags.has(tag)) {
+              const clean = document.createElement(tag);
+              if (tag === "a") {
+                const href = node.getAttribute("href") || "";
+                if (/^(https?:|mailto:|#)/i.test(href)) clean.setAttribute("href", href);
+              }
+              if (tag === "font") {
+                ["color", "face", "size"].forEach(name => {
+                  const value = node.getAttribute(name);
+                  if (value && !/[<>]/.test(value)) clean.setAttribute(name, value);
+                });
+              }
+              const style = node.getAttribute("style") || "";
+              const allowedStyles = new Set([
+                "color", "background-color", "font-family", "font-size",
+                "font-weight", "font-style", "text-decoration", "text-decoration-line",
+                "vertical-align", "letter-spacing", "word-spacing"
+              ]);
+              style.split(";").forEach(rule => {
+                const colon = rule.indexOf(":");
+                if (colon < 1) return;
+                const property = rule.slice(0, colon).trim().toLowerCase();
+                const value = rule.slice(colon + 1).trim();
+                if (allowedStyles.has(property) && value && !/url\s*\(|expression\s*\(|[<>]/i.test(value)) {
+                  clean.style.setProperty(property, value);
+                }
+              });
+              copySafeNodes(node, clean);
+              target.append(clean);
+              return;
+            }
+            // Unsupported wrappers are unwrapped, not allowed to discard their text.
             copySafeNodes(node, target);
           });
         };
