@@ -13224,22 +13224,14 @@ body.student-chat-mode{padding-top:0!important}
     }
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
     function draw(){
-      /* Map the gray strip and both drag handles to the document page's real screen coordinates. */
-      const pageRect=editor.getBoundingClientRect();
-      const scaleRect=scale.getBoundingClientRect();
-      const contentLeft=pageRect.left+editor.clientLeft;
-      const leftEdge=contentLeft+editor.clientWidth*left/100;
-      const rightEdge=contentLeft+editor.clientWidth*right/100;
-      const pageWidth=Math.max(1,pageRect.width);
-      const leftStop=clamp(leftEdge-pageRect.left,0,pageWidth);
-      const rightStop=clamp(rightEdge-pageRect.left,leftStop,pageWidth);
-      zone.style.setProperty("left",(pageRect.left-scaleRect.left)+"px","important");
-      zone.style.setProperty("right","auto","important");
-      zone.style.setProperty("width",pageWidth+"px","important");
+      /* Fill the complete ruler width with gray outer gutters and a white center. */
+      zone.style.setProperty("left","0","important");
+      zone.style.setProperty("right","0","important");
+      zone.style.setProperty("width","auto","important");
       zone.style.setProperty("background",
-        "linear-gradient(to right,#d1d1d1 0,#d1d1d1 "+leftStop+"px,#fff "+leftStop+"px "+rightStop+"px,#d1d1d1 "+rightStop+"px 100%)","important");
-      leftHandle.style.setProperty("left",(leftEdge-scaleRect.left)+"px","important");
-      rightHandle.style.setProperty("left",(rightEdge-scaleRect.left)+"px","important");
+        "linear-gradient(to right,#d1d1d1 0,#d1d1d1 "+left+"%,#fff "+left+"% "+right+"%,#d1d1d1 "+right+"% 100%)","important");
+      leftHandle.style.setProperty("left",left+"%","important");
+      rightHandle.style.setProperty("left",right+"%","important");
     }
     function applyMargins(){
       /* Use the ruler's actual screen coordinates so text begins/ends exactly at the gray-white edges. */
