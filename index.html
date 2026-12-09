@@ -13210,7 +13210,18 @@ body.student-chat-mode{padding-top:0!important}
     if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v6")return;
     scale.dataset.miMarginHandles="boundary-drag-v6";
 
+    const marginStorageKey="mi-page-margin-boundaries-v1";
     let left=12.5,right=87.5,drag=null;
+    try{
+      const saved=JSON.parse(localStorage.getItem(marginStorageKey)||"null");
+      if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.right)&&saved.left>=3&&saved.right<=97&&saved.right-saved.left>=25){
+        left=saved.left;
+        right=saved.right;
+      }
+    }catch(_){}
+    function saveMarginBoundaries(){
+      try{localStorage.setItem(marginStorageKey,JSON.stringify({left,right}));}catch(_){}
+    }
     const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
     function draw(){
       /* Extend the gray strip to the page edges without moving either white boundary. */
@@ -13273,6 +13284,7 @@ body.student-chat-mode{padding-top:0!important}
         if(side==="left")left=clamp(left+d,3,right-25);
         else right=clamp(right+d,left+25,97);
         applyMargins();
+        saveMarginBoundaries();
       });
       return h;
     }
@@ -13293,6 +13305,7 @@ body.student-chat-mode{padding-top:0!important}
       document.documentElement.style.removeProperty("cursor");
       const content=document.getElementById("content");
       if(content)content.value=editor.innerHTML;
+      saveMarginBoundaries();
       if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted.");
     }
     window.addEventListener("pointermove",onMove,{capture:true,passive:false});
