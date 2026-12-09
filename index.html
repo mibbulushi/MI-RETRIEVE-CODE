@@ -6740,8 +6740,28 @@ body{padding-top:8px!important}
           while ((match = rulePattern.exec(css))) addStyleRules(match[1], match[2]);
         });
 
+        // Inline important styles keep imported typography/effects from being
+        // flattened by the editor's global formatting defaults. Geometry limits
+        // remain controlled by the editor so pasted content cannot break the page.
+        const editorProtectedProperties = new Set([
+          "color", "background", "background-color", "background-image",
+          "background-clip", "-webkit-background-clip", "-webkit-text-fill-color",
+          "-webkit-text-stroke", "-webkit-text-stroke-width", "-webkit-text-stroke-color",
+          "text-shadow", "text-decoration", "text-decoration-line", "text-decoration-color",
+          "text-decoration-style", "text-emphasis", "text-emphasis-color",
+          "text-emphasis-style", "font", "font-family", "font-size", "font-weight",
+          "font-style", "font-variant", "font-variant-numeric", "font-variant-ligatures",
+          "font-feature-settings", "font-kerning", "font-optical-sizing",
+          "font-variation-settings", "font-stretch", "font-stretch", "letter-spacing",
+          "word-spacing", "line-height", "text-align", "text-align-last", "text-indent",
+          "text-transform", "white-space", "direction", "vertical-align",
+          "-webkit-box-reflect", "filter"
+        ]);
         const applyDeclarations = (declarations, target) => {
-          declarations.forEach(([property, value]) => target.style.setProperty(property, value));
+          declarations.forEach(([property, value]) => {
+            target.style.setProperty(property, value,
+              editorProtectedProperties.has(property) ? "important" : "");
+          });
         };
         const applySafeStyles = (source, target, includeBody = false) => {
           if (includeBody) {
