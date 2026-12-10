@@ -13119,9 +13119,10 @@ body.student-chat-mode{padding-top:0!important}
       const scaleRect=scale.getBoundingClientRect();
       const contentLeft=pageRect.left+editor.clientLeft;
       const contentRight=contentLeft+editor.clientWidth;
-      /* Extend both gray outer strips to the exact left and right edges of the ruler scale. */
-      zone.style.setProperty("left","0px","important");
-      zone.style.setProperty("right","0px","important");
+      /* Extend the gray strip from the scale to the actual outer edges of the ruler shell. */
+      const rulerRect=ruler.getBoundingClientRect();
+      zone.style.setProperty("left",(rulerRect.left-scaleRect.left)+"px","important");
+      zone.style.setProperty("right",(scaleRect.right-rulerRect.right)+"px","important");
       zone.style.setProperty("width","auto","important");
       const zoneRect=zone.getBoundingClientRect();
       const leftEdge=contentLeft+editor.clientWidth*left/100;
