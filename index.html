@@ -13119,10 +13119,10 @@ body.student-chat-mode{padding-top:0!important}
       const scaleRect=scale.getBoundingClientRect();
       const contentLeft=pageRect.left+editor.clientLeft;
       const contentRight=contentLeft+editor.clientWidth;
-      /* Extend the gray strip from the scale to the actual outer edges of the ruler shell. */
-      const rulerRect=ruler.getBoundingClientRect();
-      zone.style.setProperty("left",(rulerRect.left-scaleRect.left)+"px","important");
-      zone.style.setProperty("right",(scaleRect.right-rulerRect.right)+"px","important");
+      /* Match both gray strip outer edges to the document page edges.
+         This removes the ruler's horizontal offset from the left/right margin calculation. */
+      zone.style.setProperty("left",(pageRect.left-scaleRect.left)+"px","important");
+      zone.style.setProperty("right",(scaleRect.right-pageRect.right)+"px","important");
       zone.style.setProperty("width","auto","important");
       const zoneRect=zone.getBoundingClientRect();
       const leftEdge=contentLeft+editor.clientWidth*left/100;
