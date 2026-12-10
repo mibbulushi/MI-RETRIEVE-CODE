@@ -13119,10 +13119,10 @@ body.student-chat-mode{padding-top:0!important}
       const scaleRect=scale.getBoundingClientRect();
       const contentLeft=pageRect.left+editor.clientLeft;
       const contentRight=contentLeft+editor.clientWidth;
-      /* Match both gray strip outer edges to the document page edges.
-         This removes the ruler's horizontal offset from the left/right margin calculation. */
-      zone.style.setProperty("left",(pageRect.left-scaleRect.left)+"px","important");
-      zone.style.setProperty("right",(scaleRect.right-pageRect.right)+"px","important");
+      /* Extend the gray strip equally beyond the inner scale to the ruler shell edges.
+         The ruler has symmetric 12px horizontal padding, so use the same offset on both sides. */
+      zone.style.setProperty("left","-12px","important");
+      zone.style.setProperty("right","-12px","important");
       zone.style.setProperty("width","auto","important");
       const zoneRect=zone.getBoundingClientRect();
       const leftEdge=contentLeft+editor.clientWidth*left/100;
