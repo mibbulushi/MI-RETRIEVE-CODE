@@ -1,5 +1,5 @@
 /**
- * Fail-closed read-access policy for the future MI MEMORY API adapter.
+ * Fail-closed read-access policy for the future Mi MEMORY API adapter.
  *
  * All identity, link, project-owner, and grant fields must come from trusted
  * authentication claims and server-side records. Never build this context from
