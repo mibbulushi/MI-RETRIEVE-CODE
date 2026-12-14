@@ -1,4 +1,4 @@
-# Deploy MI Project Password Protection
+# Deploy Mi Project Password Protection
 
 The database migration and Edge Function source are committed, but password protection is not active yet. The website interface update is intentionally pending so the existing Share Code retrieval does not break before the backend is deployed.
 
@@ -12,7 +12,7 @@ Do not share or paste the Supabase service-role key into GitHub, the website, or
 
 ## Deploy the Edge Function in the Supabase Dashboard
 
-1. Open the MI-RETRIEVE-CODE Supabase project.
+1. Open the Mi-RETRIEVE-CODE Supabase project.
 2. Open **Edge Functions**.
 3. Create a function named `share-access`.
 4. Replace its editor content with the complete contents of `supabase/functions/share-access/index.ts`.
