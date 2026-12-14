@@ -13118,6 +13118,8 @@ body.student-chat-mode{padding-top:0!important}
       /* Match the gray strip's outer edges to the document page, not the shifted/padded ruler scale. */
       const pageRect=editor.getBoundingClientRect();
       const scaleRect=scale.getBoundingClientRect();
+      /* The ruler starts hidden. Do not calculate boundary coordinates until it has a real layout box. */
+      if(ruler.hidden||!scaleRect.width||!scaleRect.height)return;
       const contentLeft=pageRect.left+editor.clientLeft;
       const contentRight=contentLeft+editor.clientWidth;
       /* Match each gray strip's outer boundary to the corresponding document-page edge.
@@ -13214,7 +13216,23 @@ body.student-chat-mode{padding-top:0!important}
     window.addEventListener("pointerup",onUp,true);
     window.addEventListener("pointercancel",onUp,true);
     window.addEventListener("resize",applyMargins);
-    /* Apply the same left/right boundaries before the user starts typing. */
+    /* Recalculate only when the ruler becomes visible or its real layout size changes. */
+    let marginRefreshFrame=0;
+    function refreshVisibleRuler(){
+      if(ruler.hidden||marginRefreshFrame)return;
+      marginRefreshFrame=requestAnimationFrame(function(){
+        marginRefreshFrame=0;
+        if(!ruler.hidden)applyMargins();
+      });
+    }
+    const rulerVisibilityObserver=new MutationObserver(refreshVisibleRuler);
+    rulerVisibilityObserver.observe(ruler,{attributes:true,attributeFilter:["hidden","class","style"]});
+    if(typeof ResizeObserver==="function"){
+      const rulerLayoutObserver=new ResizeObserver(refreshVisibleRuler);
+      rulerLayoutObserver.observe(scale);
+      rulerLayoutObserver.observe(editor);
+    }
+    /* Apply text boundaries now; draw() waits until the hidden ruler is actually visible. */
     applyMargins();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
@@ -13246,5 +13264,29 @@ body.student-chat-mode{padding-top:0!important}
 /* The scale's uncovered outer gutter must stay gray; the existing margin zone continues to paint the white writing area. */
 #miHorizontalRuler .mi-ruler-scale{
   background-color:#d1d1d1!important;
+}
+</style>
+
+
+<style id="mi-right-page-margin-resize-handle-visible">
+/* Show only the existing right page-margin drag handle; do not change ruler geometry or indent markers. */
+#miHorizontalRuler .mi-ruler-scale [data-mi-page-margin-handle="right"]{
+  z-index:20!important;
+  width:22px!important;
+  height:15px!important;
+  margin-left:-11px!important;
+  cursor:ew-resize!important;
+}
+#miHorizontalRuler .mi-ruler-scale [data-mi-page-margin-handle="right"]::after{
+  content:"↔"!important;
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  color:#26384b!important;
+  font:700 13px/15px "Segoe UI",Arial,sans-serif!important;
+  text-shadow:0 0 1px #fff!important;
+  pointer-events:none!important;
 }
 </style>
