@@ -13137,7 +13137,7 @@ body.student-chat-mode{padding-top:0!important}
       /* Align handles to the actual gray/white boundary using the gray strip coordinates. */
       leftHandle.style.setProperty("left",(leftEdge-scaleRect.left)+"px","important");
       rightHandle.style.setProperty("left",(rightEdge-scaleRect.left)+"px","important");
-      const handleHeight=Math.max(12,Math.round(zoneRect.height));
+      const handleHeight=Math.max(12,Math.round(scaleRect.height));
       leftHandle.style.setProperty("height",handleHeight+"px","important");
       rightHandle.style.setProperty("height",handleHeight+"px","important");
     }
@@ -13171,7 +13171,7 @@ body.student-chat-mode{padding-top:0!important}
       h.setAttribute("aria-valuemin",side==="left"?"3":"28");
       h.setAttribute("aria-valuemax",side==="left"?"72":"97");
       h.tabIndex=0;
-      h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:22px!important;height:15px!important;margin-left:-11px!important;z-index:10!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
+      h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:24px!important;height:100%!important;min-height:100%!important;margin-left:-12px!important;z-index:20!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
       h.addEventListener("pointerdown",function(e){
         if(e.button!==0||drag)return;
