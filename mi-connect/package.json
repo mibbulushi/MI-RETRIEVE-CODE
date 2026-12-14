@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Local stdio MCP prototype for the MI-RETRIEVE-CODE ecosystem",
+  "description": "Local stdio MCP prototype for the Mi-RETRIEVE-CODE ecosystem",
   "engines": {
     "node": ">=20.0.0"
   },
