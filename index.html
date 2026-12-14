@@ -13176,8 +13176,7 @@ body.student-chat-mode{padding-top:0!important}
       h.addEventListener("pointerdown",function(e){
         if(e.button!==0||drag)return;
         e.preventDefault();e.stopPropagation();
-        drag={side:side,id:e.pointerId,x:e.clientX,value:side==="left"?left:right,
-          width:Math.max(1,zone.getBoundingClientRect().width)};
+        drag={side:side,id:e.pointerId};
         try{h.setPointerCapture(e.pointerId);}catch(_){}
         document.documentElement.style.setProperty("cursor","ew-resize","important");
       });
@@ -13198,7 +13197,12 @@ body.student-chat-mode{padding-top:0!important}
     function onMove(e){
       if(!drag||e.pointerId!==drag.id)return;
       if(e.cancelable)e.preventDefault();
-      const next=drag.value+(e.clientX-drag.x)/drag.width*100;
+      /* Derive the boundary from the live document content box on every move.
+         This avoids ruler/page offset and scale-width differences freezing the gray edge. */
+      const rect=editor.getBoundingClientRect();
+      const contentLeft=rect.left+editor.clientLeft;
+      const contentWidth=Math.max(1,editor.clientWidth);
+      const next=(e.clientX-contentLeft)/contentWidth*100;
       if(drag.side==="left")left=clamp(next,3,right-25);
       else right=clamp(next,left+25,97);
       applyMargins();
