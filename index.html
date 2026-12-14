@@ -13142,25 +13142,30 @@ body.student-chat-mode{padding-top:0!important}
       rightHandle.style.setProperty("height",handleHeight+"px","important");
     }
     function applyMargins(){
-      /* Use the ruler's actual screen coordinates so text begins/ends exactly at the gray-white edges. */
+      /* Reserve the gray ruler margins as real, non-editable padding inside the page. */
       editor.style.setProperty("box-sizing","border-box","important");
+      editor.style.setProperty("min-width","0","important");
+      editor.style.setProperty("max-width","100%","important");
       const er=editor.getBoundingClientRect();
-      const zr=zone.getBoundingClientRect();
-      /* clientLeft/clientWidth measure the real editable inner edge,
-         excluding borders and the reserved vertical scrollbar gutter. */
-      const contentLeft=er.left+editor.clientLeft;
-      const contentRight=contentLeft+editor.clientWidth;
-      /* Apply the ruler percentages to the editor's usable inner width.
-         This keeps both text edges inside the same coordinate system,
-         including the reserved scrollbar gutter. */
-      const leftEdge=contentLeft+editor.clientWidth*left/100;
-      const rightEdge=contentLeft+editor.clientWidth*right/100;
-      const padLeft=Math.max(0,leftEdge-contentLeft);
-      const padRight=Math.max(0,contentRight-rightEdge);
-      editor.style.setProperty("padding-left",padLeft+"px","important");
-      editor.style.setProperty("padding-right",padRight+"px","important");
+      /* clientLeft/clientWidth describe the page's usable inner width, excluding
+         borders and the stable scrollbar gutter. Use this same coordinate space
+         for both the ruler's gray/white boundary and the editor's text insets. */
+      const pageLeft=er.left+editor.clientLeft;
+      const pageWidth=Math.max(1,editor.clientWidth);
+      const leftInset=pageWidth*left/100;
+      const rightInset=pageWidth*(100-right)/100;
+      editor.style.setProperty("padding-left",leftInset+"px","important");
+      editor.style.setProperty("padding-right",rightInset+"px","important");
+      editor.style.setProperty("overflow-x","hidden","important");
       editor.style.setProperty("overflow-wrap","anywhere","important");
       editor.style.setProperty("word-break","normal","important");
+      /* Keep normal document blocks inside the white writing column, including
+         content pasted after the page margins have been adjusted. */
+      editor.querySelectorAll(":scope > p,:scope > div,:scope > section,:scope > blockquote,:scope > ul,:scope > ol").forEach(function(node){
+        node.style.setProperty("box-sizing","border-box","important");
+        node.style.setProperty("max-width","100%","important");
+        node.style.setProperty("min-width","0","important");
+      });
       draw();
     }
     function createHandle(side){
