@@ -11,7 +11,7 @@ function createServer() {
     "mi_server_status",
     {
       description:
-        "Return non-sensitive MI CONNECT prototype status. This tool never reads account or project data.",
+        "Return non-sensitive Mi CONNECT prototype status. This tool never reads account or project data.",
       inputSchema: z.object({}),
     },
     async () => ({
@@ -20,14 +20,14 @@ function createServer() {
           type: "text",
           text: JSON.stringify(
             {
-              service: "MI CONNECT",
+              service: "Mi CONNECT",
               status: "prototype",
               transport: "stdio",
               miApiConnected: false,
               authenticationImplemented: false,
               privateProjectAccess: "disabled",
               nextStep:
-                "Define the MI API and implement authenticated, explicitly authorized access before returning private project data.",
+                "Define the Mi API and implement authenticated, explicitly authorized access before returning private project data.",
             },
             null,
             2,
@@ -41,7 +41,7 @@ function createServer() {
     "mi_retrieve_project",
     {
       description:
-        "Prototype placeholder. An MI reference code is an identifier, not a password or proof of ownership. Retrieval is intentionally disabled until the MI API, user authentication, explicit read permission, and revocation checks exist.",
+        "Prototype placeholder. An Mi reference code is an identifier, not a password or proof of ownership. Retrieval is intentionally disabled until the Mi API, user authentication, explicit read permission, and revocation checks exist.",
       inputSchema: z.object({
         referenceCode: z.string().trim().min(1).max(120),
       }),
@@ -51,7 +51,7 @@ function createServer() {
         {
           type: "text",
           text:
-            "Project retrieval is disabled in this prototype. No MI API was called and no private project data was accessed or returned. An MI reference code identifies an item only; it does not authenticate a user or grant access.",
+            "Project retrieval is disabled in this prototype. No Mi API was called and no private project data was accessed or returned. An Mi reference code identifies an item only; it does not authenticate a user or grant access.",
         },
       ],
       isError: true,
@@ -63,5 +63,5 @@ function createServer() {
 
 void serveStdio(createServer);
 console.error(
-  "MI CONNECT prototype started over stdio. Private project access is disabled.",
+  "Mi CONNECT prototype started over stdio. Private project access is disabled.",
 );
