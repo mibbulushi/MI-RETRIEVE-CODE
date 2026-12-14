@@ -1,5 +1,5 @@
 
-# MI Project Password Protection
+# Mi Project Password Protection
 
 ## 1. Purpose
 Allow a project owner to protect a shared project with an optional password.
