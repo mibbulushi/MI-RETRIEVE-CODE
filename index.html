@@ -13269,24 +13269,19 @@ body.student-chat-mode{padding-top:0!important}
 
 
 <style id="mi-right-page-margin-resize-handle-visible">
-/* Show only the existing right page-margin drag handle; do not change ruler geometry or indent markers. */
+/* Keep the native mouse resize cursor on the existing right page-margin drag handle.
+   Do not draw a separate arrow glyph or alter ruler geometry. */
 #miHorizontalRuler .mi-ruler-scale [data-mi-page-margin-handle="right"]{
   z-index:20!important;
   width:22px!important;
   height:15px!important;
   margin-left:-11px!important;
   cursor:ew-resize!important;
+  pointer-events:auto!important;
+  touch-action:none!important;
 }
 #miHorizontalRuler .mi-ruler-scale [data-mi-page-margin-handle="right"]::after{
-  content:"↔"!important;
-  position:absolute!important;
-  inset:0!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  color:#26384b!important;
-  font:700 13px/15px "Segoe UI",Arial,sans-serif!important;
-  text-shadow:0 0 1px #fff!important;
-  pointer-events:none!important;
+  content:none!important;
+  display:none!important;
 }
 </style>
