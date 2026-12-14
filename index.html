@@ -12083,27 +12083,7 @@ body{transition:padding-left 0s!important}
 #miHorizontalRuler .mi-ruler-margin-zone::after{content:none!important;}
 </style>
 
-<style id="mi-document-white-area-text-containment">
-/* Clip paragraph content at the white writing-column edge. This does not alter ruler geometry. */
-#miDocumentEditor > p,
-#miDocumentEditor > div,
-#miDocumentEditor > section,
-#miDocumentEditor > blockquote,
-#miDocumentEditor > ul,
-#miDocumentEditor > ol,
-#miDocumentEditor > h1,
-#miDocumentEditor > h2,
-#miDocumentEditor > h3,
-#miDocumentEditor > h4,
-#miDocumentEditor > pre,
-#miDocumentEditor > table{
-  box-sizing:border-box!important;
-  max-width:100%!important;
-  min-width:0!important;
-  overflow-x:clip!important;
-}
-#miDocumentEditor{overflow-x:hidden!important;}
-</style>
+
 </body>
 </html>
 
@@ -13315,4 +13295,26 @@ body.student-chat-mode{padding-top:0!important}
   content:none!important;
   display:none!important;
 }
+</style>
+
+<style id="mi-document-white-area-text-containment">
+/* Clip paragraph content at the white writing-column edge. This does not alter ruler geometry. */
+#miDocumentEditor > p,
+#miDocumentEditor > div,
+#miDocumentEditor > section,
+#miDocumentEditor > blockquote,
+#miDocumentEditor > ul,
+#miDocumentEditor > ol,
+#miDocumentEditor > h1,
+#miDocumentEditor > h2,
+#miDocumentEditor > h3,
+#miDocumentEditor > h4,
+#miDocumentEditor > pre,
+#miDocumentEditor > table{
+  box-sizing:border-box!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow-x:clip!important;
+}
+#miDocumentEditor{overflow-x:hidden!important;}
 </style>
