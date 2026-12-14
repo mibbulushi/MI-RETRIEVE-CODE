@@ -1,4 +1,4 @@
-# MI Scheduled Project Release
+# Mi Scheduled Project Release
 
 ## Purpose
 Allow any project owner (student, teacher, doctor, engineer, scientist, project manager, or other creator) to prepare a project now and have it shared automatically with a selected audience at a chosen future date and time.
