@@ -87,7 +87,7 @@ test("denies expired or invalid share expiry", () => {
   assert.equal(evaluateProjectReadAccess(invalid).reason, "PROJECT_SHARE_EXPIRED_OR_INVALID");
 });
 
-test("denies projects not owned by the authenticated MI workspace", () => {
+test("denies projects not owned by the authenticated Mi workspace", () => {
   const context = validContext();
   context.projectOwnerId = "different-owner";
   assert.equal(evaluateProjectReadAccess(context).reason, "PROJECT_OWNER_MISMATCH");
