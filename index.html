@@ -13201,6 +13201,24 @@ body.student-chat-mode{padding-top:0!important}
     const leftHandle=createHandle("left");
     const rightHandle=createHandle("right");
 
+    /* Allow direct dragging from the visible gray ruler strips as well as the narrow boundary handles. */
+    zone.style.setProperty("pointer-events","auto","important");
+    zone.style.setProperty("cursor","ew-resize","important");
+    zone.addEventListener("pointerdown",function(e){
+      if(e.button!==0||drag)return;
+      const rect=editor.getBoundingClientRect();
+      const contentLeft=rect.left+editor.clientLeft;
+      const contentWidth=Math.max(1,editor.clientWidth);
+      const x=(e.clientX-contentLeft)/contentWidth*100;
+      const side=x<left?"left":(x>right?"right":null);
+      if(!side)return;
+      e.preventDefault();
+      e.stopPropagation();
+      drag={side:side,id:e.pointerId};
+      try{zone.setPointerCapture(e.pointerId);}catch(_){}
+      document.documentElement.style.setProperty("cursor","ew-resize","important");
+    });
+
     function onMove(e){
       if(!drag||e.pointerId!==drag.id)return;
       if(e.cancelable)e.preventDefault();
