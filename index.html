@@ -13204,9 +13204,8 @@ body.student-chat-mode{padding-top:0!important}
     /* Allow direct dragging from the visible gray ruler strips as well as the narrow boundary handles. */
     zone.style.setProperty("pointer-events","auto","important");
     zone.style.setProperty("cursor","ew-resize","important");
-    /* Listen on the full ruler scale: the painted gray strip itself is only a few pixels tall. */
-    scale.addEventListener("pointerdown",function(e){
-      if(e.button!==0||drag||e.target.closest(".mi-ruler-marker,[data-mi-page-margin-handle]"))return;
+    zone.addEventListener("pointerdown",function(e){
+      if(e.button!==0||drag)return;
       const rect=editor.getBoundingClientRect();
       const contentLeft=rect.left+editor.clientLeft;
       const contentWidth=Math.max(1,editor.clientWidth);
@@ -13216,7 +13215,7 @@ body.student-chat-mode{padding-top:0!important}
       e.preventDefault();
       e.stopPropagation();
       drag={side:side,id:e.pointerId};
-      try{scale.setPointerCapture(e.pointerId);}catch(_){}
+      try{zone.setPointerCapture(e.pointerId);}catch(_){}
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     });
 
