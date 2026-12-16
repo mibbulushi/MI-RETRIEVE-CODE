@@ -13180,8 +13180,6 @@ body.student-chat-mode{padding-top:0!important}
       h.tabIndex=0;
       h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:24px!important;height:100%!important;min-height:100%!important;margin-left:-12px!important;z-index:20!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
-      /* Start dragging directly from this handle, whose center is aligned to the gray/white boundary. */
-      h.addEventListener("pointerdown",function(e){beginMarginDrag(e,side);});
       h.addEventListener("keydown",function(e){
         if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
         e.preventDefault();
@@ -13211,15 +13209,17 @@ body.student-chat-mode{padding-top:0!important}
         startValue:side==="left"?left:right,
         pageWidth:Math.max(1,editor.clientWidth)
       };
-      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){
-        try{ruler.setPointerCapture(e.pointerId);}catch(__){}
+      /* Capture on the ruler, as in the earlier working implementation. */
+      try{ruler.setPointerCapture(e.pointerId);}catch(_){
+        try{e.currentTarget.setPointerCapture(e.pointerId);}catch(__){}
       }
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
     ruler.addEventListener("pointerdown",function(e){
       if(e.button!==0||drag)return;
-      /* Let the exact boundary handle receive its own pointerdown event. */
-      if(e.target.closest("[data-mi-page-margin-handle]"))return;
+      /* Start from the ruler capture phase so the boundary handle is never blocked by an overlay. */
+      const handle=e.target.closest("[data-mi-page-margin-handle]");
+      if(handle){beginMarginDrag(e,handle.dataset.miPageMarginHandle);return;}
       if(e.target.closest(".mi-ruler-marker"))return;
       const zr=zone.getBoundingClientRect();
       if(e.clientY<zr.top-3||e.clientY>zr.bottom+3)return;
