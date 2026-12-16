@@ -13100,8 +13100,8 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v6")return;
-    scale.dataset.miMarginHandles="boundary-drag-v6";
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v7")return;
+    scale.dataset.miMarginHandles="boundary-drag-v7";
 
     const marginStorageKey="mi-page-margin-boundaries-v1";
     let left=12.5,right=87.5,drag=null;
@@ -13180,13 +13180,6 @@ body.student-chat-mode{padding-top:0!important}
       h.tabIndex=0;
       h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:24px!important;height:100%!important;min-height:100%!important;margin-left:-12px!important;z-index:20!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
-      h.addEventListener("pointerdown",function(e){
-        if(e.button!==0||drag)return;
-        e.preventDefault();e.stopPropagation();
-        drag={side:side,id:e.pointerId};
-        try{h.setPointerCapture(e.pointerId);}catch(_){}
-        document.documentElement.style.setProperty("cursor","ew-resize","important");
-      });
       h.addEventListener("keydown",function(e){
         if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
         e.preventDefault();
@@ -13201,39 +13194,55 @@ body.student-chat-mode{padding-top:0!important}
     const leftHandle=createHandle("left");
     const rightHandle=createHandle("right");
 
-    /* Allow direct dragging from the visible gray ruler strips as well as the narrow boundary handles. */
+    /* Use the earlier working ruler-level hit test. It catches the real boundary
+       and the transparent arrow handles without changing the ruler's geometry. */
     zone.style.setProperty("pointer-events","auto","important");
     zone.style.setProperty("cursor","ew-resize","important");
-    zone.addEventListener("pointerdown",function(e){
+    function beginMarginDrag(e,side){
       if(e.button!==0||drag)return;
-      const rect=editor.getBoundingClientRect();
-      const contentLeft=rect.left+editor.clientLeft;
-      const contentWidth=Math.max(1,editor.clientWidth);
-      const x=(e.clientX-contentLeft)/contentWidth*100;
-      const side=x<left?"left":(x>right?"right":null);
-      if(!side)return;
       e.preventDefault();
       e.stopPropagation();
-      drag={side:side,id:e.pointerId};
-      try{zone.setPointerCapture(e.pointerId);}catch(_){}
+      drag={
+        side:side,
+        pointerId:e.pointerId,
+        startX:e.clientX,
+        startValue:side==="left"?left:right,
+        pageWidth:Math.max(1,editor.clientWidth)
+      };
+      try{ruler.setPointerCapture(e.pointerId);}catch(_){
+        try{e.target.setPointerCapture(e.pointerId);}catch(__){}
+      }
       document.documentElement.style.setProperty("cursor","ew-resize","important");
-    });
+    }
+    ruler.addEventListener("pointerdown",function(e){
+      if(e.button!==0||drag)return;
+      const handle=e.target.closest("[data-mi-page-margin-handle]");
+      if(handle){
+        beginMarginDrag(e,handle.dataset.miPageMarginHandle);
+        return;
+      }
+      if(e.target.closest(".mi-ruler-marker"))return;
+      const zr=zone.getBoundingClientRect();
+      if(e.clientY<zr.top-3||e.clientY>zr.bottom+3)return;
+      const lx=leftHandle.getBoundingClientRect();
+      const rx=rightHandle.getBoundingClientRect();
+      const leftDistance=Math.abs(e.clientX-(lx.left+lx.width/2));
+      const rightDistance=Math.abs(e.clientX-(rx.left+rx.width/2));
+      if(Math.min(leftDistance,rightDistance)>22)return;
+      beginMarginDrag(e,leftDistance<=rightDistance?"left":"right");
+    },true);
 
     function onMove(e){
-      if(!drag||e.pointerId!==drag.id)return;
+      if(!drag||e.pointerId!==drag.pointerId)return;
       if(e.cancelable)e.preventDefault();
-      /* Derive the boundary from the live document content box on every move.
-         This avoids ruler/page offset and scale-width differences freezing the gray edge. */
-      const rect=editor.getBoundingClientRect();
-      const contentLeft=rect.left+editor.clientLeft;
-      const contentWidth=Math.max(1,editor.clientWidth);
-      const next=(e.clientX-contentLeft)/contentWidth*100;
+      /* Restore the proven start-position delta tracking from the earlier working version. */
+      const next=drag.startValue+(e.clientX-drag.startX)/drag.pageWidth*100;
       if(drag.side==="left")left=clamp(next,3,right-25);
       else right=clamp(next,left+25,97);
       applyMargins();
     }
     function onUp(e){
-      if(!drag||e.pointerId!==drag.id)return;
+      if(!drag||(e&&e.pointerId!==undefined&&e.pointerId!==drag.pointerId))return;
       drag=null;
       document.documentElement.style.removeProperty("cursor");
       const content=document.getElementById("content");
