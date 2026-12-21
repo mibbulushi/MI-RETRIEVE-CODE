@@ -13220,8 +13220,8 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v8")return;
-    scale.dataset.miMarginHandles="boundary-drag-v7";
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v9")return;
+    scale.dataset.miMarginHandles="boundary-drag-v9";
 
     const marginStorageKey="mi-page-margin-boundaries-v2";
     /* Start with the full 0–8 ruler span as the white writing area. */
@@ -13336,19 +13336,27 @@ body.student-chat-mode{padding-top:0!important}
       }
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
-    ruler.addEventListener("pointerdown",function(e){
-      if(e.button!==0||drag)return;
-      /* Start from the ruler capture phase so the boundary handle is never blocked by an overlay. */
-      const handle=e.target.closest("[data-mi-page-margin-handle]");
-      if(handle){beginMarginDrag(e,handle.dataset.miPageMarginHandle);return;}
-      if(e.target.closest(".mi-ruler-marker"))return;
+    /* Listen at document capture level: overlays/indent markers must not swallow
+       clicks on the page-margin arrows. Only activate within the ruler's own strip. */
+    document.addEventListener("pointerdown",function(e){
+      if(e.button!==0||drag||ruler.hidden)return;
+      const target=e.target;
+      if(target&&target.closest&&target.closest(".mi-ruler-marker"))return;
+      const rr=ruler.getBoundingClientRect();
       const zr=zone.getBoundingClientRect();
-      if(e.clientY<zr.top-3||e.clientY>zr.bottom+3)return;
+      if(e.clientY<Math.min(rr.top,zr.top)-4||e.clientY>Math.max(rr.bottom,zr.bottom)+4)return;
       const lx=leftHandle.getBoundingClientRect();
       const rx=rightHandle.getBoundingClientRect();
-      const leftDistance=Math.abs(e.clientX-(lx.left+lx.width/2));
-      const rightDistance=Math.abs(e.clientX-(rx.left+rx.width/2));
-      if(Math.min(leftDistance,rightDistance)>22)return;
+      const leftCenter=lx.left+lx.width/2;
+      const rightCenter=rx.left+rx.width/2;
+      const leftDistance=Math.abs(e.clientX-leftCenter);
+      const rightDistance=Math.abs(e.clientX-rightCenter);
+      const hitTarget=target&&target.closest&&target.closest("[data-mi-page-margin-handle]");
+      if(hitTarget){
+        beginMarginDrag(e,hitTarget.dataset.miPageMarginHandle);
+        return;
+      }
+      if(Math.min(leftDistance,rightDistance)>30)return;
       beginMarginDrag(e,leftDistance<=rightDistance?"left":"right");
     },true);
 
