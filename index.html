@@ -13541,3 +13541,33 @@ body.student-chat-mode{padding-top:0!important}
 }
 #miDocumentEditor{overflow-x:hidden!important;}
 </style>
+
+
+<style id="mi-page-margin-arrows-gray-side-only">
+/* Draw each visible margin arrow entirely on its gray side.
+   The pointed tip meets the white/gray boundary exactly; the invisible
+   24px handle remains centered on that boundary for dragging. */
+#miHorizontalRuler .mi-ruler-scale .mi-page-margin-arrow::before{
+  content:""!important;
+  position:absolute!important;
+  top:1px!important;
+  left:auto!important;
+  width:8px!important;
+  height:10px!important;
+  display:block!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#246eae!important;
+  transform:none!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+#miHorizontalRuler .mi-ruler-scale .mi-page-margin-arrow[data-mi-page-margin-handle="left"]::before{
+  left:4px!important;
+  clip-path:polygon(0 0,100% 50%,0 100%)!important;
+}
+#miHorizontalRuler .mi-ruler-scale .mi-page-margin-arrow[data-mi-page-margin-handle="right"]::before{
+  left:12px!important;
+  clip-path:polygon(100% 0,0 50%,100% 100%)!important;
+}
+</style>
