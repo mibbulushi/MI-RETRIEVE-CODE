@@ -12151,7 +12151,15 @@ body{transition:padding-left 0s!important}
     }
     function chooseVoice(lang){
       const voices=window.speechSynthesis.getVoices();
-      if(lang==="ur"||lang==="roman-ur"){
+      if(lang==="roman-ur"){
+        // Keep the original Roman Urdu (Latin-letter) text. Prefer an Urdu voice;
+        // if unavailable, use Hindi as the closest commonly available fallback.
+        return voices.find(v=>/^ur[-_]?pk/i.test(v.lang))||
+          voices.find(v=>/^ur([-_]|$)/i.test(v.lang))||
+          voices.find(v=>/^hi[-_]?in/i.test(v.lang))||
+          voices.find(v=>/^hi([-_]|$)/i.test(v.lang))||null;
+      }
+      if(lang==="ur"){
         return voices.find(v=>/^ur[-_]?pk/i.test(v.lang))||voices.find(v=>/^ur([-_]|$)/i.test(v.lang))||null;
       }
       return voices.find(v=>/^en[-_]?gb/i.test(v.lang))||voices.find(v=>/^en([-_]|$)/i.test(v.lang))||null;
@@ -12164,7 +12172,7 @@ body{transition:padding-left 0s!important}
       const selected=language.value==="auto"?detectLanguage(text):language.value;
       const utterance=new SpeechSynthesisUtterance(text);
       const voice=chooseVoice(selected);
-      utterance.lang=(selected==="en"?"en-GB":"ur-PK");
+      utterance.lang=voice?voice.lang:(selected==="en"?"en-GB":"ur-PK");
       if(voice)utterance.voice=voice;
       utterance.rate=selected==="en"?0.95:0.88;
       utterance.pitch=1;
