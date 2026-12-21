@@ -5672,6 +5672,8 @@ body{padding-top:8px!important}
                 <option value="roman-ur">Roman Urdu</option>
               </select>
             </label>
+            <button type="button" id="miPdfToTextBtn" class="secondary mi-grammar-compact" title="Convert PDF or PDF image to editable text">PDF / Image to Text</button>
+            <input type="file" id="miPdfToTextFile" accept="application/pdf,image/*" hidden>
             <button type="button" id="miTextReadBtn" class="secondary mi-grammar-compact" title="Read document text aloud">▶ Read</button>
             <button type="button" id="miTextPauseBtn" class="secondary mi-grammar-compact" title="Pause or resume reading" disabled>Ⅱ Pause</button>
             <button type="button" id="miTextStopBtn" class="secondary mi-grammar-compact" title="Stop reading" disabled>■ Stop</button>
@@ -12285,6 +12287,117 @@ body{transition:padding-left 0s!important}
 }
 
 </style>
+
+
+<style id="mi-pdf-to-text-style">
+#miPdfToTextBtn{flex:0 0 auto!important;white-space:nowrap!important}
+#miPdfToTextStatus{font-size:11px;color:#36516f;white-space:nowrap}
+</style>
+<script id="mi-pdf-to-text-converter">
+(function(){
+  function init(){
+    const editor=document.getElementById("miDocumentEditor");
+    const button=document.getElementById("miPdfToTextBtn");
+    const picker=document.getElementById("miPdfToTextFile");
+    if(!editor||!button||!picker||button.dataset.ready==="1")return;
+    button.dataset.ready="1";
+    let status=document.getElementById("miPdfToTextStatus");
+    if(!status){status=document.createElement("span");status.id="miPdfToTextStatus";status.setAttribute("role","status");button.insertAdjacentElement("afterend",status);}
+    function say(msg){status.textContent=msg;}
+    function loadScript(src, test){
+      if(test())return Promise.resolve();
+      return new Promise((resolve,reject)=>{
+        const existing=document.querySelector('script[data-mi-loader="'+src+'"]');
+        if(existing){existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});return;}
+        const el=document.createElement("script");el.src=src;el.async=true;el.dataset.miLoader=src;
+        el.onload=resolve;el.onerror=()=>reject(new Error("Could not load conversion library. Check internet connection."));
+        document.head.appendChild(el);
+      });
+    }
+    function insertHtml(html){
+      editor.focus();
+      const sel=window.getSelection();
+      if(sel&&sel.rangeCount&&editor.contains(sel.anchorNode)){
+        const range=sel.getRangeAt(0);range.deleteContents();
+        const fragment=range.createContextualFragment(html);const last=fragment.lastChild;
+        range.insertNode(fragment);if(last){range.setStartAfter(last);range.collapse(true);sel.removeAllRanges();sel.addRange(range);}
+      }else{
+        editor.insertAdjacentHTML("beforeend",html);
+      }
+      editor.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:"insertFromPaste"}));
+      const content=document.getElementById("content");if(content)content.value=editor.innerHTML;
+    }
+    function escapeHtml(value){return String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+    function buildPdfHtml(items, styles){
+      const rows=[];
+      items.forEach(item=>{
+        const str=(item.str||"").trim();if(!str)return;
+        const tr=item.transform||[];const y=Math.round(tr[5]||0);
+        let row=rows.find(r=>Math.abs(r.y-y)<=3);
+        if(!row){row={y,parts:[]};rows.push(row);}
+        const style=styles[item.fontName]||{};
+        const css=[];
+        if(style.fontSize)css.push("font-size:"+Math.max(9,Math.min(36,Math.round(style.fontSize*1.15)))+"px");
+        if(/bold|black|demi/i.test((style.fontFamily||"")+" "+item.fontName))css.push("font-weight:700");
+        if(/italic|oblique/i.test((style.fontFamily||"")+" "+item.fontName))css.push("font-style:italic");
+        row.parts.push({x:tr[4]||0,text:str,css:css.join(";")});
+      });
+      rows.sort((a,b)=>b.y-a.y);
+      const out=rows.map(row=>{
+        row.parts.sort((a,b)=>a.x-b.x);
+        const pieces=row.parts.map(p=>'<span'+(p.css?' style="'+p.css+'"':'')+'>'+escapeHtml(p.text)+'</span>');
+        return "<p style=\"margin:0 0 6px;line-height:1.35\">"+pieces.join(" ")+"</p>";
+      });
+      return out.join("");
+    }
+    async function convert(file){
+      if(!file)return;
+      const isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+      const isImage=file.type.startsWith("image/");
+      if(!isPdf&&!isImage){say("Please choose a PDF or image file.");return;}
+      button.disabled=true;picker.disabled=true;
+      try{
+        let html="";
+        if(isPdf){
+          say("Loading PDF reader…");
+          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",()=>!!window.pdfjsLib);
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          const data=new Uint8Array(await file.arrayBuffer());
+          const pdf=await window.pdfjsLib.getDocument({data}).promise;
+          for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+            say("Reading PDF page "+pageNo+" of "+pdf.numPages+"…");
+            const page=await pdf.getPage(pageNo);
+            const content=await page.getTextContent();
+            if(content.items.some(x=>(x.str||"").trim())){
+              html+='<section style="margin:0 0 18px">'+buildPdfHtml(content.items,content.styles||{})+'</section>';
+            }else{
+              say("OCR page "+pageNo+" of "+pdf.numPages+"…");
+              await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",()=>!!window.Tesseract);
+              const viewport=page.getViewport({scale:1.8});
+              const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+              await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
+              const result=await window.Tesseract.recognize(canvas,"eng+urd",{logger:m=>{if(m.status==="recognizing text")say("OCR page "+pageNo+": "+Math.round((m.progress||0)*100)+"%");}});
+              html+='<section style="margin:0 0 18px"><p style="white-space:pre-wrap;line-height:1.45">'+escapeHtml(result.data.text||"")+'</p></section>';
+              canvas.width=canvas.height=1;
+            }
+          }
+        }else{
+          say("Preparing image OCR…");
+          await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",()=>!!window.Tesseract);
+          const result=await window.Tesseract.recognize(file,"eng+urd",{logger:m=>{if(m.status==="recognizing text")say("Reading image: "+Math.round((m.progress||0)*100)+"%");}});
+          html='<p style="white-space:pre-wrap;line-height:1.45">'+escapeHtml(result.data.text||"")+'</p>';
+        }
+        if(!html.trim())throw new Error("No readable text was found in this file.");
+        insertHtml(html);say("Conversion complete. Review the text and save your document.");
+      }catch(err){console.error("Mi PDF to Text:",err);say(err.message||"Conversion failed. Please try another file.");}
+      finally{button.disabled=false;picker.disabled=false;picker.value="";}
+    }
+    button.addEventListener("click",()=>picker.click());
+    picker.addEventListener("change",()=>convert(picker.files&&picker.files[0]));
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
 
 </body>
 </html>
