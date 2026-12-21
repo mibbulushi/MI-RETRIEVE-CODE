@@ -12204,6 +12204,36 @@ body{transition:padding-left 0s!important}
 })();
 </script>
 
+
+<style id="mi-page-margin-arrows-visible-and-draggable">
+/* Visible page-margin arrows sit exactly on the gray/white boundaries.
+   Their parent handles are the only pointer targets for page-margin dragging. */
+#miHorizontalRuler .mi-ruler-scale .mi-page-margin-arrow{
+  z-index:30!important;
+  pointer-events:auto!important;
+  cursor:ew-resize!important;
+  touch-action:none!important;
+}
+#miHorizontalRuler .mi-ruler-scale .mi-page-margin-arrow::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:50%!important;
+  top:0!important;
+  transform:translateX(-50%)!important;
+  width:0!important;
+  height:0!important;
+  border-left:6px solid transparent!important;
+  border-right:6px solid transparent!important;
+  border-top:8px solid #246eae!important;
+  pointer-events:none!important;
+}
+#miHorizontalRuler .mi-ruler-scale .mi-page-margin-arrow:focus-visible{
+  outline:2px solid #174f86!important;
+  outline-offset:1px!important;
+}
+</style>
+
 </body>
 </html>
 
@@ -13293,6 +13323,7 @@ body.student-chat-mode{padding-top:0!important}
     }
     function createHandle(side){
       const h=document.createElement("div");
+      h.classList.add("mi-page-margin-arrow",side);
       h.dataset.miPageMarginHandle=side;
       h.setAttribute("role","slider");
       h.setAttribute("aria-label",side==="left"?"Left page margin":"Right page margin");
@@ -13330,35 +13361,21 @@ body.student-chat-mode{padding-top:0!important}
         startValue:side==="left"?left:right,
         pageWidth:Math.max(1,editor.clientWidth)
       };
-      /* Capture on the ruler, as in the earlier working implementation. */
-      try{ruler.setPointerCapture(e.pointerId);}catch(_){
-        try{e.currentTarget.setPointerCapture(e.pointerId);}catch(__){}
+      /* Capture on the exact arrow being dragged so movement remains attached
+         to that handle even when the pointer leaves the narrow ruler strip. */
+      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){
+        try{ruler.setPointerCapture(e.pointerId);}catch(__){}
       }
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
-    /* Listen at document capture level: overlays/indent markers must not swallow
-       clicks on the page-margin arrows. Only activate within the ruler's own strip. */
-    document.addEventListener("pointerdown",function(e){
-      if(e.button!==0||drag||ruler.hidden)return;
-      const target=e.target;
-      if(target&&target.closest&&target.closest(".mi-ruler-marker"))return;
-      const rr=ruler.getBoundingClientRect();
-      const zr=zone.getBoundingClientRect();
-      if(e.clientY<Math.min(rr.top,zr.top)-4||e.clientY>Math.max(rr.bottom,zr.bottom)+4)return;
-      const lx=leftHandle.getBoundingClientRect();
-      const rx=rightHandle.getBoundingClientRect();
-      const leftCenter=lx.left+lx.width/2;
-      const rightCenter=rx.left+rx.width/2;
-      const leftDistance=Math.abs(e.clientX-leftCenter);
-      const rightDistance=Math.abs(e.clientX-rightCenter);
-      const hitTarget=target&&target.closest&&target.closest("[data-mi-page-margin-handle]");
-      if(hitTarget){
-        beginMarginDrag(e,hitTarget.dataset.miPageMarginHandle);
-        return;
-      }
-      if(Math.min(leftDistance,rightDistance)>30)return;
-      beginMarginDrag(e,leftDistance<=rightDistance?"left":"right");
-    },true);
+    /* Bind pointerdown directly to each page-margin arrow. Do not route through
+       paragraph-indent markers: those are separate controls with their own jobs. */
+    [leftHandle,rightHandle].forEach(function(handle){
+      handle.addEventListener("pointerdown",function(e){
+        if(ruler.hidden)return;
+        beginMarginDrag(e,handle.dataset.miPageMarginHandle);
+      });
+    });
 
     function onMove(e){
       if(!drag||e.pointerId!==drag.pointerId)return;
