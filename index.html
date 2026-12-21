@@ -13288,8 +13288,8 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v9")return;
-    scale.dataset.miMarginHandles="boundary-drag-v9";
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v10")return;
+    scale.dataset.miMarginHandles="boundary-drag-v10";
 
     const marginStorageKey="mi-page-margin-boundaries-v2";
     /* Start with the full 0–8 ruler span as the white writing area. */
@@ -13388,7 +13388,7 @@ body.student-chat-mode{padding-top:0!important}
        and the transparent arrow handles without changing the ruler's geometry. */
     zone.style.setProperty("pointer-events","auto","important");
     zone.style.setProperty("cursor","ew-resize","important");
-    function beginMarginDrag(e,side){
+    function beginMarginDrag(e,side,handle){
       if(e.button!==0||drag)return;
       e.preventDefault();
       e.stopPropagation();
@@ -13399,21 +13399,32 @@ body.student-chat-mode{padding-top:0!important}
         startValue:side==="left"?left:right,
         pageWidth:Math.max(1,editor.clientWidth)
       };
-      /* Capture on the exact arrow being dragged so movement remains attached
-         to that handle even when the pointer leaves the narrow ruler strip. */
-      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){
+      /* Capture on the actual arrow element, even though the press is
+         intercepted at window capture level. */
+      try{handle.setPointerCapture(e.pointerId);}catch(_){
         try{ruler.setPointerCapture(e.pointerId);}catch(__){}
       }
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
-    /* Bind pointerdown directly to each page-margin arrow. Do not route through
-       paragraph-indent markers: those are separate controls with their own jobs. */
-    [leftHandle,rightHandle].forEach(function(handle){
-      handle.addEventListener("pointerdown",function(e){
-        if(ruler.hidden)return;
-        beginMarginDrag(e,handle.dataset.miPageMarginHandle);
+    /* Catch the margin-arrow press at window capture level. This prevents
+       other ruler/document handlers from swallowing the press before the arrow
+       receives it. Paragraph-indent markers remain separate controls. */
+    window.addEventListener("pointerdown",function(e){
+      if(ruler.hidden||e.button!==0||drag)return;
+      const path=typeof e.composedPath==="function"?e.composedPath():[];
+      let handle=path.find(function(node){
+        return node&&node.dataset&&node.dataset.miPageMarginHandle;
       });
-    });
+      if(!handle){
+        const x=e.clientX,y=e.clientY;
+        handle=[leftHandle,rightHandle].find(function(candidate){
+          const r=candidate.getBoundingClientRect();
+          return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+        });
+      }
+      if(!handle)return;
+      beginMarginDrag(e,handle.dataset.miPageMarginHandle,handle);
+    },true);
 
     function onMove(e){
       if(!drag||e.pointerId!==drag.pointerId)return;
