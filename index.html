@@ -13428,6 +13428,22 @@ body.student-chat-mode{padding-top:0!important}
           return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
         });
       }
+      /* If the user grabs anywhere on the gray/white ruler strip, select
+         the nearest margin boundary. This makes both gray and white sides
+         usable as the drag pickup area, not just the narrow arrow itself. */
+      if(!handle){
+        const clickedIndentMarker=path.some(function(node){
+          return node&&node.classList&&node.classList.contains("mi-ruler-marker");
+        });
+        if(!clickedIndentMarker){
+          const zr=zone.getBoundingClientRect();
+          if(e.clientX>=zr.left&&e.clientX<=zr.right&&e.clientY>=zr.top&&e.clientY<=zr.bottom){
+            const leftX=scale.getBoundingClientRect().left+editor.clientLeft+editor.clientWidth*left/100;
+            const rightX=scale.getBoundingClientRect().left+editor.clientLeft+editor.clientWidth*right/100;
+            handle=Math.abs(e.clientX-leftX)<=Math.abs(e.clientX-rightX)?leftHandle:rightHandle;
+          }
+        }
+      }
       if(!handle)return;
       beginMarginDrag(e,handle.dataset.miPageMarginHandle,handle);
     },true);
