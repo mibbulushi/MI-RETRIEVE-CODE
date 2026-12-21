@@ -13220,14 +13220,15 @@ body.student-chat-mode{padding-top:0!important}
     const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
     const zone=scale&&scale.querySelector(".mi-ruler-margin-zone");
     const editor=document.getElementById("miDocumentEditor");
-    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v7")return;
+    if(!ruler||!scale||!zone||!editor||scale.dataset.miMarginHandles==="boundary-drag-v8")return;
     scale.dataset.miMarginHandles="boundary-drag-v7";
 
-    const marginStorageKey="mi-page-margin-boundaries-v1";
-    let left=12.5,right=87.5,drag=null;
+    const marginStorageKey="mi-page-margin-boundaries-v2";
+    /* Start with the full 0–8 ruler span as the white writing area. */
+    let left=0,right=100,drag=null;
     try{
       const saved=JSON.parse(localStorage.getItem(marginStorageKey)||"null");
-      if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.right)&&saved.left>=3&&saved.right<=97&&saved.right-saved.left>=25){
+      if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.right)&&saved.left>=0&&saved.right<=100&&saved.right-saved.left>=25){
         left=saved.left;
         right=saved.right;
       }
@@ -13295,8 +13296,8 @@ body.student-chat-mode{padding-top:0!important}
       h.dataset.miPageMarginHandle=side;
       h.setAttribute("role","slider");
       h.setAttribute("aria-label",side==="left"?"Left page margin":"Right page margin");
-      h.setAttribute("aria-valuemin",side==="left"?"3":"28");
-      h.setAttribute("aria-valuemax",side==="left"?"72":"97");
+      h.setAttribute("aria-valuemin",side==="left"?"0":"25");
+      h.setAttribute("aria-valuemax",side==="left"?"75":"100");
       h.tabIndex=0;
       h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:24px!important;height:100%!important;min-height:100%!important;margin-left:-12px!important;z-index:20!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
@@ -13304,8 +13305,8 @@ body.student-chat-mode{padding-top:0!important}
         if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
         e.preventDefault();
         const d=(e.key==="ArrowRight"?1:-1)*(e.shiftKey?1:0.25);
-        if(side==="left")left=clamp(left+d,3,right-25);
-        else right=clamp(right+d,left+25,97);
+        if(side==="left")left=clamp(left+d,0,right-25);
+        else right=clamp(right+d,left+25,100);
         applyMargins();
         saveMarginBoundaries();
       });
@@ -13356,8 +13357,8 @@ body.student-chat-mode{padding-top:0!important}
       if(e.cancelable)e.preventDefault();
       /* Restore the proven start-position delta tracking from the earlier working version. */
       const next=drag.startValue+(e.clientX-drag.startX)/drag.pageWidth*100;
-      if(drag.side==="left")left=clamp(next,3,right-25);
-      else right=clamp(next,left+25,97);
+      if(drag.side==="left")left=clamp(next,0,right-25);
+      else right=clamp(next,left+25,100);
       applyMargins();
     }
     function onUp(e){
@@ -13428,11 +13429,13 @@ body.student-chat-mode{padding-top:0!important}
 <style id="mi-right-page-margin-resize-handle-visible">
 /* Keep the native mouse resize cursor on the existing right page-margin drag handle.
    Do not draw a separate arrow glyph or alter ruler geometry. */
+#miHorizontalRuler .mi-ruler-scale [data-mi-page-margin-handle="left"],
 #miHorizontalRuler .mi-ruler-scale [data-mi-page-margin-handle="right"]{
   z-index:20!important;
-  width:22px!important;
-  height:15px!important;
-  margin-left:-11px!important;
+  width:24px!important;
+  height:100%!important;
+  min-height:100%!important;
+  margin-left:-12px!important;
   cursor:ew-resize!important;
   pointer-events:auto!important;
   touch-action:none!important;
