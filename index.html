@@ -5664,6 +5664,18 @@ body{padding-top:8px!important}
               <button type="button" class="secondary mi-format-icon" data-mi-align="justifyFull" title="Justify (Ctrl+J)" aria-label="Justify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 9h16M4 13h16M4 17h16M4 21h16"/></svg></button>
             </div>
             <button type="button" id="miRulerToggle" class="secondary mi-grammar-compact" aria-pressed="false" title="Show or hide the document ruler">Ruler</button>
+            <label class="mi-tool-label mi-reading-language-label" title="Reading language">Read in
+              <select id="miReadingLanguage" aria-label="Reading language">
+                <option value="auto">Auto Detect</option>
+                <option value="en">English</option>
+                <option value="ur">Urdu</option>
+                <option value="roman-ur">Roman Urdu</option>
+              </select>
+            </label>
+            <button type="button" id="miTextReadBtn" class="secondary mi-grammar-compact" title="Read document text aloud">▶ Read</button>
+            <button type="button" id="miTextPauseBtn" class="secondary mi-grammar-compact" title="Pause or resume reading" disabled>Ⅱ Pause</button>
+            <button type="button" id="miTextStopBtn" class="secondary mi-grammar-compact" title="Stop reading" disabled>■ Stop</button>
+            <span id="miTextReadStatus" class="mi-text-read-status" role="status" aria-live="polite">Ready to read</span>
             <div id="miPictureRibbon" class="mi-picture-ribbon" aria-label="Picture Format tools">
             <div class="mi-ribbon-group">
               <button type="button" data-mi-ribbon="crop" title="Crop picture"><svg class="mi-ribbon-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v12a2 2 0 0 0 2 2h10M2 6h12a2 2 0 0 1 2 2v10"/><path d="M6 6h8v8"/></svg><span>Crop</span></button>
@@ -12083,6 +12095,114 @@ body{transition:padding-left 0s!important}
 #miHorizontalRuler .mi-ruler-margin-zone::after{content:none!important;}
 </style>
 
+
+
+<style id="mi-text-reading-controls-style">
+#miEditorToolbar .mi-reading-language-label select{
+  width:auto!important;min-width:112px!important;max-width:140px!important;
+  height:30px!important;min-height:30px!important;padding:3px 6px!important;
+  font-size:11px!important;border:1px solid #9fb2ca!important;border-radius:6px!important;
+  background:#fff!important;color:#172b45!important;
+}
+#miEditorToolbar #miTextReadBtn,
+#miEditorToolbar #miTextPauseBtn,
+#miEditorToolbar #miTextStopBtn{flex:0 0 auto!important;white-space:nowrap!important}
+#miEditorToolbar .mi-text-read-status{
+  flex:0 0 auto!important;font-size:11px!important;color:#36516f!important;
+  white-space:nowrap!important;padding:0 5px!important;
+}
+</style>
+
+<script id="mi-document-text-reading">
+(function(){
+  function init(){
+    const editor=document.getElementById("miDocumentEditor");
+    const language=document.getElementById("miReadingLanguage");
+    const readBtn=document.getElementById("miTextReadBtn");
+    const pauseBtn=document.getElementById("miTextPauseBtn");
+    const stopBtn=document.getElementById("miTextStopBtn");
+    const status=document.getElementById("miTextReadStatus");
+    if(!editor||!language||!readBtn||!pauseBtn||!stopBtn||!status||readBtn.dataset.miReady==="1")return;
+    readBtn.dataset.miReady="1";
+    const supported=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
+    let active=false;
+    function sayStatus(message){status.textContent=message;}
+    function setControls(reading){
+      active=reading;
+      pauseBtn.disabled=!reading;
+      stopBtn.disabled=!reading;
+      readBtn.textContent=reading?"▶ Restart":"▶ Read";
+    }
+    function getText(){
+      const selection=window.getSelection();
+      if(selection&&selection.rangeCount&& !selection.isCollapsed){
+        const range=selection.getRangeAt(0);
+        if(editor.contains(range.commonAncestorContainer))return selection.toString().trim();
+      }
+      return editor.innerText.trim();
+    }
+    function detectLanguage(text){
+      if(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text))return "ur";
+      const words=(text.toLowerCase().match(/[a-z]+/g)||[]);
+      const hints=new Set(["hai","hain","hy","hay","ho","hain","kya","kyun","ka","ki","ko","se","mein","mai","aur","nahi","nahin","ap","aap","mujhe","muje","mera","meri","tum","yeh","woh","kia","karna","karo","chahiye","chye","acha","theek","kaise","kesy","raha","rha","liye","liye"]);
+      let hits=0;
+      words.forEach(w=>{if(hints.has(w))hits++;});
+      return hits>=2|| (words.length>=3&&hits/words.length>=0.18)?"roman-ur":"en";
+    }
+    function chooseVoice(lang){
+      const voices=window.speechSynthesis.getVoices();
+      if(lang==="ur"||lang==="roman-ur"){
+        return voices.find(v=>/^ur[-_]?pk/i.test(v.lang))||voices.find(v=>/^ur([-_]|$)/i.test(v.lang))||null;
+      }
+      return voices.find(v=>/^en[-_]?gb/i.test(v.lang))||voices.find(v=>/^en([-_]|$)/i.test(v.lang))||null;
+    }
+    function startReading(){
+      if(!supported){sayStatus("This browser does not support text reading.");return;}
+      const text=getText();
+      if(!text){sayStatus("Please enter or select text first.");return;}
+      window.speechSynthesis.cancel();
+      const selected=language.value==="auto"?detectLanguage(text):language.value;
+      const utterance=new SpeechSynthesisUtterance(text);
+      const voice=chooseVoice(selected);
+      utterance.lang=(selected==="en"?"en-GB":"ur-PK");
+      if(voice)utterance.voice=voice;
+      utterance.rate=selected==="en"?0.95:0.88;
+      utterance.pitch=1;
+      utterance.onstart=function(){
+        setControls(true);
+        const label=selected==="roman-ur"?"Roman Urdu":selected==="ur"?"Urdu":"English";
+        sayStatus("Reading: "+label+(voice?"":" · browser voice fallback"));
+      };
+      utterance.onend=function(){setControls(false);sayStatus("Reading finished.");};
+      utterance.onerror=function(e){
+        setControls(false);
+        sayStatus(e.error==="not-allowed"?"Allow audio playback in your browser.":"Reading could not start. Check available browser voices.");
+      };
+      setControls(true);
+      sayStatus("Starting reading…");
+      window.speechSynthesis.speak(utterance);
+    }
+    readBtn.addEventListener("click",startReading);
+    pauseBtn.addEventListener("click",function(){
+      if(!supported||!active)return;
+      if(window.speechSynthesis.paused){
+        window.speechSynthesis.resume();pauseBtn.textContent="Ⅱ Pause";sayStatus("Reading resumed.");
+      }else{
+        window.speechSynthesis.pause();pauseBtn.textContent="▶ Resume";sayStatus("Reading paused.");
+      }
+    });
+    stopBtn.addEventListener("click",function(){
+      if(supported)window.speechSynthesis.cancel();
+      setControls(false);pauseBtn.textContent="Ⅱ Pause";sayStatus("Reading stopped.");
+    });
+    if(supported){
+      window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener("voiceschanged",function(){});
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
+})();
+</script>
 
 </body>
 </html>
