@@ -13577,6 +13577,9 @@ body.student-chat-mode{padding-top:0!important}
        other ruler/document handlers from swallowing the press before the arrow
        receives it. Paragraph-indent markers remain separate controls. */
     window.addEventListener("pointerdown",function(e){
+      /* Desktop mouse dragging is handled by the dedicated mouse fallback below.
+         Do not let Pointer Events pre-empt its mousedown/mousemove sequence. */
+      if(e.pointerType==="mouse")return;
       if(ruler.hidden||e.button!==0||drag)return;
       const path=typeof e.composedPath==="function"?e.composedPath():[];
       let handle=path.find(function(node){
