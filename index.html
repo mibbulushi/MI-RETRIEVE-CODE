@@ -12279,10 +12279,11 @@ body{transition:padding-left 0s!important}
   cursor:ew-resize!important;
   touch-action:none!important;
 }
-/* Hide only the remaining left blue arrow graphic; keep its draggable handle active. */
+/* Explicitly keep the left margin arrow visible; override the older hide rule. */
 #miHorizontalRuler .mi-ruler-scale .mi-page-margin-arrow[data-mi-page-margin-handle="left"]::before{
-  content:none!important;
-  display:none!important;
+  content:""!important;
+  display:block!important;
+  visibility:visible!important;
 }
 
 </style>
