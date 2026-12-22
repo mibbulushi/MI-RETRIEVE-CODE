@@ -13631,6 +13631,44 @@ body.student-chat-mode{padding-top:0!important}
     window.addEventListener("pointermove",onMove,{capture:true,passive:false});
     window.addEventListener("pointerup",onUp,true);
     window.addEventListener("pointercancel",onUp,true);
+
+    /* Mouse fallback: some browser/UI combinations deliver mouse events more
+       reliably than pointer events for this ruler overlay. Keep the same margin
+       values and editor geometry; do not touch paragraph-indent markers. */
+    window.addEventListener("mousedown",function(e){
+      if(ruler.hidden||e.button!==0||drag)return;
+      const path=typeof e.composedPath==="function"?e.composedPath():[];
+      if(path.some(function(node){return node&&node.classList&&node.classList.contains("mi-ruler-marker");}))return;
+      const sr=scale.getBoundingClientRect();
+      if(e.clientX<sr.left||e.clientX>sr.right||e.clientY<sr.top||e.clientY>sr.bottom)return;
+      const pageRect=editor.getBoundingClientRect();
+      const contentLeft=pageRect.left+editor.clientLeft;
+      const leftX=contentLeft+editor.clientWidth*left/100;
+      const rightX=contentLeft+editor.clientWidth*right/100;
+      const side=Math.abs(e.clientX-leftX)<=Math.abs(e.clientX-rightX)?"left":"right";
+      drag={side:side,pointerId:"mouse",startX:e.clientX,
+        startValue:side==="left"?left:right,pageWidth:Math.max(1,editor.clientWidth)};
+      e.preventDefault();
+      document.documentElement.style.setProperty("cursor","ew-resize","important");
+    },true);
+    window.addEventListener("mousemove",function(e){
+      if(!drag||drag.pointerId!=="mouse")return;
+      const next=drag.startValue+(e.clientX-drag.startX)/drag.pageWidth*100;
+      if(drag.side==="left")left=clamp(next,0,right-25);
+      else right=clamp(next,left+25,100);
+      applyMargins();
+      e.preventDefault();
+    },true);
+    window.addEventListener("mouseup",function(){
+      if(!drag||drag.pointerId!=="mouse")return;
+      drag=null;
+      document.documentElement.style.removeProperty("cursor");
+      const content=document.getElementById("content");
+      if(content)content.value=editor.innerHTML;
+      saveMarginBoundaries();
+      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Page margins adjusted.");
+    },true);
+
     window.addEventListener("resize",applyMargins);
     /* Recalculate only when the ruler becomes visible or its real layout size changes. */
     let marginRefreshFrame=0;
