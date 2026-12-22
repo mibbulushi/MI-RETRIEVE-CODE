@@ -13555,7 +13555,7 @@ body.student-chat-mode{padding-top:0!important}
        and the transparent arrow handles without changing the ruler's geometry. */
     zone.style.setProperty("pointer-events","auto","important");
     zone.style.setProperty("cursor","ew-resize","important");
-    function beginMarginDrag(e,side,handle){
+    function beginMarginDrag(e,side){
       if(e.button!==0||drag)return;
       e.preventDefault();
       e.stopPropagation();
@@ -13566,49 +13566,32 @@ body.student-chat-mode{padding-top:0!important}
         startValue:side==="left"?left:right,
         pageWidth:Math.max(1,editor.clientWidth)
       };
-      /* Capture on the actual arrow element, even though the press is
-         intercepted at window capture level. */
-      try{handle.setPointerCapture(e.pointerId);}catch(_){
-        try{ruler.setPointerCapture(e.pointerId);}catch(__){}
+      /* Restore the known-working ruler capture used before the later event rewrites. */
+      try{ruler.setPointerCapture(e.pointerId);}catch(_){
+        try{e.currentTarget.setPointerCapture(e.pointerId);}catch(__){}
       }
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
-    /* Catch the margin-arrow press at window capture level. This prevents
-       other ruler/document handlers from swallowing the press before the arrow
-       receives it. Paragraph-indent markers remain separate controls. */
-    window.addEventListener("pointerdown",function(e){
-      if(ruler.hidden||e.button!==0||drag)return;
-      const path=typeof e.composedPath==="function"?e.composedPath():[];
-      let handle=path.find(function(node){
-        return node&&node.dataset&&node.dataset.miPageMarginHandle;
-      });
-      if(!handle){
-        const x=e.clientX,y=e.clientY;
-        handle=[leftHandle,rightHandle].find(function(candidate){
-          const r=candidate.getBoundingClientRect();
-          return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
-        });
+    /* Known-working 21 Dec implementation: capture on the ruler itself,
+       activate only at the actual margin boundaries, and leave indent markers alone. */
+    ruler.addEventListener("pointerdown",function(e){
+      if(e.button!==0||drag||ruler.hidden)return;
+      const target=e.target;
+      if(target&&target.closest&&target.closest(".mi-ruler-marker"))return;
+      const handle=target&&target.closest?target.closest("[data-mi-page-margin-handle]"):null;
+      if(handle){
+        beginMarginDrag(e,handle.dataset.miPageMarginHandle);
+        return;
       }
-      /* The painted margin zone is inset to the page's content edges, so it
-         excludes the outer gray gutters. Hit-test the FULL ruler scale instead:
-         gray margins and the white writing area are all valid pickup surfaces. */
-      if(!handle){
-        const clickedIndentMarker=path.some(function(node){
-          return node&&node.classList&&node.classList.contains("mi-ruler-marker");
-        });
-        if(!clickedIndentMarker){
-          const sr=scale.getBoundingClientRect();
-          if(e.clientX>=sr.left&&e.clientX<=sr.right&&e.clientY>=sr.top&&e.clientY<=sr.bottom){
-            const pageRect=editor.getBoundingClientRect();
-            const contentLeft=pageRect.left+editor.clientLeft;
-            const leftX=contentLeft+editor.clientWidth*left/100;
-            const rightX=contentLeft+editor.clientWidth*right/100;
-            handle=Math.abs(e.clientX-leftX)<=Math.abs(e.clientX-rightX)?leftHandle:rightHandle;
-          }
-        }
-      }
-      if(!handle)return;
-      beginMarginDrag(e,handle.dataset.miPageMarginHandle,handle);
+      const rr=ruler.getBoundingClientRect();
+      const zr=zone.getBoundingClientRect();
+      if(e.clientY<Math.min(rr.top,zr.top)-4||e.clientY>Math.max(rr.bottom,zr.bottom)+4)return;
+      const lx=leftHandle.getBoundingClientRect();
+      const rx=rightHandle.getBoundingClientRect();
+      const leftDistance=Math.abs(e.clientX-(lx.left+lx.width/2));
+      const rightDistance=Math.abs(e.clientX-(rx.left+rx.width/2));
+      if(Math.min(leftDistance,rightDistance)>22)return;
+      beginMarginDrag(e,leftDistance<=rightDistance?"left":"right");
     },true);
 
     function onMove(e){
