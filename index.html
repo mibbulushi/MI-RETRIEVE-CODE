@@ -13517,7 +13517,7 @@ body.student-chat-mode{padding-top:0!important}
       /* Match each gray strip's outer boundary to the corresponding document-page edge.
          The ruler is horizontally shifted relative to the page, so calculate both sides independently. */
       zone.style.setProperty("left",(contentLeft-scaleRect.left)+"px","important");
-      zone.style.setProperty("right","0px","important"); /* Extend the right gray margin all the way to the ruler 8/end edge. */
+      zone.style.setProperty("right","-12px","important"); /* Extend the right gray strip past the 8-inch tick to the ruler frame outer right edge. */
       zone.style.setProperty("width","auto","important");
       const zoneRect=zone.getBoundingClientRect();
       const leftEdge=contentLeft+editor.clientWidth*left/100;
