@@ -13537,6 +13537,8 @@ body.student-chat-mode{padding-top:0!important}
       h.tabIndex=0;
       h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:24px!important;height:100%!important;min-height:100%!important;margin-left:-12px!important;z-index:20!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
+      /* Restore the previously working direct drag on the exact gray/white boundary handle. */
+      h.addEventListener("pointerdown",function(e){beginMarginDrag(e,side);});
       h.addEventListener("keydown",function(e){
         if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
         e.preventDefault();
@@ -13566,9 +13568,9 @@ body.student-chat-mode{padding-top:0!important}
         startValue:side==="left"?left:right,
         pageWidth:Math.max(1,editor.clientWidth)
       };
-      /* Restore the known-working ruler capture used before the later event rewrites. */
-      try{ruler.setPointerCapture(e.pointerId);}catch(_){
-        try{e.currentTarget.setPointerCapture(e.pointerId);}catch(__){}
+      /* Capture on the element that actually starts the drag; fall back to the ruler. */
+      try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){
+        try{ruler.setPointerCapture(e.pointerId);}catch(__){}
       }
       document.documentElement.style.setProperty("cursor","ew-resize","important");
     }
@@ -13579,10 +13581,8 @@ body.student-chat-mode{padding-top:0!important}
       const target=e.target;
       if(target&&target.closest&&target.closest(".mi-ruler-marker"))return;
       const handle=target&&target.closest?target.closest("[data-mi-page-margin-handle]"):null;
-      if(handle){
-        beginMarginDrag(e,handle.dataset.miPageMarginHandle);
-        return;
-      }
+      /* The exact arrow handle starts its own drag; do not pre-empt it here. */
+      if(handle)return;
       const rr=ruler.getBoundingClientRect();
       const zr=zone.getBoundingClientRect();
       if(e.clientY<Math.min(rr.top,zr.top)-4||e.clientY>Math.max(rr.bottom,zr.bottom)+4)return;
