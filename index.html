@@ -13635,7 +13635,15 @@ body.student-chat-mode{padding-top:0!important}
       const next=drag.startValue+(e.clientX-drag.startX)/drag.pageWidth*100;
       if(drag.side==="left")left=clamp(next,0,right-25);
       else right=clamp(next,left+25,100);
+      /* Repaint the right gray/white boundary immediately during the drag.
+         Re-measure on the next frame so page/ruler layout shifts cannot leave
+         the right gray strip visually frozen at its previous coordinate. */
       applyMargins();
+      draw();
+      if(drag.side==="right"){
+        rightHandle.style.setProperty("left",(editor.getBoundingClientRect().left+editor.clientLeft+editor.clientWidth*right/100-scale.getBoundingClientRect().left)+"px","important");
+        requestAnimationFrame(draw);
+      }
     }
     function onUp(e){
       if(!drag||(e&&e.pointerId!==undefined&&e.pointerId!==drag.pointerId))return;
