@@ -13569,7 +13569,7 @@ body.student-chat-mode{padding-top:0!important}
       h.setAttribute("aria-valuemin",side==="left"?"0":"25");
       h.setAttribute("aria-valuemax",side==="left"?"75":"100");
       h.tabIndex=0;
-      h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:24px!important;height:100%!important;min-height:100%!important;margin-left:-12px!important;z-index:20!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
+      h.style.cssText="position:absolute!important;display:block!important;top:0!important;bottom:auto!important;left:"+(side==="left"?left:right)+"%!important;width:12px!important;height:100%!important;min-height:100%!important;margin-left:"+(side==="left"?"-12px":"0")+"!important;z-index:50!important;background:transparent!important;border:0!important;padding:0!important;pointer-events:auto!important;cursor:ew-resize!important;touch-action:none!important;user-select:none!important;";
       scale.appendChild(h);
       /* Restore the previously working direct drag on the exact gray/white boundary handle. */
       h.addEventListener("pointerdown",function(e){beginMarginDrag(e,side);});
