@@ -13681,6 +13681,26 @@ body.student-chat-mode{padding-top:0!important}
       });
     });
     editorContentObserver.observe(editor,{childList:true,subtree:true});
+
+    /* The editor is often shown/hidden by a parent workspace panel. Watching
+       only the ruler itself misses those changes, so refresh when any ancestor
+       changes visibility and again when its layout transition finishes. */
+    const rulerAncestorObserver=new MutationObserver(refreshVisibleRuler);
+    let visibilityParent=ruler.parentElement;
+    while(visibilityParent&&visibilityParent!==document.documentElement){
+      rulerAncestorObserver.observe(visibilityParent,{
+        attributes:true,
+        attributeFilter:["class","style","hidden","aria-hidden"]
+      });
+      visibilityParent=visibilityParent.parentElement;
+    }
+    document.addEventListener("transitionend",function(e){
+      if(e.target&&e.target.contains&&e.target.contains(ruler))refreshVisibleRuler();
+    },true);
+    document.addEventListener("animationend",function(e){
+      if(e.target&&e.target.contains&&e.target.contains(ruler))refreshVisibleRuler();
+    },true);
+
     /* Recheck after initial page load, browser restoration, tab return, and font layout. */
     window.addEventListener("load",refreshVisibleRuler,{once:true});
     window.addEventListener("pageshow",refreshVisibleRuler);
