@@ -13665,6 +13665,17 @@ body.student-chat-mode{padding-top:0!important}
       rulerLayoutObserver.observe(scale);
       rulerLayoutObserver.observe(editor);
     }
+    /* Recalculate ruler geometry when navigating between document pages
+       changes the editor's content without changing the editor's dimensions. */
+    let editorContentRefreshFrame=0;
+    const editorContentObserver=new MutationObserver(function(){
+      if(ruler.hidden||editorContentRefreshFrame)return;
+      editorContentRefreshFrame=requestAnimationFrame(function(){
+        editorContentRefreshFrame=0;
+        if(!ruler.hidden)applyMargins();
+      });
+    });
+    editorContentObserver.observe(editor,{childList:true,subtree:true});
     /* Recheck after initial page load, browser restoration, tab return, and font layout. */
     window.addEventListener("load",refreshVisibleRuler,{once:true});
     window.addEventListener("pageshow",refreshVisibleRuler);
