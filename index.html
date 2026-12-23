@@ -12002,6 +12002,16 @@ body{transition:padding-left 0s!important}
   ruler.setAttribute("aria-hidden",String(!show));
   btn.setAttribute("aria-pressed",String(show));
   btn.textContent=show?"Ruler ✓":"Ruler";
+  /* Recalculate ruler geometry immediately after visibility changes.
+     The resize listener in the margin controller runs applyMargins(). */
+  if(show){
+   window.dispatchEvent(new Event("resize"));
+   requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+     window.dispatchEvent(new Event("resize"));
+    });
+   });
+  }
  });
 })();
 </script>
