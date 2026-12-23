@@ -13509,6 +13509,7 @@ body.student-chat-mode{padding-top:0!important}
     function draw(){
       /* Match the gray strip's outer edges to the document page, not the shifted/padded ruler scale. */
       const pageRect=editor.getBoundingClientRect();
+      const rulerRect=ruler.getBoundingClientRect();
       const scaleRect=scale.getBoundingClientRect();
       /* The ruler starts hidden. Do not calculate boundary coordinates until it has a real layout box. */
       if(ruler.hidden||!scaleRect.width||!scaleRect.height)return;
