@@ -13761,3 +13761,20 @@ body.sidebar-collapsed .sidebar-toggle{
   border-left:0!important;
 }
 </style>
+
+<style id="mi-ruler-right-gray-end-only">
+/* Fill only the final 12px at the ruler's 8-inch end with the same gray as the left outer edge.
+   This is a visual-only edge repair: it does not change margin values, text padding, or arrow dragging. */
+#miHorizontalRuler .mi-ruler-margin-zone::after{
+  content:""!important;
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  width:12px!important;
+  background:#d1d1d1!important;
+  border:0!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+</style>
