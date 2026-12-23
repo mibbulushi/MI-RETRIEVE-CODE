@@ -11576,6 +11576,18 @@ body.sidebar-collapsed .sidebar .brand:before{
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
+
+  /* The editor workspace can be rebuilt after the initial page render.
+     Rebind the ruler controller if its scale node is replaced or appears late. */
+  const rulerDomObserver=new MutationObserver(function(){
+    const currentScale=document.querySelector("#miHorizontalRuler .mi-ruler-scale");
+    if(currentScale&&currentScale.dataset.miMarginHandles!=="boundary-drag-v10"){
+      init();
+    }
+  });
+  if(document.documentElement){
+    rulerDomObserver.observe(document.documentElement,{childList:true,subtree:true});
+  }
 })();
 </script>
 
