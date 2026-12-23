@@ -10495,6 +10495,11 @@ body{padding-top:8px!important}
         if (active) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
       });
+      /* A workspace panel may have been display:none while hidden.
+         Re-measure the ruler after the selected page has completed layout. */
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        window.dispatchEvent(new Event("resize"));
+      }));
     }
     document.querySelectorAll(".side-nav a[data-page]").forEach(link => {
       link.addEventListener("click", event => {
