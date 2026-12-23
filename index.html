@@ -13590,7 +13590,7 @@ body.student-chat-mode{padding-top:0!important}
     /* Use the earlier working ruler-level hit test. It catches the real boundary
        and the transparent arrow handles without changing the ruler's geometry. */
     zone.style.setProperty("pointer-events","auto","important");
-    zone.style.setProperty("cursor","ew-resize","important");
+    zone.style.setProperty("cursor","default","important");
     function beginMarginDrag(e,side){
       if(e.button!==0||drag)return;
       e.preventDefault();
