@@ -13621,9 +13621,12 @@ body.student-chat-mode{padding-top:0!important}
     let marginRefreshFrame=0;
     function refreshVisibleRuler(){
       if(ruler.hidden||marginRefreshFrame)return;
+      /* Let the page/editor finish settling before measuring ruler coordinates. */
       marginRefreshFrame=requestAnimationFrame(function(){
-        marginRefreshFrame=0;
-        if(!ruler.hidden)applyMargins();
+        marginRefreshFrame=requestAnimationFrame(function(){
+          marginRefreshFrame=0;
+          if(!ruler.hidden)applyMargins();
+        });
       });
     }
     const rulerVisibilityObserver=new MutationObserver(refreshVisibleRuler);
@@ -13633,6 +13636,11 @@ body.student-chat-mode{padding-top:0!important}
       rulerLayoutObserver.observe(scale);
       rulerLayoutObserver.observe(editor);
     }
+    /* Recheck after initial page load, browser restoration, tab return, and font layout. */
+    window.addEventListener("load",refreshVisibleRuler,{once:true});
+    window.addEventListener("pageshow",refreshVisibleRuler);
+    document.addEventListener("visibilitychange",refreshVisibleRuler);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refreshVisibleRuler);
     /* Apply text boundaries now; draw() waits until the hidden ruler is actually visible. */
     applyMargins();
   }
