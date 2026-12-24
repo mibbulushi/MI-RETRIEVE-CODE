@@ -8409,7 +8409,7 @@ body{padding-top:8px!important}
           ...image, sectionIndex, sectionTitle: section.title, sortOrder: imageIndex + 1
         }))
       );
-      if (!title || (!content && files.length === 0 && sectionImages.length === 0)) { $("titleValidation").textContent = "Enter a title and either information, a project structure, or at least one file."; return; }
+      if (!title) { $("titleValidation").textContent = "Please enter a project name."; return; }
       $("titleValidation").textContent = "";
       if (files.length > 20) return $("saveResult").textContent = "Please attach no more than 20 files to one project.";
       if (sectionImages.length > 100) return $("saveResult").textContent = "Please attach no more than 100 section pictures to one project.";
