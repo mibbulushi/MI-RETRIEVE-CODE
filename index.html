@@ -5541,6 +5541,7 @@ body{padding-top:8px!important}
         <h2>Student Access</h2>
         <p class="small">Enter a creator's Share Code below. The received project will be saved to your Mi account; the original creator keeps ownership.</p>
       </div>
+      <div id="studentOwnerCodes" class="student-owner-codes" aria-live="polite"></div>
       <div id="studentRetrieveResult" class="student-chat-messages" role="status" aria-live="polite">
         <div class="student-chat-welcome">
           <strong>Mi Student Assistant</strong>
@@ -8557,7 +8558,9 @@ body{padding-top:8px!important}
       });
       privateBlock.append(privateLabel, privateCode, privateCopy);
       generatedCodesRow.append(privateBlock);
-      $("saveResult").append(generatedCodesRow);
+      const ownerCodesArea = $("studentOwnerCodes");
+      ownerCodesArea.prepend(generatedCodesRow);
+      ownerCodesArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
       // Student Share ID is created only when the owner explicitly chooses to share later.
       const shareBlock = document.createElement("div");
