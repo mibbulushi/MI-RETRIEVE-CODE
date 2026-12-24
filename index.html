@@ -13552,6 +13552,9 @@ body.student-chat-mode{padding-top:0!important}
       const rightInset=Math.max(0,rightPageWidth*(100-right)/100-(rightPageWidth-pageWidth));
       editor.style.setProperty("padding-left",leftInset+"px","important");
       editor.style.setProperty("padding-right",rightInset+"px","important");
+      /* Do not reserve an invisible scrollbar gutter beyond the writing column. */
+      editor.style.setProperty("scrollbar-gutter","auto","important");
+      editor.style.setProperty("scrollbar-width","none","important");
       editor.style.setProperty("overflow-x","hidden","important");
       editor.style.setProperty("overflow-wrap","anywhere","important");
       editor.style.setProperty("word-break","normal","important");
