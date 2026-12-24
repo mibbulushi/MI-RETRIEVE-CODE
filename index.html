@@ -10889,12 +10889,14 @@ body{padding-top:8px!important}
       const builderHeading=document.querySelector(".mi-builder-panel .mi-builder-heading");
       const headingTools=builderHeading?.querySelector(".mi-document-tools");
       const finalSaveButton=document.getElementById("saveBtn");
-      if(builderHeading&&headingTools&&finalSaveButton){
+      /* Keep the Home/Insert/Animations tabs in their existing heading position first. */
+      if(builderHeading&&headingTools)builderHeading.insertBefore(tabs,headingTools);
+      else if(builderHeading)builderHeading.append(tabs);
+      /* Append only Final Save after the tabs so it is the final item on the same row. */
+      if(builderHeading&&finalSaveButton){
         finalSaveButton.classList.add("mi-heading-final-save");
         builderHeading.append(finalSaveButton);
       }
-      if(builderHeading&&headingTools)builderHeading.insertBefore(tabs,headingTools);
-      else if(builderHeading)builderHeading.append(tabs);
       toolbar.replaceChildren(panels);
       if(editor&&!editor.parentElement.classList.contains("mi-word-stage")){
         const stage=document.createElement("div");
