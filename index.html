@@ -5591,6 +5591,20 @@ body{padding-top:8px!important}
 
     <section id="appArea" class="hidden">
       <section class="card page-panel page-hidden" id="saveArea" data-panel="new-project">
+        <div class="mi-new-project-start" id="miNewProjectStart">
+          <h2>Start a New Project</h2>
+          <p class="small">Enter your project name and, if needed, a password before opening the document editor.</p>
+          <div class="mi-new-project-start-fields">
+            <label for="miNewProjectTitle">Project Name
+              <input id="miNewProjectTitle" type="text" maxlength="200" autocomplete="off" placeholder="Enter project name">
+            </label>
+            <label for="miNewProjectPassword">Project Password (Optional)
+              <input id="miNewProjectPassword" type="password" maxlength="256" autocomplete="new-password" placeholder="Create a password (8+ characters)">
+            </label>
+          </div>
+          <p id="miNewProjectStartError" class="mi-new-project-start-error" role="alert" aria-live="polite"></p>
+          <button type="button" id="miBeginProjectBtn">Continue to Project Editor</button>
+        </div>
         <div class="mi-project-tabbar" id="miProjectTabbar" aria-label="Project workspaces">
           <div class="mi-project-tabs" id="miProjectTabs" role="tablist" aria-label="Projects"></div>
           <button type="button" class="mi-project-add-tab" id="miAddProjectTab" title="Insert Sheet" aria-label="Insert Sheet"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
@@ -10475,6 +10489,13 @@ body{padding-top:8px!important}
 
     // Switch visible panels in place instead of scrolling to page anchors.
     function openPage(page) {
+      if (page === "new-project") {
+        const saveArea = $("saveArea");
+        if (saveArea && saveArea.dataset.projectEntryReady !== "true") {
+          saveArea.classList.remove("mi-project-details-complete");
+          $("miNewProjectStart").hidden = false;
+        }
+      }
       // Protected workspace panels are inside #appArea. If the account session
       // is unavailable, opening one would hide every visible panel and look blank.
       const protectedPages = ["new-project","my-projects","retrieve","shared-projects","received-projects","student-access"];
@@ -10501,6 +10522,37 @@ body{padding-top:8px!important}
         window.dispatchEvent(new Event("resize"));
       }));
     }
+    $("miBeginProjectBtn").addEventListener("click", () => {
+      const projectName = $("miNewProjectTitle").value.trim();
+      const projectPassword = $("miNewProjectPassword").value;
+      const error = $("miNewProjectStartError");
+      if (!projectName) {
+        error.textContent = "Please enter a project name.";
+        $("miNewProjectTitle").focus();
+        return;
+      }
+      if (projectPassword && projectPassword.length < 8) {
+        error.textContent = "Project password must be at least 8 characters, or leave it blank.";
+        $("miNewProjectPassword").focus();
+        return;
+      }
+      $("title").value = projectName;
+      $("newSharePassword").value = projectPassword;
+      error.textContent = "";
+      $("saveArea").dataset.projectEntryReady = "true";
+      $("saveArea").classList.add("mi-project-details-complete");
+      $("miNewProjectStart").hidden = true;
+      requestAnimationFrame(() => {
+        if (typeof miDocumentEditor !== "undefined" && miDocumentEditor) miDocumentEditor.focus();
+      });
+    });
+    $("miNewProjectTitle").addEventListener("keydown", event => {
+      if (event.key === "Enter") $("miBeginProjectBtn").click();
+    });
+    $("miNewProjectPassword").addEventListener("keydown", event => {
+      if (event.key === "Enter") $("miBeginProjectBtn").click();
+    });
+
     document.querySelectorAll(".side-nav a[data-page]").forEach(link => {
       link.addEventListener("click", event => {
         event.preventDefault();
@@ -13890,5 +13942,31 @@ body.sidebar-collapsed .sidebar-toggle{
   content:none!important;
   visibility:hidden!important;
   border:0!important;
+}
+
+/* New Project entry screen: collect project details before showing the editor. */
+#saveArea .mi-new-project-start{
+  max-width:760px;margin:36px auto;padding:28px;
+  border:1px solid #c8d8eb;border-radius:14px;background:#f7faff;
+  box-shadow:0 5px 18px rgba(35,75,120,.08);
+}
+#saveArea .mi-new-project-start h2{margin:0 0 8px;color:#183b63}
+#saveArea .mi-new-project-start-fields{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0 12px;
+}
+#saveArea .mi-new-project-start-fields label{
+  display:flex;flex-direction:column;gap:7px;font-weight:650;font-size:.9rem;min-width:0;
+}
+#saveArea .mi-new-project-start-fields input{
+  width:100%;min-width:0;box-sizing:border-box;height:40px;padding:8px 10px;
+  border:1px solid #aebfd3;border-radius:7px;background:#fff;font:inherit;font-weight:400;
+}
+#saveArea .mi-new-project-start-error{min-height:20px;margin:8px 0;color:#b42318;font-size:.85rem}
+#saveArea .mi-new-project-start button{min-height:40px;padding:9px 18px}
+#saveArea.mi-project-details-complete .mi-new-project-start{display:none!important}
+#saveArea.mi-project-details-complete .mi-save-details{display:none!important}
+@media(max-width:650px){
+  #saveArea .mi-new-project-start{margin:14px auto;padding:18px}
+  #saveArea .mi-new-project-start-fields{grid-template-columns:1fr}
 }
 </style>
