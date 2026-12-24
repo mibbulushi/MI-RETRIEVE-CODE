@@ -13548,7 +13548,8 @@ body.student-chat-mode{padding-top:0!important}
       const pageWidth=Math.max(1,editor.clientWidth);
       const leftInset=pageWidth*left/100;
       const rightPageWidth=editor.offsetWidth-editor.clientLeft-1;
-      const rightInset=rightPageWidth*(100-right)/100;
+      /* The scrollbar gutter already consumes space on the right; count it only once. */
+      const rightInset=Math.max(0,rightPageWidth*(100-right)/100-(rightPageWidth-pageWidth));
       editor.style.setProperty("padding-left",leftInset+"px","important");
       editor.style.setProperty("padding-right",rightInset+"px","important");
       editor.style.setProperty("overflow-x","hidden","important");
