@@ -8536,7 +8536,7 @@ body{padding-top:8px!important}
       $("saveResult").replaceChildren();
       const generatedCodesRow = document.createElement("div");
       generatedCodesRow.className = "mi-generated-codes-row";
-      generatedCodesRow.style.cssText = "display:grid!important;grid-column:1 / -1!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-flow:column!important;align-items:stretch!important;gap:10px!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;";
+      generatedCodesRow.style.cssText = "display:grid!important;grid-column:1 / -1!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;align-items:stretch!important;gap:10px!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;";
       const privateBlock = document.createElement("div");
       privateBlock.className = "mi-generated-code-block mi-private-code-block";
       privateBlock.style.cssText = "display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;height:38px!important;min-height:38px!important;max-height:38px!important;max-width:none!important;min-width:0!important;overflow:hidden!important;padding:4px 8px!important;box-sizing:border-box!important;";
@@ -8569,86 +8569,6 @@ body{padding-top:8px!important}
       const ownerCodesArea = $("studentOwnerCodes");
       ownerCodesArea.prepend(generatedCodesRow);
       ownerCodesArea.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-      // Student Share ID is created only when the owner explicitly chooses to share later.
-      const shareBlock = document.createElement("div");
-      shareBlock.className = "mi-generated-code-block mi-student-code-block";
-      shareBlock.style.cssText = "display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-height:38px!important;max-width:none!important;min-width:0!important;flex-wrap:wrap!important;padding:4px 8px!important;box-sizing:border-box!important;";
-      const shareLaterNote = document.createElement("span");
-      shareLaterNote.className = "small";
-      shareLaterNote.textContent = "Student Share ID has not been created. You can create it when you are ready to share this project.";
-      const createShareButton = document.createElement("button");
-      createShareButton.type = "button";
-      createShareButton.className = "secondary";
-      createShareButton.textContent = "Create Student Share ID";
-      createShareButton.addEventListener("click", async () => {
-        createShareButton.disabled = true;
-        createShareButton.textContent = "Creating...";
-        let shareRow = null;
-        let shareError = null;
-        for (let attempt = 0; attempt < 4 && !shareRow; attempt++) {
-          const proposedCode = makeStudentShareCode();
-          const result = await client
-            .from("mi_shared_access")
-            .insert({ content_id: saved.id, owner_id: user.id, share_code: proposedCode })
-            .select("share_code")
-            .single();
-          if (!result.error) shareRow = result.data;
-          else {
-            shareError = result.error;
-            if (!/duplicate|unique/i.test(result.error.message || "")) break;
-          }
-        }
-        if (!shareRow) {
-          shareLaterNote.textContent = "Student Share ID could not be created: " + friendlyError(shareError);
-          createShareButton.disabled = false;
-          createShareButton.textContent = "Try Again";
-          return;
-        }
-
-        const requestedSharePassword = $("newSharePassword").value;
-        if (requestedSharePassword) {
-          if (requestedSharePassword.length < 8) {
-            shareLaterNote.textContent = "Share ID created, but the password was not applied because it must contain at least 8 characters.";
-          } else {
-            const { data: passwordResult, error: passwordError } = await client.rpc("mi_set_share_password", {
-              p_code: shareRow.share_code,
-              p_password: requestedSharePassword
-            });
-            if (passwordError || passwordResult !== true) {
-              shareLaterNote.textContent = "Share ID created, but its password could not be applied. Do not share it as password-protected.";
-            } else {
-              shareLaterNote.textContent = "Student Share ID created successfully.";
-            }
-          }
-        } else {
-          shareLaterNote.textContent = "Student Share ID created successfully.";
-        }
-
-        const shareHeading = document.createElement("strong");
-        shareHeading.className = "mi-generated-code-label";
-        shareHeading.textContent = "Student Share ID:";
-        const shareCodeEl = document.createElement("div");
-        shareCodeEl.className = "code mi-generated-code-value";
-        shareCodeEl.textContent = shareRow.share_code;
-        const shareCopy = document.createElement("button");
-        shareCopy.type = "button";
-        shareCopy.className = "secondary mi-copy-icon-button mi-generated-copy-button";
-        shareCopy.title = "Copy Student Share ID";
-        shareCopy.setAttribute("aria-label", "Copy Student Share ID");
-        shareCopy.textContent = "Copy";
-        shareCopy.addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(shareRow.share_code);
-            shareCopy.textContent = "Copied";
-          } catch {
-            shareCopy.textContent = "Select and copy the code";
-          }
-        });
-        shareBlock.replaceChildren(shareLaterNote, shareHeading, shareCodeEl, shareCopy);
-      });
-      shareBlock.append(shareLaterNote, createShareButton);
-      generatedCodesRow.append(shareBlock);
 
       // Show successfully saved section pictures in the project save result.
       if (uploadedImageRows.length) {
