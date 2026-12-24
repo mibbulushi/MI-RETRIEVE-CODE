@@ -5506,6 +5506,53 @@ body{padding-top:8px!important}
 #saveArea .mi-save-actions .mi-save-submit{grid-column:2;justify-self:end;width:110px!important;max-width:110px!important}
 #saveArea .mi-save-actions #saveBtn{width:110px!important;min-width:110px!important;max-width:110px!important}
 </style>
+
+<style id="mi-final-save-next-to-project-document">
+/* Place the existing Final Save button at the far right of the Project Document heading row. */
+#saveArea .mi-builder-panel .mi-builder-heading{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading>div:first-child{
+  flex:1 1 auto!important;
+  min-width:0!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading .mi-document-tools{
+  flex:0 1 auto!important;
+  margin-left:0!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading #projectFilesPreview{
+  flex:0 1 auto!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading #saveBtn.mi-heading-final-save{
+  display:inline-flex!important;
+  flex:0 0 110px!important;
+  width:110px!important;
+  min-width:110px!important;
+  max-width:110px!important;
+  height:38px!important;
+  min-height:38px!important;
+  margin:0 0 0 auto!important;
+  padding:6px 10px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+  #saveArea .mi-builder-panel .mi-builder-heading{
+    flex-wrap:wrap!important;
+  }
+  #saveArea .mi-builder-panel .mi-builder-heading #saveBtn.mi-heading-final-save{
+    margin-left:auto!important;
+  }
+}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -10841,6 +10888,11 @@ body{padding-top:8px!important}
       /* Place Home/Insert tabs beside the Project Document title and helper text. */
       const builderHeading=document.querySelector(".mi-builder-panel .mi-builder-heading");
       const headingTools=builderHeading?.querySelector(".mi-document-tools");
+      const finalSaveButton=document.getElementById("saveBtn");
+      if(builderHeading&&headingTools&&finalSaveButton){
+        finalSaveButton.classList.add("mi-heading-final-save");
+        builderHeading.append(finalSaveButton);
+      }
       if(builderHeading&&headingTools)builderHeading.insertBefore(tabs,headingTools);
       else if(builderHeading)builderHeading.append(tabs);
       toolbar.replaceChildren(panels);
