@@ -13522,7 +13522,8 @@ body.student-chat-mode{padding-top:0!important}
       zone.style.setProperty("width","auto","important");
       const zoneRect=zone.getBoundingClientRect();
       const leftEdge=contentLeft+editor.clientWidth*left/100;
-      const rightEdge=contentLeft+editor.clientWidth*right/100;
+      const rightPageWidth=editor.offsetWidth-editor.clientLeft-1;
+      const rightEdge=contentLeft+rightPageWidth*right/100;
       const leftStop=clamp(leftEdge-zoneRect.left,0,zoneRect.width);
       const rightStop=clamp(rightEdge-zoneRect.left,leftStop,zoneRect.width);
       zone.style.setProperty("background",
@@ -13546,7 +13547,8 @@ body.student-chat-mode{padding-top:0!important}
       const pageLeft=er.left+editor.clientLeft;
       const pageWidth=Math.max(1,editor.clientWidth);
       const leftInset=pageWidth*left/100;
-      const rightInset=pageWidth*(100-right)/100;
+      const rightPageWidth=editor.offsetWidth-editor.clientLeft-1;
+      const rightInset=rightPageWidth*(100-right)/100;
       editor.style.setProperty("padding-left",leftInset+"px","important");
       editor.style.setProperty("padding-right",rightInset+"px","important");
       editor.style.setProperty("overflow-x","hidden","important");
@@ -13637,7 +13639,7 @@ body.student-chat-mode{padding-top:0!important}
             const pageRect=editor.getBoundingClientRect();
             const contentLeft=pageRect.left+editor.clientLeft;
             const leftX=contentLeft+editor.clientWidth*left/100;
-            const rightX=contentLeft+editor.clientWidth*right/100;
+            const rightX=contentLeft+(editor.offsetWidth-editor.clientLeft-1)*right/100;
             handle=Math.abs(e.clientX-leftX)<=Math.abs(e.clientX-rightX)?leftHandle:rightHandle;
           }
         }
