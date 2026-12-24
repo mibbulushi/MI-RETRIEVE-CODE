@@ -5555,6 +5555,24 @@ body{padding-top:8px!important}
   }
 }
 </style>
+
+<style id="mi-excel-freeze-rows">
+/* Freeze every editor header row above the green-line boundary while the document page scrolls. */
+#miProjectTabbar.mi-freeze-row,
+.mi-builder-heading.mi-freeze-row,
+#miEditorToolbar.mi-freeze-row,
+#miHorizontalRuler.mi-freeze-row{
+  position:sticky!important;
+  z-index:80!important;
+  scroll-margin-top:0!important;
+}
+#miProjectTabbar.mi-freeze-row{background:#fff!important;z-index:84!important}
+.mi-builder-heading.mi-freeze-row{background:#fff!important;z-index:83!important}
+#miEditorToolbar.mi-freeze-row{z-index:82!important}
+#miHorizontalRuler.mi-freeze-row{z-index:81!important}
+/* clip preserves the frame's visual clipping without trapping the sticky ruler */
+.mi-main-textbox-frame{overflow:clip!important}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -12505,6 +12523,46 @@ body{transition:padding-left 0s!important}
   margin-top:-14px!important;
 }
 </style>
+
+<script id="mi-excel-freeze-rows-init">
+(function(){
+  function initMiFrozenRows(){
+    const rows=[
+      document.getElementById("miProjectTabbar"),
+      document.querySelector("#saveArea .mi-builder-panel .mi-builder-heading"),
+      document.getElementById("miEditorToolbar"),
+      document.getElementById("miHorizontalRuler")
+    ].filter(Boolean);
+    if(rows.length!==4)return;
+    rows.forEach(row=>row.classList.add("mi-freeze-row"));
+    let queued=false;
+    function updateOffsets(){
+      queued=false;
+      let offset=0;
+      rows.forEach(row=>{
+        row.style.top=offset+"px";
+        const style=getComputedStyle(row);
+        offset+=row.getBoundingClientRect().height+
+          (parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0);
+      });
+    }
+    function scheduleUpdate(){
+      if(queued)return;
+      queued=true;
+      requestAnimationFrame(updateOffsets);
+    }
+    if("ResizeObserver" in window){
+      const observer=new ResizeObserver(scheduleUpdate);
+      rows.forEach(row=>observer.observe(row));
+    }
+    window.addEventListener("resize",scheduleUpdate,{passive:true});
+    window.addEventListener("load",scheduleUpdate,{once:true});
+    scheduleUpdate();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initMiFrozenRows,{once:true});
+  else initMiFrozenRows();
+})();
+</script>
 </body>
 </html>
 
