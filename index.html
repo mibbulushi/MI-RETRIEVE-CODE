@@ -5498,6 +5498,14 @@ body{padding-top:8px!important}
   margin:4px 8px!important;
 }
 </style>
+<style id="mi-project-page-final-save-only">
+/* Keep only the final save control in the project editor; settings and student access stay in their own areas. */
+#saveArea.mi-project-details-complete .mi-save-details{display:none!important}
+#saveArea .mi-save-actions{grid-template-columns:minmax(0,1fr) 110px!important}
+#saveArea .mi-save-actions .mi-save-code{display:none!important}
+#saveArea .mi-save-actions .mi-save-submit{grid-column:2;justify-self:end;width:110px!important;max-width:110px!important}
+#saveArea .mi-save-actions #saveBtn{width:110px!important;min-width:110px!important;max-width:110px!important}
+</style>
 </head>
 <body>
   <div id="top"></div>
@@ -5626,7 +5634,7 @@ body{padding-top:8px!important}
               <div id="saveResult" class="result" role="status" aria-live="polite"></div>
             </div>
             <div class="mi-save-submit">
-              <button id="saveBtn" type="button" aria-label="Save project" title="Save project">Save project</button>
+              <button id="saveBtn" type="button" aria-label="Final Save" title="Final Save">Final Save</button>
             </div>
           </div>
         </div>
@@ -10535,7 +10543,7 @@ body{padding-top:8px!important}
         return;
       }
       $("title").value = projectName;
-      $("newSharePassword").value = projectPassword;
+      $("newSharePassword").value = "";
       error.textContent = "";
       $("saveArea").dataset.projectEntryReady = "true";
       $("saveArea").classList.add("mi-project-details-complete");
