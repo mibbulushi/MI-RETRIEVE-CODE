@@ -13518,15 +13518,13 @@ body.student-chat-mode{padding-top:0!important}
       /* Match each gray strip's outer boundary to the corresponding document-page edge.
          The ruler is horizontally shifted relative to the page, so calculate both sides independently. */
       zone.style.setProperty("left",(contentLeft-scaleRect.left)+"px","important");
-      const rulerInnerRight=rulerRect.right;
-      const rulerInnerRight=rulerRect.right;
-      zone.style.setProperty("right",(scaleRect.right-rulerInnerRight)+"px","important"); /* Extend only the right gray strip through the ruler right padding to its outer edge. */
+      zone.style.setProperty("right",(scaleRect.right-contentRight)+"px","important");
       zone.style.setProperty("width","auto","important");
       const zoneRect=zone.getBoundingClientRect();
       const leftEdge=contentLeft+editor.clientWidth*left/100;
       const rightEdge=contentLeft+editor.clientWidth*right/100;
       const leftStop=clamp(leftEdge-zoneRect.left,0,zoneRect.width);
-      const rightStop=clamp(rightEdge-zoneRect.left,leftStop,Math.max(leftStop,zoneRect.width-(-1))); /* Apply the requested -1px right-edge offset without moving the handle. */
+      const rightStop=clamp(rightEdge-zoneRect.left,leftStop,zoneRect.width);
       zone.style.setProperty("background",
         "linear-gradient(to right,#d1d1d1 0,#d1d1d1 "+leftStop+"px,#fff "+leftStop+"px "+rightStop+"px,#d1d1d1 "+rightStop+"px 100%)","important");
       /* Align handles to the actual gray/white boundary using the gray strip coordinates. */
