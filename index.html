@@ -13237,7 +13237,7 @@ body .mi-word-context-menu .mi-word-submenu.mi-picture-side-submenu{
 <style id="mi-ruler-gray-outer-edge-fill">
 /* Fill the two outer ruler gutters gray as well; keep the white center and all geometry unchanged. */
 #miHorizontalRuler.mi-horizontal-ruler{
-  background-color:#d1d1d1!important;
+  background-color:#fff!important;
 }
 </style>
 
@@ -13518,7 +13518,7 @@ body.student-chat-mode{padding-top:0!important}
       /* Match each gray strip's outer boundary to the corresponding document-page edge.
          The ruler is horizontally shifted relative to the page, so calculate both sides independently. */
       zone.style.setProperty("left",(contentLeft-scaleRect.left)+"px","important");
-      zone.style.setProperty("right",(scaleRect.right-contentRight)+"px","important");
+      zone.style.setProperty("right",(scaleRect.right-rulerRect.right+1)+"px","important");
       zone.style.setProperty("width","auto","important");
       const zoneRect=zone.getBoundingClientRect();
       const leftEdge=contentLeft+editor.clientWidth*left/100;
@@ -13589,7 +13589,7 @@ body.student-chat-mode{padding-top:0!important}
     /* Use the earlier working ruler-level hit test. It catches the real boundary
        and the transparent arrow handles without changing the ruler's geometry. */
     zone.style.setProperty("pointer-events","auto","important");
-    zone.style.setProperty("cursor","ew-resize","important");
+    zone.style.setProperty("cursor","default","important");
     function beginMarginDrag(e,side,handle){
       if(e.button!==0||drag)return;
       e.preventDefault();
@@ -13751,6 +13751,11 @@ body.student-chat-mode{padding-top:0!important}
 }
 </style>
 
+<style id="mi-ruler-single-right-gray-layer">
+/* Only the dynamic margin zone paints the right gray band. Keep the scale underneath white. */
+#miHorizontalRuler .mi-ruler-scale{background-color:#fff!important;}
+#miHorizontalRuler .mi-ruler-margin-zone{cursor:default!important;}
+</style>
 
 <style id="mi-ruler-right-gray-edge-only">
 /* The scale's uncovered outer gutter must stay gray; the existing margin zone continues to paint the white writing area. */
