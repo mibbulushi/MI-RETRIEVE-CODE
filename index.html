@@ -8559,90 +8559,85 @@ body{padding-top:8px!important}
       generatedCodesRow.append(privateBlock);
       $("saveResult").append(generatedCodesRow);
 
-      let shareCreated = false;
-      let shareRow = null;
-      let shareError = null;
-      for (let attempt = 0; attempt < 4 && !shareCreated; attempt++) {
-        const proposedCode = makeStudentShareCode();
-        const result = await client
-          .from("mi_shared_access")
-          .insert({ content_id: saved.id, owner_id: user.id, share_code: proposedCode })
-          .select("share_code")
-          .single();
-        if (!result.error) {
-          shareRow = result.data;
-          shareCreated = true;
-        } else {
-          shareError = result.error;
-          if (!/duplicate|unique/i.test(result.error.message || "")) break;
-        }
-      }
-
+      // Student Share ID is created only when the owner explicitly chooses to share later.
       const shareBlock = document.createElement("div");
       shareBlock.className = "mi-generated-code-block mi-student-code-block";
-      shareBlock.style.cssText = "display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;height:38px!important;min-height:38px!important;max-height:38px!important;max-width:none!important;min-width:0!important;overflow:hidden!important;padding:4px 8px!important;box-sizing:border-box!important;";
-      const shareHeading = document.createElement("h3");
-      shareHeading.className = "mi-generated-code-label";
-      shareHeading.textContent = "Student Share Code:";
-      shareBlock.append(shareHeading);
-      generatedCodesRow.append(shareBlock);
-      if (shareCreated && shareRow) {
+      shareBlock.style.cssText = "display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-height:38px!important;max-width:none!important;min-width:0!important;flex-wrap:wrap!important;padding:4px 8px!important;box-sizing:border-box!important;";
+      const shareLaterNote = document.createElement("span");
+      shareLaterNote.className = "small";
+      shareLaterNote.textContent = "Student Share ID has not been created. You can create it when you are ready to share this project.";
+      const createShareButton = document.createElement("button");
+      createShareButton.type = "button";
+      createShareButton.className = "secondary";
+      createShareButton.textContent = "Create Student Share ID";
+      createShareButton.addEventListener("click", async () => {
+        createShareButton.disabled = true;
+        createShareButton.textContent = "Creating...";
+        let shareRow = null;
+        let shareError = null;
+        for (let attempt = 0; attempt < 4 && !shareRow; attempt++) {
+          const proposedCode = makeStudentShareCode();
+          const result = await client
+            .from("mi_shared_access")
+            .insert({ content_id: saved.id, owner_id: user.id, share_code: proposedCode })
+            .select("share_code")
+            .single();
+          if (!result.error) shareRow = result.data;
+          else {
+            shareError = result.error;
+            if (!/duplicate|unique/i.test(result.error.message || "")) break;
+          }
+        }
+        if (!shareRow) {
+          shareLaterNote.textContent = "Student Share ID could not be created: " + friendlyError(shareError);
+          createShareButton.disabled = false;
+          createShareButton.textContent = "Try Again";
+          return;
+        }
+
         const requestedSharePassword = $("newSharePassword").value;
-        let passwordApplied = !requestedSharePassword;
         if (requestedSharePassword) {
           if (requestedSharePassword.length < 8) {
-            const passwordWarning = document.createElement("p");
-            passwordWarning.className = "notice";
-            passwordWarning.textContent = "Your project was saved and a Share Code was created, but the password was not set because it must contain at least 8 characters. Do not share this code as password-protected.";
-            $("saveResult").append(passwordWarning);
+            shareLaterNote.textContent = "Share ID created, but the password was not applied because it must contain at least 8 characters.";
           } else {
             const { data: passwordResult, error: passwordError } = await client.rpc("mi_set_share_password", {
               p_code: shareRow.share_code,
               p_password: requestedSharePassword
             });
-            passwordApplied = !passwordError && passwordResult === true;
-            if (!passwordApplied) {
-              const passwordWarning = document.createElement("p");
-              passwordWarning.className = "notice";
-              passwordWarning.textContent = "The Share Code was created, but its password could not be applied. Do not share this code as password-protected yet. The database password migration may not have been applied.";
-              $("saveResult").append(passwordWarning);
+            if (passwordError || passwordResult !== true) {
+              shareLaterNote.textContent = "Share ID created, but its password could not be applied. Do not share it as password-protected.";
+            } else {
+              shareLaterNote.textContent = "Student Share ID created successfully.";
             }
           }
+        } else {
+          shareLaterNote.textContent = "Student Share ID created successfully.";
         }
+
+        const shareHeading = document.createElement("strong");
+        shareHeading.className = "mi-generated-code-label";
+        shareHeading.textContent = "Student Share ID:";
         const shareCodeEl = document.createElement("div");
         shareCodeEl.className = "code mi-generated-code-value";
         shareCodeEl.textContent = shareRow.share_code;
         const shareCopy = document.createElement("button");
         shareCopy.type = "button";
-        shareCopy.className = "secondary mi-copy-icon-button";
-        shareCopy.title = "Copy student share code";
-        shareCopy.setAttribute("aria-label", "Copy student share code");
-        shareCopy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+        shareCopy.className = "secondary mi-copy-icon-button mi-generated-copy-button";
+        shareCopy.title = "Copy Student Share ID";
+        shareCopy.setAttribute("aria-label", "Copy Student Share ID");
+        shareCopy.textContent = "Copy";
         shareCopy.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(shareRow.share_code);
-            shareCopy.title = "Copied";
-            shareCopy.setAttribute("aria-label", "Copied");
-            shareCopy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
+            shareCopy.textContent = "Copied";
           } catch {
-            shareCopy.title = "Select and copy the code above";
-            shareCopy.setAttribute("aria-label", "Select and copy the code above");
+            shareCopy.textContent = "Select and copy the code";
           }
         });
-        shareCopy.classList.add("mi-generated-copy-button");
-        shareHeading.style.cssText = "display:inline-flex!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;white-space:nowrap!important;margin:0!important;";
-        shareCodeEl.style.cssText = "flex:0 1 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;";
-        shareCopy.style.cssText = "flex:0 0 27px!important;width:27px!important;min-width:27px!important;height:27px!important;min-height:27px!important;padding:4px!important;";
-        shareBlock.append(shareCodeEl, shareCopy);
-        const originalSaveArea = $("saveBtn").closest(".mi-save-submit");
-        if (originalSaveArea) originalSaveArea.style.display = "";
-      } else {
-        const shareNote = document.createElement("p");
-        shareNote.className = "notice";
-        shareNote.textContent = "Your information was saved, but student sharing is not enabled yet. Apply the SQL setup file named supabase-sharing-setup.sql in your Supabase SQL Editor, then save new information again. Details: " + friendlyError(shareError);
-        shareNote.classList.add("mi-generated-code-note");
-        shareBlock.append(shareNote);
-      }
+        shareBlock.replaceChildren(shareLaterNote, shareHeading, shareCodeEl, shareCopy);
+      });
+      shareBlock.append(shareLaterNote, createShareButton);
+      generatedCodesRow.append(shareBlock);
 
       // Show successfully saved section pictures in the project save result.
       if (uploadedImageRows.length) {
