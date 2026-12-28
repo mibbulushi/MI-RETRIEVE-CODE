@@ -5593,6 +5593,27 @@ body{padding-top:8px!important}
 /* Lower the privacy strip toward the fixed bottom status bar without moving the ruler. */
 #saveArea #miStatusGroup{transform:translateY(10px)!important;z-index:10000!important;}
 </style>
+<style id="mi-privacy-merge-with-save-status">
+#saveArea #miStatusGroup{transform:none!important;z-index:10000!important;}
+#miProjectWorkStatus > .mi-document-info-row{
+ display:flex!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;
+ margin:0!important;padding:0 8px!important;border:0!important;
+ background:transparent!important;overflow:hidden!important;
+}
+#miProjectWorkStatus > .mi-document-info-row .mi-sharing-privacy-notice{
+ display:block!important;width:auto!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ white-space:nowrap!important;font-size:10px!important;
+}
+</style>
+<script id="mi-privacy-merge-init">
+document.addEventListener("DOMContentLoaded",function(){
+ const status=document.getElementById("miProjectWorkStatus");
+ const privacy=document.querySelector("#miStatusGroup > .mi-document-info-row");
+ const text=document.getElementById("miProjectWorkStatusText");
+ if(status&&privacy&&text)text.insertAdjacentElement("afterend",privacy);
+});
+</script>
 </head>
 <body>
   <div id="top"></div>
