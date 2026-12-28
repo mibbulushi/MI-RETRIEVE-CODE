@@ -5585,6 +5585,14 @@ body{padding-top:8px!important}
 /* clip preserves the frame's visual clipping without trapping the sticky ruler */
 .mi-main-textbox-frame{overflow:clip!important}
 </style>
+<style id="mi-cover-side-lines-and-privacy-gap">
+/* Match the editor frame's side lines on the frozen cover. */
+#saveArea.mi-project-details-complete .mi-builder-heading.mi-freeze-row{
+  box-shadow:inset 1px 0 #cfd3d8,inset -1px 0 #cfd3d8!important;
+}
+/* Lower the privacy strip toward the fixed bottom status bar without moving the ruler. */
+#saveArea #miStatusGroup{transform:translateY(24px)!important;}
+</style>
 </head>
 <body>
   <div id="top"></div>
