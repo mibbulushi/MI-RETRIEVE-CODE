@@ -5567,6 +5567,9 @@ body{padding-top:8px!important}
   scroll-margin-top:0!important;
 }
 #miProjectTabbar.mi-freeze-row{background:#fff!important;z-index:84!important}
+/* Opaque cover above the frozen project tabs: prevent underlying document/ruler bleed-through while scrolling. */
+#miProjectTabbar.mi-freeze-row{isolation:isolate!important;}
+#miProjectTabbar.mi-freeze-row::before{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:-100vh!important;background:#fff!important;opacity:1!important;z-index:-1!important;pointer-events:none!important;display:block!important;}
 .mi-builder-heading.mi-freeze-row{background:#fff!important;z-index:83!important}
 #miEditorToolbar.mi-freeze-row{z-index:82!important}
 #miHorizontalRuler.mi-freeze-row{z-index:81!important}
