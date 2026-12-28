@@ -5570,6 +5570,8 @@ body{padding-top:8px!important}
 .mi-builder-heading.mi-freeze-row{background:#fff!important;z-index:83!important}
 #miEditorToolbar.mi-freeze-row{z-index:82!important}
 #miHorizontalRuler.mi-freeze-row{z-index:81!important}
+/* Full-width opaque sticky band keeps scrolling document content behind the unchanged ruler. */
+#miFrozenRulerBand.mi-freeze-row{position:sticky!important;z-index:81!important;scroll-margin-top:0!important;width:100%!important;background:#eef2f7!important;}
 /* clip preserves the frame's visual clipping without trapping the sticky ruler */
 .mi-main-textbox-frame{overflow:clip!important}
 </style>
@@ -5787,11 +5789,13 @@ body{padding-top:8px!important}
             </div>
           </div>
           <div class="mi-main-textbox-frame">
+            <div id="miFrozenRulerBand">
             <div id="miHorizontalRuler" class="mi-horizontal-ruler" aria-hidden="false">
               <div class="mi-ruler-scale" aria-label="Word-style horizontal ruler, eight inches">
                 <div class="mi-ruler-margin-zone" aria-hidden="true"></div>
                 <div class="mi-ruler-numbers" aria-hidden="true"><span class="mi-ruler-number" style="left:0%">0</span><span class="mi-ruler-number" style="left:12.5%">1</span><span class="mi-ruler-number" style="left:25%">2</span><span class="mi-ruler-number" style="left:37.5%">3</span><span class="mi-ruler-number" style="left:50%">4</span><span class="mi-ruler-number" style="left:62.5%">5</span><span class="mi-ruler-number" style="left:75%">6</span><span class="mi-ruler-number" style="left:87.5%">7</span><span class="mi-ruler-number" style="left:100%">8</span></div>
               </div>
+            </div>
             </div>
             <div id="miDocumentEditor" class="mi-document-editor" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="sentences" role="textbox" aria-label="Project document" aria-multiline="true"></div>
             <div id="miStatusGroup">
@@ -12531,7 +12535,7 @@ body{transition:padding-left 0s!important}
       document.getElementById("miProjectTabbar"),
       document.querySelector("#saveArea .mi-builder-panel .mi-builder-heading"),
       document.getElementById("miEditorToolbar"),
-      document.getElementById("miHorizontalRuler")
+      document.getElementById("miFrozenRulerBand")
     ].filter(Boolean);
     if(rows.length!==4)return;
     rows.forEach(row=>row.classList.add("mi-freeze-row"));
