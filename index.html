@@ -5615,6 +5615,16 @@ document.addEventListener("DOMContentLoaded",function(){
  if(status&&privacy&&text)text.insertAdjacentElement("afterend",privacy);
 });
 </script>
+<style id="mi-privacy-row-visible-lift">
+#saveArea #miProjectWorkStatus > .mi-document-info-row{
+ position:relative!important;
+ transform:translateY(-5px)!important;
+ z-index:2!important;
+}
+#saveArea #miProjectWorkStatus > .mi-document-info-row .mi-sharing-privacy-notice{
+ top:auto!important;
+}
+</style>
 </head>
 <body>
   <div id="top"></div>
