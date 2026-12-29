@@ -12732,7 +12732,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <style id="mi-stats-right-25px">
 body > #miDocumentStats{transform:translateX(25px)!important;}
 </style>
-<script>document.addEventListener('DOMContentLoaded',()=>{const stats=document.getElementById('miDocumentStats');if(!stats)return;const align=()=>{const zoom=document.querySelector('#miProjectWorkStatus .mi-document-zoom');const rect=zoom?.getBoundingClientRect();if(!rect||!rect.width)return;stats.style.setProperty('left','auto','important');stats.style.setProperty('right',Math.max(0,innerWidth-rect.right-8)+'px','important');stats.style.setProperty('bottom','52px','important');stats.style.setProperty('transform','none','important');};align();addEventListener('load',align);addEventListener('resize',align);});</script>
+<script>document.addEventListener('DOMContentLoaded',()=>{const stats=document.getElementById('miDocumentStats');if(!stats)return;const align=()=>{const zoom=document.querySelector('#miProjectWorkStatus .mi-document-zoom');const rect=zoom?.getBoundingClientRect();if(!rect||!rect.width)return;stats.style.setProperty('left','auto','important');stats.style.setProperty('right',Math.max(0,innerWidth-rect.right+2)+'px','important');stats.style.setProperty('bottom','52px','important');stats.style.setProperty('transform','none','important');};align();addEventListener('load',align);addEventListener('resize',align);});</script>
 </body>
 </html>
 
