@@ -12716,6 +12716,19 @@ body > #miDocumentStats{margin-right:10px!important;}
 <style>
 body > #miDocumentStats{margin-right:20px!important;}
 </style>
+<style>
+body > #miDocumentStats{margin-right:0!important;}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+ const stats=document.getElementById("miDocumentStats");
+ const status=document.getElementById("miProjectWorkStatus");
+ if(!stats||!status)return;
+ const text=status.querySelector("#miProjectWorkStatusText")||status;
+ function alignStatsEnd(){const rect=text.getBoundingClientRect();if(rect.width>0)stats.style.right=Math.max(0,window.innerWidth-rect.right)+"px";}
+ alignStatsEnd();window.addEventListener("resize",alignStatsEnd);
+});
+</script>
 </body>
 </html>
 
