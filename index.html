@@ -12684,7 +12684,7 @@ document.addEventListener("DOMContentLoaded",function(){
  document.body.appendChild(stats);
  function alignStats(){
    const status=document.getElementById("miProjectWorkStatus");
-   if(status){const rect=status.getBoundingClientRect();if(rect.width>0)stats.style.right=Math.max(0,window.innerWidth-rect.right)+"px";}
+   if(status){const rect=status.getBoundingClientRect();if(rect.width>0)stats.style.right=Math.max(0,window.innerWidth-rect.right-25)+"px";}
  }
  alignStats();
  window.addEventListener("resize",alignStats);
