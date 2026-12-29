@@ -5612,7 +5612,7 @@ document.addEventListener("DOMContentLoaded",function(){
  const status=document.getElementById("miProjectWorkStatus");
  const privacy=document.querySelector("#miStatusGroup > .mi-document-info-row");
  const text=document.getElementById("miProjectWorkStatusText");
- if(status&&privacy&&text)text.insertAdjacentElement("afterend",privacy);
+ if(status&&privacy)status.insertAdjacentElement("beforebegin",privacy);
 });
 </script>
 <style id="mi-privacy-row-visible-lift">
@@ -5644,6 +5644,10 @@ document.addEventListener("DOMContentLoaded",function(){
 #saveArea #miProjectWorkStatus .mi-document-stats,
 #saveArea #miProjectWorkStatus .mi-document-status-counts{position:relative!important;top:-5px!important;}
 #saveArea #miProjectWorkStatus > .mi-document-info-row .mi-sharing-privacy-notice{top:0!important;}
+</style>
+<style id="mi-privacy-separate-above-save">
+#saveArea #miStatusGroup > .mi-document-info-row{position:fixed!important;top:auto!important;bottom:26px!important;left:var(--mi-status-left,97px)!important;right:var(--mi-status-right,24px)!important;width:auto!important;height:26px!important;margin:0!important;box-sizing:border-box!important;z-index:9998!important;background:#fff!important;}
+#saveArea #miStatusGroup > .mi-document-info-row .mi-sharing-privacy-notice{top:0!important;}
 </style>
 </head>
 <body>
@@ -11670,6 +11674,8 @@ body.sidebar-collapsed .sidebar .brand:before{
          throughout the sidebar animation, not only after it has finished. */
       const left=Math.max(0,rect.left);
       const right=Math.max(0,window.innerWidth-rect.right);
+      document.documentElement.style.setProperty("--mi-status-left",left+"px");
+      document.documentElement.style.setProperty("--mi-status-right",right+"px");
       row.style.setProperty("left",left+"px","important");
       row.style.setProperty("right",right+"px","important");
       row.style.setProperty("width","auto","important");
