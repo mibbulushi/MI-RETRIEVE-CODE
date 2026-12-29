@@ -14190,25 +14190,34 @@ body.sidebar-collapsed .sidebar-toggle{
 </style>
 
 <script id="mi-stats-left-aligned-with-saved-on">
-document.addEventListener("DOMContentLoaded",function(){
- const stats=document.getElementById("miDocumentStats");
- const statusText=document.getElementById("miProjectWorkStatusText");
- if(!stats||!statusText)return;
- if(stats.parentElement!==document.body)document.body.appendChild(stats);
- function alignStatsLeft(){
-  const sr=statusText.getBoundingClientRect();
-  const er=stats.getBoundingClientRect();
-  if(!sr.width)return;
-  stats.style.setProperty("position","fixed","important");
-  stats.style.setProperty("left",Math.max(0,sr.left+250)+"px","important");
-  stats.style.setProperty("right","auto","important");
-  stats.style.setProperty("top",(sr.top+(sr.height-er.height)/2-27)+"px","important");
-  stats.style.setProperty("bottom","auto","important");
-  stats.style.setProperty("margin","0","important");
-  stats.style.setProperty("transform","none","important");
-  stats.style.setProperty("z-index","2147483000","important");
+(function(){
+ function setupStatsPosition(){
+  const stats=document.getElementById("miDocumentStats");
+  const statusText=document.getElementById("miProjectWorkStatusText");
+  if(!stats||!statusText)return;
+  if(stats.parentElement!==document.body)document.body.appendChild(stats);
+  function alignStatsLeft(){
+   const sr=statusText.getBoundingClientRect();
+   const er=stats.getBoundingClientRect();
+   if(!sr.width)return;
+   stats.style.setProperty("position","fixed","important");
+   stats.style.setProperty("left",Math.max(0,sr.left+250)+"px","important");
+   stats.style.setProperty("right","auto","important");
+   stats.style.setProperty("top",(sr.top+(sr.height-er.height)/2-27)+"px","important");
+   stats.style.setProperty("bottom","auto","important");
+   stats.style.setProperty("margin","0","important");
+   stats.style.setProperty("transform","none","important");
+   stats.style.setProperty("z-index","2147483000","important");
+  }
+  alignStatsLeft();
+  requestAnimationFrame(alignStatsLeft);
+  window.addEventListener("resize",alignStatsLeft);
+  window.addEventListener("load",alignStatsLeft,{once:true});
  }
- alignStatsLeft();
- window.addEventListener("resize",alignStatsLeft);
-});
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",setupStatsPosition,{once:true});
+ }else{
+  setupStatsPosition();
+ }
+})();
 </script>
