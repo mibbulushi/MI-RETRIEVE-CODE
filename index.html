@@ -12690,6 +12690,20 @@ document.addEventListener("DOMContentLoaded",function(){
  window.addEventListener("resize",alignStats);
 });
 </script>
+<style id="mi-fixed-privacy-and-stats">
+body > .mi-document-info-row{display:flex!important;position:fixed!important;top:auto!important;bottom:78px!important;left:97px;right:24px;height:26px!important;min-height:26px!important;max-height:26px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;align-items:center!important;overflow:hidden!important;background:#fff;transform:none!important;z-index:10002!important;}
+body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!important;position:static!important;width:100%!important;height:26px!important;margin:0!important;padding:0 240px 0 8px!important;box-sizing:border-box!important;line-height:26px!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;transform:none!important;}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+ const row=document.querySelector("#miStatusGroup > .mi-document-info-row");
+ const status=document.getElementById("miProjectWorkStatus");
+ if(!row||!status)return;
+ document.body.appendChild(row);
+ function alignFixedRow(){const rect=status.getBoundingClientRect();if(rect.width>0){row.style.left=rect.left+"px";row.style.right=Math.max(0,window.innerWidth-rect.right)+"px";}}
+ alignFixedRow();window.addEventListener("resize",alignFixedRow);
+});
+</script>
 </body>
 </html>
 
