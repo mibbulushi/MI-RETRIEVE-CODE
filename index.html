@@ -12732,7 +12732,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <style id="mi-stats-right-25px">
 body > #miDocumentStats{transform:translateX(25px)!important;}
 </style>
-<script>document.addEventListener('DOMContentLoaded',()=>{const stats=document.getElementById('miDocumentStats');if(!stats)return;const status=document.getElementById('miProjectWorkStatus');const align=()=>{const rect=status?.getBoundingClientRect();const right=rect?Math.max(0,innerWidth-rect.right):0;stats.style.setProperty('left','auto','important');stats.style.setProperty('right',right+'px','important');stats.style.setProperty('transform','none','important');};align();addEventListener('load',align);addEventListener('resize',align);});</script>
+<script>document.addEventListener('DOMContentLoaded',()=>{const stats=document.getElementById('miDocumentStats');if(!stats)return;const status=document.getElementById('miProjectWorkStatus');const align=()=>{const rect=status?.getBoundingClientRect();const right=rect?Math.max(0,innerWidth-rect.right-15):15;stats.style.setProperty('left','auto','important');stats.style.setProperty('right',right+'px','important');stats.style.setProperty('transform','none','important');};align();addEventListener('load',align);addEventListener('resize',align);});</script>
 </body>
 </html>
 
