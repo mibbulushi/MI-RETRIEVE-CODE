@@ -12777,41 +12777,46 @@ html body > .mi-document-info-row.mi-sharing-row-dragging{cursor:grabbing!import
 </style>
 <script id="mi-sharing-row-horizontal-drag">
 (function(){
+  const selector="#miStatusGroup > .mi-document-info-row, body > .mi-document-info-row";
+  const wired=new WeakSet();
   function enableHorizontalDrag(){
-    const row=document.querySelector("#miStatusGroup > .mi-document-info-row, body > .mi-document-info-row");
-    if(!row || row.dataset.miHorizontalDrag==="1") return;
-    row.dataset.miHorizontalDrag="1";
-    const initialLeft=row.getBoundingClientRect().left;
-    row.style.setProperty("--mi-sharing-row-left",Math.max(0,initialLeft-120)+"px");
-    let startX=0, startLeft=0, active=false;
-    row.addEventListener("pointerdown",function(e){
-      if(e.button!==0 || e.isPrimary===false) return;
-      const rect=row.getBoundingClientRect();
-      startX=e.clientX;
-      startLeft=rect.left;
-      active=true;
-      row.classList.add("mi-sharing-row-dragging");
-      row.setPointerCapture(e.pointerId);
-      e.preventDefault();
+    document.querySelectorAll(selector).forEach(function(row){
+      if(wired.has(row)) return;
+      wired.add(row);
+      const initialLeft=row.getBoundingClientRect().left;
+      row.style.setProperty("--mi-sharing-row-left",Math.max(0,initialLeft-120)+"px");
+      let startX=0,startLeft=0,active=false;
+      row.addEventListener("pointerdown",function(e){
+        if(e.button!==0 || e.isPrimary===false) return;
+        const rect=row.getBoundingClientRect();
+        startX=e.clientX;
+        startLeft=rect.left;
+        active=true;
+        row.classList.add("mi-sharing-row-dragging");
+        try{row.setPointerCapture(e.pointerId);}catch(_){}
+        e.preventDefault();
+      });
+      row.addEventListener("pointermove",function(e){
+        if(!active) return;
+        const maxLeft=Math.max(0,window.innerWidth-row.getBoundingClientRect().width);
+        const next=Math.min(maxLeft,Math.max(0,startLeft+(e.clientX-startX)));
+        row.style.setProperty("--mi-sharing-row-left",next+"px");
+      });
+      function stop(e){
+        if(!active) return;
+        active=false;
+        row.classList.remove("mi-sharing-row-dragging");
+        try{if(e && row.hasPointerCapture(e.pointerId))row.releasePointerCapture(e.pointerId);}catch(_){}
+      }
+      row.addEventListener("pointerup",stop);
+      row.addEventListener("pointercancel",stop);
+      window.addEventListener("blur",function(){stop();});
     });
-    row.addEventListener("pointermove",function(e){
-      if(!active) return;
-      const maxLeft=Math.max(0,window.innerWidth-row.getBoundingClientRect().width);
-      const next=Math.min(maxLeft,Math.max(0,startLeft+(e.clientX-startX)));
-      row.style.setProperty("--mi-sharing-row-left",Math.max(-120,next-120)+"px");
-    });
-    function stop(e){
-      if(!active) return;
-      active=false;
-      row.classList.remove("mi-sharing-row-dragging");
-      if(e && row.hasPointerCapture && row.hasPointerCapture(e.pointerId)) row.releasePointerCapture(e.pointerId);
-    }
-    row.addEventListener("pointerup",stop);
-    row.addEventListener("pointercancel",stop);
-    window.addEventListener("blur",function(){stop();});
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",enableHorizontalDrag,{once:true});
-  else enableHorizontalDrag();
+  enableHorizontalDrag();
+  const observer=new MutationObserver(enableHorizontalDrag);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enableHorizontalDrag,{once:true});
 })();
 </script>
 </body>
