@@ -12679,19 +12679,51 @@ body > #miDocumentStats{display:block!important;position:fixed!important;top:aut
 </style>
 
 <style id="mi-fixed-privacy-and-stats">
-body > .mi-document-info-row{display:flex!important;position:fixed!important;top:auto!important;bottom:78px!important;left:97px;right:24px;height:26px!important;min-height:26px!important;max-height:26px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;align-items:center!important;overflow:hidden!important;background:transparent!important;background-color:transparent!important;transform:none!important;z-index:10002!important;}
+body > .mi-document-info-row{display:flex!important;position:fixed!important;top:auto!important;bottom:78px!important;left:97px;right:144px;height:26px!important;min-height:26px!important;max-height:26px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;align-items:center!important;overflow:hidden!important;background:transparent!important;background-color:transparent!important;transform:none!important;z-index:10002!important;}
 body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!important;position:static!important;width:100%!important;height:26px!important;margin:0!important;padding:0 240px 0 8px!important;box-sizing:border-box!important;line-height:26px!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;transform:none!important;}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
  const row=document.querySelector("#miStatusGroup > .mi-document-info-row");
+ const notice=row&&row.querySelector(".mi-sharing-privacy-notice");
  const status=document.getElementById("miProjectWorkStatus");
- if(!row||!status)return;
+ if(!row||!status||!notice)return;
  document.body.appendChild(row);
- function alignFixedRow(){const rect=status.getBoundingClientRect();if(rect.width>0){row.style.left=rect.left+"px";row.style.right=Math.max(0,window.innerWidth-rect.right)+"px";}}
- alignFixedRow();window.addEventListener("resize",alignFixedRow);
-});
-</script>
+ const key="miSharingPrivacyRowPositionV1";
+ let saved=null,drag=null;
+ try{saved=JSON.parse(localStorage.getItem(key));}catch(e){}
+ function applySaved(){
+  if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
+   row.style.left=Math.max(0,Math.min(innerWidth-row.offsetWidth,saved.x))+"px";
+   row.style.top=Math.max(0,Math.min(innerHeight-row.offsetHeight,saved.y))+"px";
+   row.style.right="auto";row.style.bottom="auto";
+  }else{
+   const rect=status.getBoundingClientRect();
+   if(rect.width>0){row.style.left=rect.left+"px";row.style.right=Math.max(0,innerWidth-rect.right+120)+"px";}
+  }
+ }
+ applySaved();
+ window.addEventListener("resize",function(){if(!saved)applySaved();});
+ notice.style.cursor="grab";notice.style.touchAction="none";
+ notice.addEventListener("pointerdown",function(e){
+  if(e.button!==0)return;
+  const r=row.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
+  notice.style.cursor="grabbing";try{notice.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();
+ });
+ notice.addEventListener("pointermove",function(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const x=Math.max(0,Math.min(innerWidth-row.offsetWidth,e.clientX-drag.dx));
+  const y=Math.max(0,Math.min(innerHeight-row.offsetHeight,e.clientY-drag.dy));
+  row.style.left=x+"px";row.style.top=y+"px";row.style.right="auto";row.style.bottom="auto";
+ });
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const r=row.getBoundingClientRect();saved={x:r.left,y:r.top};
+  try{localStorage.setItem(key,JSON.stringify(saved));}catch(err){}
+  drag=null;notice.style.cursor="grab";
+ }
+ notice.addEventListener("pointerup",finish);notice.addEventListener("pointercancel",finish);
+ });</script>
 <style>
 body > #miDocumentStats{bottom:26px!important;}
 </style>
