@@ -12685,45 +12685,83 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!importan
 <script>
 document.addEventListener("DOMContentLoaded",function(){
  const row=document.querySelector("#miStatusGroup > .mi-document-info-row");
- const notice=row&&row.querySelector(".mi-sharing-privacy-notice");
  const status=document.getElementById("miProjectWorkStatus");
- if(!row||!status||!notice)return;
+ if(!row||!status)return;
  document.body.appendChild(row);
  const key="miSharingPrivacyRowPositionV1";
  let saved=null,drag=null;
  try{saved=JSON.parse(localStorage.getItem(key));}catch(e){}
- function applySaved(){
+ row.setAttribute("tabindex","0");
+ row.setAttribute("role","group");
+ row.setAttribute("aria-label","Sharing and Privacy notice. Drag to move; use arrow keys to reposition.");
+ row.style.cursor="grab";
+ row.style.userSelect="none";
+ row.style.webkitUserSelect="none";
+ row.style.touchAction="none";
+ function clampPosition(x,y){
+  return {
+   x:Math.max(0,Math.min(Math.max(0,innerWidth-row.offsetWidth),x)),
+   y:Math.max(0,Math.min(Math.max(0,innerHeight-row.offsetHeight),y))
+  };
+ }
+ function savePosition(x,y){
+  const p=clampPosition(x,y);
+  row.style.left=p.x+"px";row.style.top=p.y+"px";
+  row.style.right="auto";row.style.bottom="auto";
+  saved=p;
+  try{localStorage.setItem(key,JSON.stringify(p));}catch(e){}
+ }
+ function applyPosition(){
   if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
-   row.style.left=Math.max(0,Math.min(innerWidth-row.offsetWidth,saved.x))+"px";
-   row.style.top=Math.max(0,Math.min(innerHeight-row.offsetHeight,saved.y))+"px";
-   row.style.right="auto";row.style.bottom="auto";
+   savePosition(saved.x,saved.y);
   }else{
    const rect=status.getBoundingClientRect();
-   if(rect.width>0){row.style.left=rect.left+"px";row.style.right=Math.max(0,innerWidth-rect.right+120)+"px";}
+   if(rect.width>0){
+    row.style.left=rect.left+"px";
+    row.style.right=Math.max(0,innerWidth-rect.right+120)+"px";
+   }
   }
  }
- applySaved();
- window.addEventListener("resize",function(){if(!saved)applySaved();});
- notice.style.cursor="grab";notice.style.touchAction="none";
- notice.addEventListener("pointerdown",function(e){
-  if(e.button!==0)return;
-  const r=row.getBoundingClientRect();drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
-  notice.style.cursor="grabbing";try{notice.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();
+ applyPosition();
+ window.addEventListener("resize",function(){
+  if(saved)savePosition(saved.x,saved.y);
+  else applyPosition();
  });
- notice.addEventListener("pointermove",function(e){
+ row.addEventListener("pointerdown",function(e){
+  if(e.button!==0)return;
+  const r=row.getBoundingClientRect();
+  drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
+  row.style.cursor="grabbing";
+  try{row.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+ });
+ row.addEventListener("pointermove",function(e){
   if(!drag||drag.id!==e.pointerId)return;
-  const x=Math.max(0,Math.min(innerWidth-row.offsetWidth,e.clientX-drag.dx));
-  const y=Math.max(0,Math.min(innerHeight-row.offsetHeight,e.clientY-drag.dy));
-  row.style.left=x+"px";row.style.top=y+"px";row.style.right="auto";row.style.bottom="auto";
+  const p=clampPosition(e.clientX-drag.dx,e.clientY-drag.dy);
+  row.style.left=p.x+"px";row.style.top=p.y+"px";
+  row.style.right="auto";row.style.bottom="auto";
  });
  function finish(e){
   if(!drag||drag.id!==e.pointerId)return;
-  const r=row.getBoundingClientRect();saved={x:r.left,y:r.top};
-  try{localStorage.setItem(key,JSON.stringify(saved));}catch(err){}
-  drag=null;notice.style.cursor="grab";
+  const r=row.getBoundingClientRect();
+  savePosition(r.left,r.top);
+  drag=null;row.style.cursor="grab";
  }
- notice.addEventListener("pointerup",finish);notice.addEventListener("pointercancel",finish);
- });</script>
+ row.addEventListener("pointerup",finish);
+ row.addEventListener("pointercancel",finish);
+ row.addEventListener("keydown",function(e){
+  const step=e.shiftKey?20:5;
+  const r=row.getBoundingClientRect();
+  let x=r.left,y=r.top;
+  if(e.key==="ArrowLeft")x-=step;
+  else if(e.key==="ArrowRight")x+=step;
+  else if(e.key==="ArrowUp")y-=step;
+  else if(e.key==="ArrowDown")y+=step;
+  else return;
+  e.preventDefault();savePosition(x,y);
+ });
+});
+</script>
 <style>
 body > #miDocumentStats{bottom:26px!important;}
 </style>
