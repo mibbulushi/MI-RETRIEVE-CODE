@@ -12780,6 +12780,41 @@ html body > .mi-document-info-row{
 }
 </style>
 <!-- Sharing & Privacy row horizontal dragging disabled; position and size preserved. -->
+
+<style id="mi-status-rows-responsive-zoom">
+/* Only the Sharing & Privacy and document-stat rows adapt to viewport changes caused by browser zoom. */
+html body #saveArea #miStatusGroup > .mi-document-info-row,
+html body #miStatusGroup > .mi-document-info-row,
+html body > .mi-document-info-row{
+  box-sizing:border-box!important;
+  left:clamp(16px,7vw,97px)!important;
+  right:clamp(16px,10vw,144px)!important;
+  width:auto!important;
+  max-width:calc(100vw - 32px)!important;
+  margin:0!important;
+  translate:none!important;
+}
+html body #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice,
+html body > .mi-document-info-row > .mi-sharing-privacy-notice{
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+html body > #miDocumentStats{
+  right:clamp(12px,5vw,80px)!important;
+  left:auto!important;
+  width:max-content!important;
+  max-width:calc(100vw - 32px)!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
+</style>
+
 </body>
 </html>
 
