@@ -14246,7 +14246,7 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden)) > #miDocumentSt
    if(!visible()){stats.classList.remove("mi-stats-position-ready");stats.style.setProperty("display","none","important");return;}
    const sr=status.getBoundingClientRect(),w=stats.offsetWidth||180,h=stats.offsetHeight||26;
    const x=pos&&Number.isFinite(pos.x)?pos.x:(sr.width?sr.left+1401:innerWidth-w-80);
-   const y=(pos&&Number.isFinite(pos.y)?pos.y:(sr.width?sr.top+(sr.height-h)/2-27:innerHeight-h-52))+1;
+   const y=(pos&&Number.isFinite(pos.y)?pos.y:(sr.width?sr.top+(sr.height-h)/2-27:innerHeight-h-52))+2;
    stats.style.setProperty("display","block","important");stats.style.setProperty("visibility","visible","important");stats.style.setProperty("visibility","visible","important");
    stats.style.setProperty("position","fixed","important");
    stats.style.setProperty("left",Math.max(0,Math.min(innerWidth-w,x))+"px","important");
