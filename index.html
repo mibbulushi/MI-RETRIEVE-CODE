@@ -14383,3 +14383,25 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice::after{
  box-shadow:none!important;
 }
 </style>
+
+<style id="mi-document-stats-zoom-flex-final">
+/* Keep only the floating Words/Characters/Paragraphs row anchored at its
+   existing right/bottom position while allowing its text box to shrink. */
+html body > #miDocumentStats{
+  position:fixed!important;
+  left:auto!important;
+  right:59px!important;
+  bottom:24px!important;
+  width:fit-content!important;
+  min-width:0!important;
+  max-width:calc(100vw - 83px)!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  margin:0!important;
+}
+</style>
