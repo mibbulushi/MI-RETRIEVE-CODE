@@ -12818,25 +12818,27 @@ html body > #miDocumentStats{
 
 
 <style id="mi-final-flexible-zoom-rows">
-/* Preserve the existing row positions; do not move either row horizontally. */
-html body #miStatusGroup > .mi-document-info-row,
-html body > .mi-document-info-row{
-  position:fixed!important;
-  left:clamp(12px,7vw,97px)!important;
+/* Match the save-status strip's container-based sizing without editing that strip.
+   Privacy uses the full status-group width; statistics stay at their existing
+   right-side anchor and may shrink when the viewport becomes narrower. */
+html body #miStatusGroup > .mi-document-info-row{
+  position:relative!important;
+  top:0!important;
+  left:auto!important;
   right:auto!important;
-  width:calc(100vw - 2 * clamp(12px,7vw,97px))!important;
-  max-width:calc(100vw - 24px)!important;
+  width:100%!important;
   min-width:0!important;
+  max-width:100%!important;
   margin:0!important;
+  align-self:stretch!important;
   box-sizing:border-box!important;
   display:flex!important;
-  flex:1 1 auto!important;
+  flex:0 1 auto!important;
   flex-direction:row!important;
   flex-wrap:nowrap!important;
   align-items:center!important;
 }
-html body #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice,
-html body > .mi-document-info-row > .mi-sharing-privacy-notice{
+html body #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice{
   flex:1 1 auto!important;
   width:auto!important;
   min-width:0!important;
@@ -12849,9 +12851,9 @@ html body > .mi-document-info-row > .mi-sharing-privacy-notice{
 html body > #miDocumentStats{
   position:fixed!important;
   left:auto!important;
-  right:clamp(12px,4.3vw,59px)!important;
+  right:59px!important;
   width:max-content!important;
-  min-width:max-content!important;
+  min-width:0!important;
   max-width:calc(100vw - 24px)!important;
   flex:0 1 auto!important;
   box-sizing:border-box!important;
