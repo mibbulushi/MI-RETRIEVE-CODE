@@ -14168,6 +14168,10 @@ body.sidebar-collapsed .sidebar-toggle{
 }
 </style>
 
+<style id="mi-stats-project-only-visibility">
+html body #miDocumentStats{display:none!important;visibility:hidden!important;}
+html body:has(#appArea:not(.hidden) #saveArea.mi-project-details-complete:not(.page-hidden)) #miDocumentStats{display:block!important;visibility:visible!important;}
+</style>
 <script id="mi-stats-left-aligned-with-saved-on">
 (function(){
  function setupStatsPosition(){
@@ -14176,9 +14180,10 @@ body.sidebar-collapsed .sidebar-toggle{
   if(!stats||!statusText)return;
   if(stats.parentElement!==document.body)document.body.appendChild(stats);
   const projectPanel=document.getElementById("saveArea");
-  if(!projectPanel)return;
+  const appArea=document.getElementById("appArea");
+  if(!projectPanel||!appArea)return;
   function syncStatsVisibility(){
-   const visible=projectPanel.getClientRects().length>0;
+   const visible=!appArea.classList.contains("hidden")&&!projectPanel.classList.contains("page-hidden")&&projectPanel.classList.contains("mi-project-details-complete")&&projectPanel.getClientRects().length>0;
    stats.hidden=!visible;
    stats.style.setProperty("display",visible?"block":"none","important");
    if(visible)requestAnimationFrame(alignStatsLeft);
@@ -14199,6 +14204,7 @@ body.sidebar-collapsed .sidebar-toggle{
   syncStatsVisibility();
   const visibilityObserver=new MutationObserver(syncStatsVisibility);
   visibilityObserver.observe(projectPanel,{attributes:true,attributeFilter:["class","style","hidden"]});
+  visibilityObserver.observe(appArea,{attributes:true,attributeFilter:["class","style","hidden"]});
   requestAnimationFrame(alignStatsLeft);
   window.addEventListener("resize",alignStatsLeft);
   window.addEventListener("load",alignStatsLeft,{once:true});
