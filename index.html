@@ -12694,11 +12694,15 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!importan
   row.style.webkitUserSelect="text";
   row.style.touchAction="auto";
   row.style.position="fixed";
-  row.style.left="var(--mi-status-left,97px)";
-  row.style.right="var(--mi-status-right,24px)";
+  row.style.left="97px";
+  row.style.right="144px";
   row.style.top="auto";
   row.style.bottom="78px";
   row.style.width="auto";
+  row.style.height="26px";
+  row.style.minHeight="26px";
+  row.style.maxHeight="26px";
+  row.style.boxSizing="border-box";
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lockRow,{once:true});
  else lockRow();
@@ -12707,10 +12711,19 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!importan
 <style id="mi-sharing-row-fixed-no-drag-style">
 html body #saveArea #miStatusGroup > .mi-document-info-row,
 html body > .mi-document-info-row{
- position:fixed!important;top:auto!important;bottom:78px!important;
- left:var(--mi-status-left,97px)!important;right:var(--mi-status-right,24px)!important;
- width:auto!important;transform:none!important;cursor:default!important;
- touch-action:auto!important;
+ display:flex!important;position:fixed!important;top:auto!important;bottom:78px!important;
+ left:97px!important;right:144px!important;width:auto!important;
+ height:26px!important;min-height:26px!important;max-height:26px!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;
+ align-items:center!important;overflow:hidden!important;transform:none!important;
+ cursor:default!important;touch-action:auto!important;
+}
+html body #saveArea #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice,
+html body > .mi-document-info-row > .mi-sharing-privacy-notice{
+ display:block!important;position:static!important;width:100%!important;
+ height:26px!important;margin:0!important;padding:0 240px 0 8px!important;
+ box-sizing:border-box!important;line-height:26px!important;text-align:left!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
 }
 </style>
 <style>
