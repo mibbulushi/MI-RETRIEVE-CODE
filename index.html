@@ -14175,6 +14175,14 @@ body.sidebar-collapsed .sidebar-toggle{
   const statusText=document.getElementById("miProjectWorkStatusText");
   if(!stats||!statusText)return;
   if(stats.parentElement!==document.body)document.body.appendChild(stats);
+  const projectPanel=document.getElementById("saveArea");
+  if(!projectPanel)return;
+  function syncStatsVisibility(){
+   const visible=projectPanel.getClientRects().length>0;
+   stats.hidden=!visible;
+   stats.style.setProperty("display",visible?"block":"none","important");
+   if(visible)requestAnimationFrame(alignStatsLeft);
+  }
   function alignStatsLeft(){
    const sr=statusText.getBoundingClientRect();
    const er=stats.getBoundingClientRect();
@@ -14188,7 +14196,9 @@ body.sidebar-collapsed .sidebar-toggle{
    stats.style.setProperty("transform","none","important");
    stats.style.setProperty("z-index","2147483000","important");
   }
-  alignStatsLeft();
+  syncStatsVisibility();
+  const visibilityObserver=new MutationObserver(syncStatsVisibility);
+  visibilityObserver.observe(projectPanel,{attributes:true,attributeFilter:["class","style","hidden"]});
   requestAnimationFrame(alignStatsLeft);
   window.addEventListener("resize",alignStatsLeft);
   window.addEventListener("load",alignStatsLeft,{once:true});
