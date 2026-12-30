@@ -14170,28 +14170,27 @@ body.sidebar-collapsed .sidebar-toggle{
 
 <style id="mi-stats-project-only-visibility">
 html body #miDocumentStats{display:none!important;visibility:hidden!important;}
-html body:has(#appArea:not(.hidden) #saveArea.mi-project-details-complete:not(.page-hidden)) #miDocumentStats{display:block!important;visibility:visible!important;}
+html body:has(#appArea:not(.hidden) #saveArea.mi-project-details-complete:not(.page-hidden)) #miDocumentStats.mi-stats-position-ready{display:block!important;visibility:visible!important;}
 </style>
 <script id="mi-stats-left-aligned-with-saved-on">
 (function(){
  function setupStatsPosition(){
   const stats=document.getElementById("miDocumentStats");
   const statusText=document.getElementById("miProjectWorkStatusText");
-  if(!stats||!statusText)return;
-  if(stats.parentElement!==document.body)document.body.appendChild(stats);
   const projectPanel=document.getElementById("saveArea");
   const appArea=document.getElementById("appArea");
-  if(!projectPanel||!appArea)return;
-  function syncStatsVisibility(){
-   const visible=!appArea.classList.contains("hidden")&&!projectPanel.classList.contains("page-hidden")&&projectPanel.classList.contains("mi-project-details-complete")&&projectPanel.getClientRects().length>0;
-   stats.hidden=!visible;
-   stats.style.setProperty("display",visible?"block":"none","important");
-   if(visible)requestAnimationFrame(alignStatsLeft);
+  if(!stats||!statusText||!projectPanel||!appArea)return;
+  if(stats.parentElement!==document.body)document.body.appendChild(stats);
+  let loaded=document.readyState==="complete";
+  let ticket=0;
+  function visible(){
+   return !appArea.classList.contains("hidden")&&!projectPanel.classList.contains("page-hidden")&&projectPanel.classList.contains("mi-project-details-complete")&&projectPanel.getClientRects().length>0;
   }
-  function alignStatsLeft(){
+  function align(){
+   if(!loaded||!visible())return false;
    const sr=statusText.getBoundingClientRect();
    const er=stats.getBoundingClientRect();
-   if(!sr.width)return;
+   if(!sr.width)return false;
    stats.style.setProperty("position","fixed","important");
    stats.style.setProperty("left",Math.max(0,Math.min(window.innerWidth-er.width-12,sr.left+1401))+"px","important");
    stats.style.setProperty("right","auto","important");
@@ -14200,21 +14199,26 @@ html body:has(#appArea:not(.hidden) #saveArea.mi-project-details-complete:not(.p
    stats.style.setProperty("margin","0","important");
    stats.style.setProperty("transform","none","important");
    stats.style.setProperty("z-index","2147483000","important");
+   return true;
   }
-  syncStatsVisibility();
-  const visibilityObserver=new MutationObserver(syncStatsVisibility);
-  visibilityObserver.observe(projectPanel,{attributes:true,attributeFilter:["class","style","hidden"]});
-  visibilityObserver.observe(appArea,{attributes:true,attributeFilter:["class","style","hidden"]});
-  requestAnimationFrame(alignStatsLeft);
-  window.addEventListener("resize",alignStatsLeft);
-  window.addEventListener("load",alignStatsLeft,{once:true});
-  if(window.ResizeObserver){const observer=new ResizeObserver(alignStatsLeft);observer.observe(statusText);}
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(alignStatsLeft);
+  function sync(){
+   const n=++ticket;
+   stats.classList.remove("mi-stats-position-ready");
+   if(!loaded||!visible())return;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(n!==ticket||!visible())return;
+    if(align())stats.classList.add("mi-stats-position-ready");
+   }));
+  }
+  const observer=new MutationObserver(sync);
+  observer.observe(projectPanel,{attributes:true,attributeFilter:["class","style","hidden"]});
+  observer.observe(appArea,{attributes:true,attributeFilter:["class","style","hidden"]});
+  if(loaded)sync();
+  else window.addEventListener("load",()=>{loaded=true;sync();},{once:true});
+  window.addEventListener("resize",()=>{if(!align())sync();});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(loaded&&!stats.classList.contains("mi-stats-position-ready"))sync();});
  }
- if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",setupStatsPosition,{once:true});
- }else{
-  setupStatsPosition();
- }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setupStatsPosition,{once:true});
+ else setupStatsPosition();
 })();
 </script>
