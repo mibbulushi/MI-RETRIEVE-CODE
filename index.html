@@ -12682,64 +12682,37 @@ body > #miDocumentStats{display:block!important;position:fixed!important;top:aut
 body > .mi-document-info-row{display:flex!important;position:fixed!important;top:auto!important;bottom:78px!important;left:97px;right:144px;height:26px!important;min-height:26px!important;max-height:26px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;align-items:center!important;overflow:hidden!important;background:transparent!important;background-color:transparent!important;transform:none!important;z-index:10002!important;}
 body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!important;position:static!important;width:100%!important;height:26px!important;margin:0!important;padding:0 240px 0 8px!important;box-sizing:border-box!important;line-height:26px!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;transform:none!important;}
 </style>
-<script>
+<script id="mi-sharing-row-fixed-no-drag">
 (function(){
- function init(){
+ function lockRow(){
   const row=document.querySelector("#miStatusGroup > .mi-document-info-row, body > .mi-document-info-row");
-  if(!row||row.dataset.miDragReady==="1")return;
-  row.dataset.miDragReady="1";
-  const key="miSharingPrivacyRowPositionV1";
-  let saved=null,drag=null;
-  try{saved=JSON.parse(localStorage.getItem(key));}catch(e){}
-  row.setAttribute("tabindex","0");
-  row.setAttribute("role","group");
-  row.setAttribute("aria-label","Sharing and Privacy notice. Drag to move; use arrow keys to reposition.");
-  row.style.position="fixed";row.style.zIndex="10002";row.style.cursor="grab";
-  row.style.userSelect="none";row.style.webkitUserSelect="none";row.style.touchAction="none";
-  function clampPosition(x,y){
-   return {x:Math.max(0,Math.min(Math.max(0,innerWidth-row.offsetWidth),x)),y:Math.max(0,Math.min(Math.max(0,innerHeight-row.offsetHeight),y))};
-  }
-  function savePosition(x,y){
-   const p=clampPosition(x,y);
-   row.style.setProperty("left",p.x+"px","important");row.style.setProperty("top",p.y+"px","important");row.style.setProperty("right","auto","important");row.style.setProperty("bottom","auto","important");
-   saved=p;
-   try{localStorage.setItem(key,JSON.stringify(p));}catch(e){}
-  }
-  if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
-   savePosition(saved.x,saved.y);
-  }else{
-   const r=row.getBoundingClientRect();
-   row.style.width=r.width+"px";
-   savePosition(r.left,r.top);
-  }
-  window.addEventListener("resize",function(){if(saved)savePosition(saved.x,saved.y);});
-  row.addEventListener("pointerdown",function(e){
-   if(e.button!==0)return;
-   const r=row.getBoundingClientRect();
-   drag={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};
-   row.style.cursor="grabbing";
-   try{row.setPointerCapture(e.pointerId);}catch(err){}
-   e.preventDefault();
-  });
-  row.addEventListener("pointermove",function(e){
-   if(!drag||drag.id!==e.pointerId)return;
-   const p=clampPosition(e.clientX-drag.dx,e.clientY-drag.dy);
-   row.style.setProperty("left",p.x+"px","important");row.style.setProperty("top",p.y+"px","important");row.style.setProperty("right","auto","important");row.style.setProperty("bottom","auto","important");
-  });
-  function finish(e){
-   if(!drag||drag.id!==e.pointerId)return;
-   const r=row.getBoundingClientRect();savePosition(r.left,r.top);drag=null;row.style.cursor="grab";
-  }
-  row.addEventListener("pointerup",finish);row.addEventListener("pointercancel",finish);
-  row.addEventListener("keydown",function(e){
-   const step=e.shiftKey?20:5,r=row.getBoundingClientRect();let x=r.left,y=r.top;
-   if(e.key==="ArrowLeft")x-=step;else if(e.key==="ArrowRight")x+=step;else if(e.key==="ArrowUp")y-=step;else if(e.key==="ArrowDown")y+=step;else return;
-   e.preventDefault();savePosition(x,y);
-  });
+  if(!row)return;
+  row.removeAttribute("tabindex");
+  row.setAttribute("aria-label","Sharing and Privacy notice");
+  row.style.cursor="default";
+  row.style.userSelect="text";
+  row.style.webkitUserSelect="text";
+  row.style.touchAction="auto";
+  row.style.position="fixed";
+  row.style.left="var(--mi-status-left,97px)";
+  row.style.right="var(--mi-status-right,24px)";
+  row.style.top="auto";
+  row.style.bottom="78px";
+  row.style.width="auto";
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lockRow,{once:true});
+ else lockRow();
 })();
 </script>
+<style id="mi-sharing-row-fixed-no-drag-style">
+html body #saveArea #miStatusGroup > .mi-document-info-row,
+html body > .mi-document-info-row{
+ position:fixed!important;top:auto!important;bottom:78px!important;
+ left:var(--mi-status-left,97px)!important;right:var(--mi-status-right,24px)!important;
+ width:auto!important;transform:none!important;cursor:default!important;
+ touch-action:auto!important;
+}
+</style>
 <style>
 body > #miDocumentStats{bottom:26px!important;}
 </style>
