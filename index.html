@@ -12766,6 +12766,8 @@ html body #miStatusGroup > .mi-document-info-row,
 html body > .mi-document-info-row{
   left:var(--mi-sharing-row-left, 97px)!important;
   right:auto!important;
+  width:calc(100% - 80px)!important;
+  margin-left:120px!important;
   translate:none!important;
   cursor:grab!important;
   touch-action:pan-y!important;
@@ -12780,7 +12782,7 @@ html body > .mi-document-info-row.mi-sharing-row-dragging{cursor:grabbing!import
     if(!row || row.dataset.miHorizontalDrag==="1") return;
     row.dataset.miHorizontalDrag="1";
     const initialLeft=row.getBoundingClientRect().left;
-    row.style.setProperty("--mi-sharing-row-left",Math.max(0,initialLeft)+"px");
+    row.style.setProperty("--mi-sharing-row-left",Math.max(0,initialLeft-120)+"px");
     let startX=0, startLeft=0, active=false;
     row.addEventListener("pointerdown",function(e){
       if(e.button!==0 || e.isPrimary===false) return;
@@ -12796,7 +12798,7 @@ html body > .mi-document-info-row.mi-sharing-row-dragging{cursor:grabbing!import
       if(!active) return;
       const maxLeft=Math.max(0,window.innerWidth-row.getBoundingClientRect().width);
       const next=Math.min(maxLeft,Math.max(0,startLeft+(e.clientX-startX)));
-      row.style.setProperty("--mi-sharing-row-left",next+"px");
+      row.style.setProperty("--mi-sharing-row-left",Math.max(-120,next-120)+"px");
     });
     function stop(e){
       if(!active) return;
