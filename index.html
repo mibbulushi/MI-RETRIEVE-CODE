@@ -12677,19 +12677,7 @@ html body #saveArea #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy
 <style id="mi-stats-viewport-anchor">
 body > #miDocumentStats{display:block!important;position:fixed!important;top:auto!important;bottom:78px!important;left:auto!important;right:24px;width:max-content!important;height:26px!important;min-height:26px!important;max-height:26px!important;margin:0!important;padding:0 8px!important;box-sizing:border-box!important;line-height:26px!important;text-align:right!important;white-space:nowrap!important;transform:none!important;z-index:10003!important;}
 </style>
-<script>
-document.addEventListener("DOMContentLoaded",function(){
- const stats=document.getElementById("miDocumentStats");
- if(!stats)return;
- document.body.appendChild(stats);
- function alignStats(){
-   const status=document.getElementById("miProjectWorkStatus");
-   if(status){const rect=status.getBoundingClientRect();if(rect.width>0)stats.style.right=Math.max(0,window.innerWidth-rect.right)+"px";stats.style.marginRight="-50px";}
- }
- alignStats();
- window.addEventListener("resize",alignStats);
-});
-</script>
+
 <style id="mi-fixed-privacy-and-stats">
 body > .mi-document-info-row{display:flex!important;position:fixed!important;top:auto!important;bottom:78px!important;left:97px;right:24px;height:26px!important;min-height:26px!important;max-height:26px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;align-items:center!important;overflow:hidden!important;background:#fff;transform:none!important;z-index:10002!important;}
 body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!important;position:static!important;width:100%!important;height:26px!important;margin:0!important;padding:0 240px 0 8px!important;box-sizing:border-box!important;line-height:26px!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;transform:none!important;}
@@ -12719,21 +12707,12 @@ body > #miDocumentStats{margin-right:20px!important;}
 <style>
 body > #miDocumentStats{margin-right:0!important;}
 </style>
-<script>
-document.addEventListener("DOMContentLoaded",function(){
- const stats=document.getElementById("miDocumentStats");
- const status=document.getElementById("miProjectWorkStatus");
- if(!stats||!status)return;
- const text=status.querySelector("#miProjectWorkStatusText")||status;
- function alignStatsEnd(){const rect=text.getBoundingClientRect();if(rect.width>0)stats.style.right=Math.max(0,window.innerWidth-rect.right)+"px";}
- alignStatsEnd();window.addEventListener("resize",alignStatsEnd);
-});
-</script>
+
 <style id="mi-stats-right-25px">
 body > #miDocumentStats{transform:translateX(25px)!important;}
 </style>
 <style>body > #miDocumentStats{position:fixed!important;left:auto!important;right:80px!important;bottom:52px!important;transform:none!important;margin:0!important;z-index:2147483000!important;}</style>
-<script>document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('miDocumentStats');const status=document.getElementById('miProjectWorkStatus');if(!el||!status)return;document.body.appendChild(el);const align=()=>{const sr=status.getBoundingClientRect();const er=el.getBoundingClientRect();el.style.setProperty('position','fixed','important');el.style.setProperty('left',Math.max(0,sr.left+1401)+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('top',er.top+'px','important');el.style.setProperty('bottom','auto','important');el.style.setProperty('transform','none','important');};align();window.addEventListener('resize',align);});</script>
+
 </body>
 </html>
 
@@ -14213,6 +14192,8 @@ body.sidebar-collapsed .sidebar-toggle{
   requestAnimationFrame(alignStatsLeft);
   window.addEventListener("resize",alignStatsLeft);
   window.addEventListener("load",alignStatsLeft,{once:true});
+  if(window.ResizeObserver){const observer=new ResizeObserver(alignStatsLeft);observer.observe(statusText);}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(alignStatsLeft);
  }
  if(document.readyState==="loading"){
   document.addEventListener("DOMContentLoaded",setupStatsPosition,{once:true});
