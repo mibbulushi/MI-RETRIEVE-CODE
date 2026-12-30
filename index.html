@@ -14204,3 +14204,21 @@ html body:has(#appArea:not(.hidden) #saveArea.mi-project-details-complete:not(.p
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});else setup();
 })();
 </script>
+
+<style id="mi-sharing-privacy-remove-white-background">
+#saveArea .mi-sharing-privacy-notice,
+body > .mi-document-info-row > .mi-sharing-privacy-notice{
+ background:transparent!important;
+ background-color:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ outline:0!important;
+}
+#saveArea .mi-sharing-privacy-notice::before,
+#saveArea .mi-sharing-privacy-notice::after,
+body > .mi-document-info-row > .mi-sharing-privacy-notice::before,
+body > .mi-document-info-row > .mi-sharing-privacy-notice::after{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+</style>
