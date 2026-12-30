@@ -14385,14 +14385,14 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice::after{
 </style>
 
 <style id="mi-document-stats-zoom-flex-final">
-/* Keep only the floating Words/Characters/Paragraphs row anchored at its
-   existing right/bottom position while allowing its text box to shrink. */
+/* Keep the two requested information rows responsive to the available viewport.
+   Do not alter the saved-on-computer/cloud-sync row or the ruler. */
 html body > #miDocumentStats{
   position:fixed!important;
   left:auto!important;
   right:59px!important;
   bottom:24px!important;
-  width:fit-content!important;
+  width:auto!important;
   min-width:0!important;
   max-width:calc(100vw - 83px)!important;
   height:26px!important;
@@ -14403,5 +14403,39 @@ html body > #miDocumentStats{
   white-space:nowrap!important;
   text-overflow:ellipsis!important;
   margin:0!important;
+}
+html body #miStatusGroup > .mi-document-info-row{
+  position:fixed!important;
+  top:auto!important;
+  bottom:78px!important;
+  left:var(--mi-status-left,97px)!important;
+  right:var(--mi-status-right,24px)!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:calc(100vw - 121px)!important;
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  display:flex!important;
+  flex:0 1 auto!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  margin:0!important;
+  transform:none!important;
+}
+html body #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice{
+  display:block!important;
+  position:static!important;
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
 }
 </style>
