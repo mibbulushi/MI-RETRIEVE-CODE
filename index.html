@@ -12816,6 +12816,51 @@ html body > #miDocumentStats{
 }
 </style>
 
+
+<style id="mi-final-flexible-zoom-rows">
+/* Keep only the Sharing & Privacy and Words/Characters/Paragraphs rows flexible during browser zoom. */
+html body #miStatusGroup > .mi-document-info-row,
+html body > .mi-document-info-row{
+  position:fixed!important;
+  left:clamp(12px,7vw,97px)!important;
+  right:auto!important;
+  width:calc(100vw - 2 * clamp(12px,7vw,97px))!important;
+  max-width:calc(100vw - 24px)!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+}
+html body #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice,
+html body > .mi-document-info-row > .mi-sharing-privacy-notice{
+  flex:1 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
+html body > #miDocumentStats{
+  position:fixed!important;
+  left:auto!important;
+  right:clamp(12px,4.3vw,59px)!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:calc(100vw - 24px)!important;
+  flex:0 1 auto!important;
+  box-sizing:border-box!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+</style>
+
 </body>
 </html>
 
