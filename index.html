@@ -14231,7 +14231,7 @@ body.sidebar-collapsed .sidebar-toggle{
 
 <style id="mi-stats-project-only-visibility">
 html body #miDocumentStats{display:none!important;visibility:hidden!important;}
-html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden)) > #miDocumentStats{display:block!important;visibility:visible!important;position:fixed!important;right:80px!important;bottom:52px!important;left:auto!important;top:auto!important;z-index:2147483000!important;}
+html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-details-complete) > #miDocumentStats{display:block!important;visibility:visible!important;position:fixed!important;right:80px!important;bottom:52px!important;left:auto!important;top:auto!important;z-index:2147483000!important;}
 </style>
 <script id="mi-stats-left-aligned-with-saved-on">
 (function(){
@@ -14241,7 +14241,7 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden)) > #miDocumentSt
   if(stats.parentElement!==document.body)document.body.appendChild(stats);
   const key="miDocumentStatsPositionV1";let pos=null;
   try{pos=JSON.parse(localStorage.getItem(key));}catch(e){}
-  function visible(){return !app.classList.contains("hidden")&&!panel.classList.contains("page-hidden")&&panel.getClientRects().length>0;}
+  function visible(){return !app.classList.contains("hidden")&&!panel.classList.contains("page-hidden")&&panel.classList.contains("mi-project-details-complete")&&panel.getClientRects().length>0;}
   function place(){
    if(!visible()){stats.classList.remove("mi-stats-position-ready");stats.style.setProperty("display","none","important");return;}
    const sr=status.getBoundingClientRect(),w=stats.offsetWidth||180,h=stats.offsetHeight||26;
@@ -14267,6 +14267,12 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden)) > #miDocumentSt
 })();
 </script>
 
+<style id="mi-project-editor-only-privacy-visibility">
+html body #miStatusGroup > .mi-document-info-row,
+html body > .mi-document-info-row{display:none!important;visibility:hidden!important;}
+html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-details-complete) #miStatusGroup > .mi-document-info-row,
+html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-details-complete) > .mi-document-info-row{display:flex!important;visibility:visible!important;}
+</style>
 <style id="mi-sharing-privacy-restore-yellow-background">
 #saveArea .mi-sharing-privacy-notice,
 body > .mi-document-info-row > .mi-sharing-privacy-notice{
