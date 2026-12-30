@@ -14170,7 +14170,7 @@ body.sidebar-collapsed .sidebar-toggle{
 
 <style id="mi-stats-project-only-visibility">
 html body #miDocumentStats{display:none!important;visibility:hidden!important;}
-html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden)) #miDocumentStats{display:block!important;visibility:visible!important;position:fixed!important;right:80px!important;bottom:52px!important;left:auto!important;top:auto!important;z-index:2147483000!important;}
+html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden)) > #miDocumentStats{display:block!important;visibility:visible!important;position:fixed!important;right:80px!important;bottom:52px!important;left:auto!important;top:auto!important;z-index:2147483000!important;}
 </style>
 <script id="mi-stats-left-aligned-with-saved-on">
 (function(){
@@ -14183,9 +14183,9 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden)) #miDocumentStat
   function visible(){return !app.classList.contains("hidden")&&!panel.classList.contains("page-hidden")&&panel.getClientRects().length>0;}
   function place(){
    if(!visible()){stats.classList.remove("mi-stats-position-ready");stats.style.setProperty("display","none","important");return;}
-   const sr=status.getBoundingClientRect(),w=stats.offsetWidth,h=stats.offsetHeight;if(!sr.width||!w||!h)return;
-   const x=pos&&Number.isFinite(pos.x)?pos.x:sr.left+1401;
-   const y=pos&&Number.isFinite(pos.y)?pos.y:sr.top+(sr.height-h)/2-27;
+   const sr=status.getBoundingClientRect(),w=stats.offsetWidth||180,h=stats.offsetHeight||26;
+   const x=pos&&Number.isFinite(pos.x)?pos.x:(sr.width?sr.left+1401:innerWidth-w-80);
+   const y=pos&&Number.isFinite(pos.y)?pos.y:(sr.width?sr.top+(sr.height-h)/2-27:innerHeight-h-52);
    stats.style.setProperty("display","block","important");stats.style.setProperty("visibility","visible","important");stats.style.setProperty("visibility","visible","important");
    stats.style.setProperty("position","fixed","important");
    stats.style.setProperty("left",Math.max(0,Math.min(innerWidth-w,x))+"px","important");
