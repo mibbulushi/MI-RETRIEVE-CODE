@@ -12701,7 +12701,7 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!importan
   }
   function savePosition(x,y){
    const p=clampPosition(x,y);
-   row.style.left=p.x+"px";row.style.top=p.y+"px";row.style.right="auto";row.style.bottom="auto";
+   row.style.setProperty("left",p.x+"px","important");row.style.setProperty("top",p.y+"px","important");row.style.setProperty("right","auto","important");row.style.setProperty("bottom","auto","important");
    saved=p;
    try{localStorage.setItem(key,JSON.stringify(p));}catch(e){}
   }
@@ -12724,7 +12724,7 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice{display:block!importan
   row.addEventListener("pointermove",function(e){
    if(!drag||drag.id!==e.pointerId)return;
    const p=clampPosition(e.clientX-drag.dx,e.clientY-drag.dy);
-   row.style.left=p.x+"px";row.style.top=p.y+"px";row.style.right="auto";row.style.bottom="auto";
+   row.style.setProperty("left",p.x+"px","important");row.style.setProperty("top",p.y+"px","important");row.style.setProperty("right","auto","important");row.style.setProperty("bottom","auto","important");
   });
   function finish(e){
    if(!drag||drag.id!==e.pointerId)return;
