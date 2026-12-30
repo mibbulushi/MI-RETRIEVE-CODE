@@ -12818,16 +12818,18 @@ html body > #miDocumentStats{
 
 
 <style id="mi-final-flexible-zoom-rows">
-/* Keep only the Sharing & Privacy and Words/Characters/Paragraphs rows flexible during browser zoom. */
+/* Anchor the privacy row to both viewport edges so it uses only the space available.
+   Keep the stats row content-sized but allow it to shrink within the viewport. */
 html body #miStatusGroup > .mi-document-info-row,
 html body > .mi-document-info-row{
   position:fixed!important;
-  left:clamp(12px,7vw,97px)!important;
-  right:auto!important;
-  width:calc(100vw - 2 * clamp(12px,7vw,97px))!important;
-  max-width:calc(100vw - 24px)!important;
+  left:clamp(8px,3vw,32px)!important;
+  right:clamp(8px,3vw,32px)!important;
+  width:auto!important;
   min-width:0!important;
+  max-width:none!important;
   margin:0!important;
+  padding:0!important;
   box-sizing:border-box!important;
   display:flex!important;
   flex:1 1 auto!important;
@@ -12837,7 +12839,7 @@ html body > .mi-document-info-row{
 }
 html body #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice,
 html body > .mi-document-info-row > .mi-sharing-privacy-notice{
-  flex:1 1 auto!important;
+  flex:1 1 0!important;
   width:auto!important;
   min-width:0!important;
   max-width:100%!important;
@@ -12847,13 +12849,11 @@ html body > .mi-document-info-row > .mi-sharing-privacy-notice{
   box-sizing:border-box!important;
 }
 html body > #miDocumentStats{
-  position:fixed!important;
   left:auto!important;
-  right:clamp(12px,4.3vw,59px)!important;
+  right:clamp(8px,3vw,40px)!important;
   width:max-content!important;
-  min-width:max-content!important;
-  max-width:calc(100vw - 24px)!important;
-  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:calc(100vw - 16px)!important;
   box-sizing:border-box!important;
   white-space:nowrap!important;
   overflow:hidden!important;
@@ -14332,11 +14332,17 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-detai
    stats.style.setProperty("display",show?"block":"none","important");
    stats.style.setProperty("visibility",show?"visible":"hidden","important");
    stats.style.setProperty("position","fixed","important");
-   stats.style.setProperty("right","59px","important");
+   stats.style.setProperty("right","clamp(8px, 3vw, 40px)","important");
    stats.style.setProperty("bottom","24px","important");
    stats.style.setProperty("left","auto","important");
    stats.style.setProperty("top","auto","important");
    stats.style.setProperty("margin","0","important");
+   stats.style.setProperty("width","max-content","important");
+   stats.style.setProperty("min-width","0","important");
+   stats.style.setProperty("max-width","calc(100vw - 16px)","important");
+   stats.style.setProperty("box-sizing","border-box","important");
+   stats.style.setProperty("overflow","hidden","important");
+   stats.style.setProperty("text-overflow","ellipsis","important");
    stats.style.setProperty("transform","none","important");
    stats.style.setProperty("z-index","2147483000","important");
    stats.style.setProperty("cursor","default","important");
