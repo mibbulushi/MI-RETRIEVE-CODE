@@ -14385,16 +14385,17 @@ body > .mi-document-info-row > .mi-sharing-privacy-notice::after{
 </style>
 
 <style id="mi-document-stats-zoom-flex-final">
-/* Keep the two requested information rows responsive to the available viewport.
-   Do not alter the saved-on-computer/cloud-sync row or the ruler. */
+/* Responsive sizing for the two visible rows. The privacy row is moved to body
+   by the existing setup, so target its actual live location. */
 html body > #miDocumentStats{
   position:fixed!important;
-  left:auto!important;
+  left:97px!important;
   right:59px!important;
+  top:auto!important;
   bottom:24px!important;
   width:auto!important;
   min-width:0!important;
-  max-width:calc(100vw - 83px)!important;
+  max-width:none!important;
   height:26px!important;
   min-height:26px!important;
   max-height:26px!important;
@@ -14404,35 +14405,36 @@ html body > #miDocumentStats{
   text-overflow:ellipsis!important;
   margin:0!important;
 }
-html body #miStatusGroup > .mi-document-info-row{
+html body > .mi-document-info-row{
   position:fixed!important;
   top:auto!important;
   bottom:78px!important;
-  left:var(--mi-status-left,97px)!important;
-  right:var(--mi-status-right,24px)!important;
+  left:97px!important;
+  right:24px!important;
   width:auto!important;
   min-width:0!important;
-  max-width:calc(100vw - 121px)!important;
+  max-width:none!important;
   height:26px!important;
   min-height:26px!important;
   max-height:26px!important;
   display:flex!important;
   flex:0 1 auto!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
   align-items:center!important;
   box-sizing:border-box!important;
   overflow:hidden!important;
   margin:0!important;
+  padding:0!important;
   transform:none!important;
+  translate:none!important;
 }
-html body #miStatusGroup > .mi-document-info-row > .mi-sharing-privacy-notice{
+html body > .mi-document-info-row > .mi-sharing-privacy-notice{
   display:block!important;
   position:static!important;
   flex:1 1 auto!important;
   width:auto!important;
   min-width:0!important;
   max-width:100%!important;
+  padding:0 8px!important;
   box-sizing:border-box!important;
   overflow:hidden!important;
   white-space:nowrap!important;
