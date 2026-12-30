@@ -12760,6 +12760,58 @@ html body #saveArea #miStatusGroup > .mi-document-info-row,
 html body #miStatusGroup > .mi-document-info-row,
 html body > .mi-document-info-row{translate:none!important;}
 </style>
+
+<style id="mi-sharing-row-horizontal-drag-style">
+html body #miStatusGroup > .mi-document-info-row,
+html body > .mi-document-info-row{
+  left:var(--mi-sharing-row-left, 97px)!important;
+  right:auto!important;
+  translate:none!important;
+  cursor:grab!important;
+  touch-action:pan-y!important;
+}
+html body #miStatusGroup > .mi-document-info-row.mi-sharing-row-dragging,
+html body > .mi-document-info-row.mi-sharing-row-dragging{cursor:grabbing!important;}
+</style>
+<script id="mi-sharing-row-horizontal-drag">
+(function(){
+  function enableHorizontalDrag(){
+    const row=document.querySelector("#miStatusGroup > .mi-document-info-row, body > .mi-document-info-row");
+    if(!row || row.dataset.miHorizontalDrag==="1") return;
+    row.dataset.miHorizontalDrag="1";
+    const initialLeft=row.getBoundingClientRect().left;
+    row.style.setProperty("--mi-sharing-row-left",Math.max(0,initialLeft)+"px");
+    let startX=0, startLeft=0, active=false;
+    row.addEventListener("pointerdown",function(e){
+      if(e.button!==0 || e.isPrimary===false) return;
+      const rect=row.getBoundingClientRect();
+      startX=e.clientX;
+      startLeft=rect.left;
+      active=true;
+      row.classList.add("mi-sharing-row-dragging");
+      row.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    row.addEventListener("pointermove",function(e){
+      if(!active) return;
+      const maxLeft=Math.max(0,window.innerWidth-row.getBoundingClientRect().width);
+      const next=Math.min(maxLeft,Math.max(0,startLeft+(e.clientX-startX)));
+      row.style.setProperty("--mi-sharing-row-left",next+"px");
+    });
+    function stop(e){
+      if(!active) return;
+      active=false;
+      row.classList.remove("mi-sharing-row-dragging");
+      if(e && row.hasPointerCapture && row.hasPointerCapture(e.pointerId)) row.releasePointerCapture(e.pointerId);
+    }
+    row.addEventListener("pointerup",stop);
+    row.addEventListener("pointercancel",stop);
+    window.addEventListener("blur",function(){stop();});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",enableHorizontalDrag,{once:true});
+  else enableHorizontalDrag();
+})();
+</script>
 </body>
 </html>
 
