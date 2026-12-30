@@ -14236,30 +14236,27 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-detai
 <script id="mi-stats-left-aligned-with-saved-on">
 (function(){
  function setup(){
-  const stats=document.getElementById("miDocumentStats"),status=document.getElementById("miProjectWorkStatusText"),panel=document.getElementById("saveArea"),app=document.getElementById("appArea");
-  if(!stats||!status||!panel||!app)return;
+  const stats=document.getElementById("miDocumentStats"),panel=document.getElementById("saveArea"),app=document.getElementById("appArea");
+  if(!stats||!panel||!app)return;
   if(stats.parentElement!==document.body)document.body.appendChild(stats);
-  const key="miDocumentStatsPositionV1";let pos=null;
-  try{pos=JSON.parse(localStorage.getItem(key));}catch(e){}
   function visible(){return !app.classList.contains("hidden")&&!panel.classList.contains("page-hidden")&&panel.classList.contains("mi-project-details-complete")&&panel.getClientRects().length>0;}
   function place(){
-   if(!visible()){stats.classList.remove("mi-stats-position-ready");stats.style.setProperty("display","none","important");return;}
-   const sr=status.getBoundingClientRect(),w=stats.offsetWidth||180,h=stats.offsetHeight||26;
-   const x=pos&&Number.isFinite(pos.x)?pos.x:(sr.width?sr.left+1401:innerWidth-w-80);
-   const y=(pos&&Number.isFinite(pos.y)?pos.y:(sr.width?sr.top+(sr.height-h)/2-27:innerHeight-h-52))+2;
-   stats.style.setProperty("display","block","important");stats.style.setProperty("visibility","visible","important");stats.style.setProperty("visibility","visible","important");
+   const show=visible();
+   stats.style.setProperty("display",show?"block":"none","important");
+   stats.style.setProperty("visibility",show?"visible":"hidden","important");
    stats.style.setProperty("position","fixed","important");
-   stats.style.setProperty("left",Math.max(0,Math.min(innerWidth-w,x))+"px","important");
-   stats.style.setProperty("top",Math.max(0,Math.min(innerHeight-h,y))+"px","important");
-   stats.style.setProperty("right","auto","important");stats.style.setProperty("bottom","auto","important");
-   stats.style.setProperty("margin","0","important");stats.style.setProperty("transform","none","important");
-   stats.style.setProperty("z-index","2147483000","important");stats.style.setProperty("cursor","default","important");
-   stats.classList.add("mi-stats-position-ready");
+   stats.style.setProperty("right","80px","important");
+   stats.style.setProperty("bottom","52px","important");
+   stats.style.setProperty("left","auto","important");
+   stats.style.setProperty("top","auto","important");
+   stats.style.setProperty("margin","0","important");
+   stats.style.setProperty("transform","none","important");
+   stats.style.setProperty("z-index","2147483000","important");
+   stats.style.setProperty("cursor","default","important");
   }
   const observer=new MutationObserver(place);observer.observe(panel,{attributes:true,attributeFilter:["class","style","hidden"]});observer.observe(app,{attributes:true,attributeFilter:["class","style","hidden"]});
-  if(window.ResizeObserver){const ro=new ResizeObserver(place);ro.observe(status);ro.observe(stats);}
-  window.addEventListener("resize",place);window.addEventListener("load",place,{once:true});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
+  window.addEventListener("resize",place);
+  window.addEventListener("load",place,{once:true});
   [100,400,900,1600,2600].forEach(t=>setTimeout(place,t));
   requestAnimationFrame(()=>requestAnimationFrame(place));
  }
