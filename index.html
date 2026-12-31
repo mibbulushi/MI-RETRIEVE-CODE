@@ -14816,3 +14816,21 @@ html body #miStatusSharedUpperRow>#miDocumentStats{
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="mi-document-stats-body-level-intrinsic-width-v3">
+/* The live script moves #miDocumentStats directly under body.
+   Size that actual element intrinsically so browser zoom cannot squeeze its text. */
+html body > #miDocumentStats{
+  position:fixed!important;
+  left:auto!important;
+  right:59px!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  flex:0 0 max-content!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  box-sizing:border-box!important;
+}
+</style>
