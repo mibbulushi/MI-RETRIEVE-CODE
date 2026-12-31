@@ -12882,6 +12882,11 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-detai
   const upper=document.createElement("div");
   upper.id="miStatusSharedUpperRow";
   upper.append(privacy,stats);
+  [privacy,stats].forEach(el=>{
+   el.style.setProperty("position","static","important");
+   ["top","right","bottom","left"].forEach(p=>el.style.setProperty(p,"auto","important"));
+   el.style.setProperty("transform","none","important");
+  });
   document.body.appendChild(upper);
   let frame=0;
   function sync(){
