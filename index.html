@@ -14682,3 +14682,32 @@ html body #miStatusSharedUpperRow>#miDocumentStats *{
   box-sizing:border-box!important;
 }
 </style>
+
+
+<style id="mi-document-stats-fixed-right-edge-v2">
+/* Anchor the stats strip to the shared row's right edge at every editor zoom level. */
+html body #miStatusSharedUpperRow{
+  position:fixed!important;
+  box-sizing:border-box!important;
+}
+html body #miStatusSharedUpperRow>#miDocumentStats{
+  position:absolute!important;
+  right:0!important;
+  left:auto!important;
+  top:0!important;
+  bottom:0!important;
+  justify-self:auto!important;
+  align-self:stretch!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:100%!important;
+  flex:0 1 auto!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+  translate:none!important;
+}
+</style>
