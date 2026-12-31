@@ -12891,6 +12891,13 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-detai
  border-radius:0!important;
 }
 </style>
+<style id="mi-sharing-privacy-height-plus-2">
+/* Increase only the privacy strip from 26px to 28px; retain its lower edge. */
+#miStatusSharedUpperRow{height:28px!important;align-items:end!important;}
+#miStatusSharedUpperRow>.mi-document-info-row{height:28px!important;min-height:28px!important;max-height:28px!important;}
+#miStatusSharedUpperRow>.mi-document-info-row>.mi-sharing-privacy-notice{height:28px!important;line-height:28px!important;}
+#miStatusSharedUpperRow>#miDocumentStats{height:26px!important;min-height:26px!important;max-height:26px!important;align-self:end!important;}
+</style>
 <script id="mi-shared-upper-status-row-v4-init">
 (function(){
  function init(){
