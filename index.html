@@ -12998,20 +12998,20 @@ html body #miStatusSharedUpperRow .mi-document-info-row *{
 
 
 
-<style id="mi-document-stats-responsive-at-200-zoom-v1">
-/* Let only the Words / Characters / Paragraphs strip shrink with its available
-   shared-row width at high document zoom; keep Sharing & Privacy untouched. */
+<style id="mi-document-stats-responsive-at-200-zoom-v2">
+/* Preserve the full intrinsic width of Words / Characters / Paragraphs at high zoom. */
 html body #miStatusSharedUpperRow{
-  grid-template-columns:minmax(0,1fr) minmax(0,45%)!important;
+  grid-template-columns:minmax(0,1fr) max-content!important;
 }
 html body #miStatusSharedUpperRow>#miDocumentStats{
-  width:auto!important;
-  min-width:0!important;
-  max-width:100%!important;
-  justify-self:stretch!important;
-  overflow:hidden!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  justify-self:end!important;
+  flex:0 0 auto!important;
+  overflow:visible!important;
   white-space:nowrap!important;
-  text-overflow:ellipsis!important;
+  text-overflow:clip!important;
   box-sizing:border-box!important;
 }
 </style>
