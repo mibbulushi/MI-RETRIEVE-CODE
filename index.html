@@ -13015,6 +13015,23 @@ html body #miStatusSharedUpperRow>#miDocumentStats{
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="mi-document-stats-200plus-intrinsic-width-v1">
+/* At narrow effective viewports (browser zoom 200%+), never compress or ellipsize the statistics text. */
+html body #miStatusSharedUpperRow{grid-template-columns:minmax(0,1fr) max-content!important;}
+html body #miStatusSharedUpperRow>#miDocumentStats{
+  grid-column:2!important;
+  justify-self:end!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  flex:0 0 max-content!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  box-sizing:border-box!important;
+}
+</style>
 </body>
 </html>
 
