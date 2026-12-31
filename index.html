@@ -12898,6 +12898,32 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-detai
 #miStatusSharedUpperRow>.mi-document-info-row>.mi-sharing-privacy-notice{height:28px!important;line-height:28px!important;}
 #miStatusSharedUpperRow>#miDocumentStats{height:26px!important;min-height:26px!important;max-height:26px!important;align-self:end!important;}
 </style>
+<style id="mi-sharing-privacy-permanent-square-v6">
+/* Highest-priority square-corner lock: override generic .notice and later theme rules. */
+html body #miStatusSharedUpperRow .mi-document-info-row,
+html body #miStatusSharedUpperRow .mi-sharing-privacy-notice,
+html body #miStatusSharedUpperRow .mi-document-info-row .notice,
+html body #miStatusSharedUpperRow .mi-document-info-row *{
+ border-radius:0!important;
+}
+</style>
+<script id="mi-sharing-privacy-square-lock-v6">
+(function(){
+ function lock(){
+  const row=document.querySelector("#miStatusSharedUpperRow .mi-document-info-row");
+  const notice=document.querySelector("#miStatusSharedUpperRow .mi-sharing-privacy-notice");
+  [row,notice].filter(Boolean).forEach(el=>{
+   el.style.setProperty("border-radius","0px","important");
+   el.style.setProperty("border-top-left-radius","0px","important");
+   el.style.setProperty("border-top-right-radius","0px","important");
+   el.style.setProperty("border-bottom-left-radius","0px","important");
+   el.style.setProperty("border-bottom-right-radius","0px","important");
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lock,{once:true});else lock();
+ new MutationObserver(lock).observe(document.documentElement,{subtree:true,childList:true});
+})();
+</script>
 <script id="mi-shared-upper-status-row-v4-init">
 (function(){
  function init(){
