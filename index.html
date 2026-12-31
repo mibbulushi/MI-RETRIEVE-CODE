@@ -14664,3 +14664,21 @@ html body #miStatusSharedUpperRow>#miDocumentStats *{
   line-height:26px!important;
 }
 </style>
+
+
+<style id="mi-document-stats-horizontal-lock-v1">
+/* Keep only the Words / Characters / Paragraphs row at a stable intrinsic width
+   and pinned to the right edge of its existing shared status container. */
+#miStatusSharedUpperRow{
+  grid-template-columns:minmax(0,1fr) max-content!important;
+}
+#miStatusSharedUpperRow>#miDocumentStats{
+  justify-self:end!important;
+  flex:0 0 max-content!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
+</style>
