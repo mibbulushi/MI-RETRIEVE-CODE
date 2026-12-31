@@ -12938,11 +12938,25 @@ html body #miStatusSharedUpperRow .mi-document-info-row *{
   const upper=document.createElement("div");
   upper.id="miStatusSharedUpperRow";
   upper.append(privacy,stats);
-  [privacy,stats].forEach(el=>{
-   el.style.setProperty("position","static","important");
-   ["top","right","bottom","left"].forEach(p=>el.style.setProperty(p,"auto","important"));
-   el.style.setProperty("transform","none","important");
-  });
+  privacy.style.setProperty("position","static","important");
+  ["top","right","bottom","left"].forEach(p=>privacy.style.setProperty(p,"auto","important"));
+  privacy.style.setProperty("transform","none","important");
+  /* Keep the statistics strip independently anchored to the wrapper's right edge.
+     These inline important values intentionally override older shared-row rules. */
+  stats.style.setProperty("position","absolute","important");
+  stats.style.setProperty("top","0px","important");
+  stats.style.setProperty("right","0px","important");
+  stats.style.setProperty("bottom","auto","important");
+  stats.style.setProperty("left","auto","important");
+  stats.style.setProperty("width","max-content","important");
+  stats.style.setProperty("min-width","max-content","important");
+  stats.style.setProperty("max-width","none","important");
+  stats.style.setProperty("flex","0 0 max-content","important");
+  stats.style.setProperty("white-space","nowrap","important");
+  stats.style.setProperty("overflow","visible","important");
+  stats.style.setProperty("text-overflow","clip","important");
+  stats.style.setProperty("transform","none","important");
+  stats.style.setProperty("translate","none","important");
   document.body.appendChild(upper);
   let frame=0;
   function projectIsOpen(){
