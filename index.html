@@ -12954,11 +12954,11 @@ html body #miStatusSharedUpperRow .mi-document-info-row *{
   stats.style.setProperty("flex","0 0 max-content","important");
   stats.style.setProperty("z-index","2147483001","important");
   stats.style.setProperty("text-size-adjust","none","important");
-  const compact=window.matchMedia("(max-width: 1000px)").matches;
-  stats.style.setProperty("font-size",compact?"10px":"12px","important");
-  stats.style.setProperty("gap",compact?"5px":"8px","important");
-  stats.style.setProperty("padding-left",compact?"6px":"8px","important");
-  stats.style.setProperty("padding-right",compact?"6px":"8px","important");
+  /* Keep statistics typography consistent at every browser zoom level. */
+  stats.style.setProperty("font-size","12px","important");
+  stats.style.setProperty("gap","8px","important");
+  stats.style.setProperty("padding-left","8px","important");
+  stats.style.setProperty("padding-right","8px","important");
   stats.style.setProperty("box-sizing","border-box","important");
   stats.style.setProperty("max-width","none","important");
   stats.style.setProperty("flex","0 0 max-content","important");
@@ -12994,11 +12994,11 @@ html body #miStatusSharedUpperRow .mi-document-info-row *{
    new MutationObserver(schedule).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
   }
   window.addEventListener("resize",function(){
-   const compact=window.matchMedia("(max-width: 1000px)").matches;
-   stats.style.setProperty("font-size",compact?"10px":"12px","important");
-   stats.style.setProperty("gap",compact?"5px":"8px","important");
-   stats.style.setProperty("padding-left",compact?"6px":"8px","important");
-   stats.style.setProperty("padding-right",compact?"6px":"8px","important");
+   /* Do not shrink the statistics row when browser zoom narrows the viewport. */
+   stats.style.setProperty("font-size","12px","important");
+   stats.style.setProperty("gap","8px","important");
+   stats.style.setProperty("padding-left","8px","important");
+   stats.style.setProperty("padding-right","8px","important");
    schedule();
   },{passive:true});
   window.addEventListener("load",schedule,{once:true});
@@ -14909,12 +14909,16 @@ html body #miStatusSharedUpperRow > #miDocumentStats{
 /* At browser zoom levels where the effective viewport is narrow (typically 200%-400%),
    use the compact stats typography already used by the small-screen layout.
    This targets only Words / Characters / Paragraphs; other status rows stay untouched. */
-@media (max-width:1000px){
-  html body #miStatusSharedUpperRow > #miDocumentStats{
-    font-size:10px!important;
-    gap:5px!important;
-    padding:5px 6px!important;
-    line-height:1.2!important;
-  }
+html body #miStatusSharedUpperRow > #miDocumentStats{
+  font-size:12px!important;
+  gap:8px!important;
+  padding:0 8px!important;
+  line-height:26px!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
 }
 </style>
