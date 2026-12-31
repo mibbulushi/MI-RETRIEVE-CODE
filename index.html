@@ -14793,3 +14793,26 @@ html body #miStatusSharedUpperRow>#miDocumentStats{
   translate:none!important;
 }
 </style>
+
+<style id="mi-document-stats-200plus-final-override-v2">
+/* Final override: this must remain after all legacy zoom rules so the stats text cannot be compressed or clipped. */
+html body #miStatusSharedUpperRow{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) max-content!important;
+  overflow:visible!important;
+}
+html body #miStatusSharedUpperRow>#miDocumentStats{
+  position:static!important;
+  grid-column:2!important;
+  justify-self:end!important;
+  align-self:center!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  flex:0 0 max-content!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  box-sizing:border-box!important;
+}
+</style>
