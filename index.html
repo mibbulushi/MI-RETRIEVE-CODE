@@ -6095,14 +6095,18 @@ document.addEventListener("DOMContentLoaded",function(){
       });
     })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script>
     // A Supabase publishable key is designed for browser use.
     // Database access is still controlled by Row Level Security policies.
     const SUPABASE_URL = "https://yvcmcnioswsohnpsiscs.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XuX2UbWn7e4XRfz9RhNtCA_G1ZGTWlj";
 
-    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const supabaseLibrary = window.supabase || window.Supabase;
+    if (!supabaseLibrary || typeof supabaseLibrary.createClient !== "function") {
+      throw new Error("Supabase JS library failed to load from the CDN. Please refresh and try again.");
+    }
+    const client = supabaseLibrary.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const $ = (id) => document.getElementById(id);
 
     function showStatus(id, message, kind = "") {
