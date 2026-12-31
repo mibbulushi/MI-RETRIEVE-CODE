@@ -14599,3 +14599,25 @@ html body > #miDocumentStats{
   line-height:27px!important;
 }
 </style>
+
+
+<style id="mi-document-stats-square-corners-v1">
+/* Square only the Words / Characters / Paragraphs status row. */
+html body #miStatusSharedUpperRow>#miDocumentStats,
+html body #miStatusSharedUpperRow>#miDocumentStats *{
+  border-radius:0!important;
+}
+</style>
+<script id="mi-document-stats-square-lock-v1">
+(function(){
+ function lock(){
+  const row=document.getElementById("miDocumentStats");
+  if(!row)return;
+  [row].forEach(el=>{
+   ["border-radius","border-top-left-radius","border-top-right-radius","border-bottom-left-radius","border-bottom-right-radius"].forEach(p=>el.style.setProperty(p,"0px","important"));
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",lock,{once:true});else lock();
+ new MutationObserver(lock).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style"]});
+})();
+</script>
