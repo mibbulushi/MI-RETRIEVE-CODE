@@ -14645,3 +14645,22 @@ html body #miStatusSharedUpperRow>#miDocumentStats *{
  new MutationObserver(lock).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style"]});
 })();
 </script>
+
+<style id="mi-sharing-privacy-top-edge-minus-1px-v2">
+/* Reduce only the upper edge by a further 1px; keep the lower edge fixed. */
+#miStatusSharedUpperRow{
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  align-items:end!important;
+}
+#miStatusSharedUpperRow>.mi-document-info-row{
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+}
+#miStatusSharedUpperRow>.mi-document-info-row>.mi-sharing-privacy-notice{
+  height:26px!important;
+  line-height:26px!important;
+}
+</style>
