@@ -6313,6 +6313,27 @@ document.addEventListener("DOMContentLoaded",function(){
         miSavedEditorRange=current.getRangeAt(0).cloneRange();
       }
     },true);
+    function miApplySelectedParagraphAlignment(command){
+      const selection=restoreMiEditorSelection();
+      if(!selection||selection.isCollapsed)return false;
+      const range=selection.getRangeAt(0).cloneRange();
+      const alignments={justifyLeft:"left",justifyCenter:"center",justifyRight:"right",justifyFull:"justify"};
+      const alignment=alignments[command];
+      if(!alignment)return false;
+      const blockSelector="p,div,h1,h2,h3,h4,h5,h6,blockquote,li,pre";
+      const candidates=Array.from(miDocumentEditor.querySelectorAll(blockSelector)).filter(block=>{
+        try{return range.intersectsNode(block);}catch(_){return false;}
+      });
+      const targets=candidates.filter(block=>!candidates.some(other=>other!==block&&block.contains(other)));
+      if(targets.length){
+        targets.forEach(block=>block.style.setProperty("text-align",alignment,"important"));
+      }else{
+        miDocumentEditor.style.setProperty("text-align",alignment,"important");
+      }
+      $("content").value=miDocumentEditor.innerHTML;
+      if(typeof scheduleMiLocalDraftSave==="function")scheduleMiLocalDraftSave();
+      return true;
+    }
     const miMainAlignmentBar=$("miMainAlignmentBar");
     miMainAlignmentBar.addEventListener("pointerdown",event=>{
       const selection=window.getSelection();
@@ -6322,15 +6343,16 @@ document.addEventListener("DOMContentLoaded",function(){
       const button=event.target.closest("button[data-mi-align],button[data-mi-paragraph]");
       if(!button)return;
       event.preventDefault();
-      restoreMiEditorSelection();
       if(button.dataset.miAlign){
-        document.execCommand(button.dataset.miAlign,false,null);
-        setMiWorkStatus("Paragraph alignment changed — save your project to store it.");
+        if(miApplySelectedParagraphAlignment(button.dataset.miAlign)){
+          setMiWorkStatus("Paragraph alignment changed and saved to your working draft.");
+        }
       }else{
+        restoreMiEditorSelection();
         document.execCommand(button.dataset.miParagraph,false,null);
         setMiWorkStatus((button.dataset.miParagraph==="indent"?"Indent increased":"Indent decreased")+" — save your project to store it.");
+        $("content").value=miDocumentEditor.innerHTML;
       }
-      $("content").value=miDocumentEditor.innerHTML;
     });
     // Keep the document selection available while the user operates Home toolbar controls.
     document.addEventListener("selectionchange",()=>{
@@ -10809,10 +10831,16 @@ document.addEventListener("DOMContentLoaded",function(){
       const commands={b:"bold",i:"italic",u:"underline",l:"justifyLeft",e:"justifyCenter",r:"justifyRight",j:"justifyFull",z:"undo",y:"redo"};
       if(commands[key]&&!(key==="l"&&event.shiftKey)){
         event.preventDefault();
-        editor.focus();
-        document.execCommand(commands[key],false,null);
-        $("content").value=editor.innerHTML;
-        setMiWorkStatus("Shortcut applied ("+(event.ctrlKey?"Ctrl":"⌘")+"+"+event.key.toUpperCase()+"). Save your project to store the change.");
+        if(["justifyLeft","justifyCenter","justifyRight","justifyFull"].includes(commands[key])){
+          if(miApplySelectedParagraphAlignment(commands[key])){
+            setMiWorkStatus("Paragraph alignment changed and saved to your working draft.");
+          }
+        }else{
+          editor.focus();
+          document.execCommand(commands[key],false,null);
+          $("content").value=editor.innerHTML;
+          setMiWorkStatus("Shortcut applied ("+(event.ctrlKey?"Ctrl":"⌘")+"+"+event.key.toUpperCase()+"). Save your project to store the change.");
+        }
         return;
       }
       if(key==="k"){
