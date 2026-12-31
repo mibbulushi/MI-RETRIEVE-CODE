@@ -14390,7 +14390,7 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-detai
   function visible(){return !app.classList.contains("hidden")&&!panel.classList.contains("page-hidden")&&panel.classList.contains("mi-project-details-complete")&&panel.getClientRects().length>0;}
   function place(){
    const show=visible();
-   stats.style.setProperty("display",show?"block":"none","important");
+   stats.style.setProperty("display",show?(stats.closest("#miStatusSharedUpperRow")?"flex":"block"):"none","important");
    stats.style.setProperty("visibility",show?"visible":"hidden","important");
    if(!stats.closest("#miStatusSharedUpperRow")){
    stats.style.setProperty("position","fixed","important");
