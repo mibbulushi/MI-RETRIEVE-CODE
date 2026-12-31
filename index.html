@@ -12965,6 +12965,26 @@ html body #miStatusSharedUpperRow .mi-document-info-row *{
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 </script>
+
+<style id="mi-sharing-privacy-top-edge-minus-2px-v2">
+/* Decrease the Sharing & Privacy row's upper edge by 1px more; keep its lower edge and horizontal alignment fixed. */
+#miStatusSharedUpperRow{
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+  align-items:end!important;
+}
+#miStatusSharedUpperRow>.mi-document-info-row{
+  height:26px!important;
+  min-height:26px!important;
+  max-height:26px!important;
+}
+#miStatusSharedUpperRow>.mi-document-info-row>.mi-sharing-privacy-notice{
+  height:26px!important;
+  line-height:26px!important;
+}
+</style>
+
 </body>
 </html>
 
