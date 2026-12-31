@@ -14890,3 +14890,18 @@ html body #miStatusSharedUpperRow > #miDocumentStats{
   z-index:2147483001!important;
 }
 </style>
+
+
+<style id="mi-document-stats-compact-effective-viewport-v1">
+/* At browser zoom levels where the effective viewport is narrow (typically 200%-400%),
+   use the compact stats typography already used by the small-screen layout.
+   This targets only Words / Characters / Paragraphs; other status rows stay untouched. */
+@media (max-width:1000px){
+  html body #miStatusSharedUpperRow > #miDocumentStats{
+    font-size:10px!important;
+    gap:5px!important;
+    padding:5px 6px!important;
+    line-height:1.2!important;
+  }
+}
+</style>
