@@ -12953,7 +12953,7 @@ html body #miStatusSharedUpperRow .mi-document-info-row *{
    const left=Math.max(0,r.left),right=Math.max(0,innerWidth-r.right);
    upper.style.setProperty("left",left+"px");
    upper.style.setProperty("right",right+"px");
-   upper.style.setProperty("bottom",Math.max(0,innerHeight-r.bottom-upper.offsetHeight)+"px");
+   upper.style.setProperty("bottom",Math.max(0,innerHeight-r.top)+"px");
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(sync);}
   if("ResizeObserver" in window)new ResizeObserver(schedule).observe(saved);
