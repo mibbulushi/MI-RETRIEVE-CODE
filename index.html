@@ -14834,3 +14834,32 @@ html body > #miDocumentStats{
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="mi-document-stats-200zoom-independent-anchor-v4">
+/* Keep only the Words / Characters / Paragraphs strip at its intrinsic width.
+   Anchor it independently to the existing shared row's right edge; do not resize
+   or reposition the Sharing & Privacy row or the saved-status row. */
+html body #miStatusSharedUpperRow{
+  position:fixed!important;
+  overflow:visible!important;
+}
+html body #miStatusSharedUpperRow > #miDocumentStats{
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:auto!important;
+  left:auto!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  flex:0 0 max-content!important;
+  justify-self:auto!important;
+  align-self:start!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+  translate:none!important;
+}
+</style>
