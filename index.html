@@ -11719,7 +11719,14 @@ body.sidebar-collapsed .sidebar .brand:before{
       requestAnimationFrame(follow);
     }
     schedule();
-    window.addEventListener("resize",schedule,{passive:true});
+    window.addEventListener("resize",function(){
+   const compact=window.matchMedia("(max-width: 1000px)").matches;
+   stats.style.setProperty("font-size",compact?"10px":"12px","important");
+   stats.style.setProperty("gap",compact?"5px":"8px","important");
+   stats.style.setProperty("padding-left",compact?"6px":"8px","important");
+   stats.style.setProperty("padding-right",compact?"6px":"8px","important");
+   schedule();
+  },{passive:true});
     /* Reposition synchronously at the moment the sidebar starts changing.
        Waiting for requestAnimationFrame here lets the fixed row briefly remain
        at its old/default left edge, which looks like a jump or overflow. */
@@ -12952,7 +12959,11 @@ html body #miStatusSharedUpperRow .mi-document-info-row *{
   stats.style.setProperty("min-width","300px","important");
   stats.style.setProperty("z-index","2147483001","important");
   stats.style.setProperty("text-size-adjust","none","important");
-  stats.style.setProperty("font-size","12px","important");
+  const compact=window.matchMedia("(max-width: 1000px)").matches;
+  stats.style.setProperty("font-size",compact?"10px":"12px","important");
+  stats.style.setProperty("gap",compact?"5px":"8px","important");
+  stats.style.setProperty("padding-left",compact?"6px":"8px","important");
+  stats.style.setProperty("padding-right",compact?"6px":"8px","important");
   stats.style.setProperty("box-sizing","border-box","important");
   stats.style.setProperty("max-width","none","important");
   stats.style.setProperty("flex","0 0 max-content","important");
