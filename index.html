@@ -12872,6 +12872,19 @@ html body:has(#appArea:not(.hidden) #saveArea:not(.page-hidden).mi-project-detai
 #miStatusSharedUpperRow>.mi-document-info-row>.mi-sharing-privacy-notice{position:static!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0 8px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;box-sizing:border-box!important;}
 #miStatusSharedUpperRow>#miDocumentStats{position:static!important;inset:auto!important;width:max-content!important;min-width:0!important;max-width:50vw!important;height:26px!important;margin:0!important;padding:0 8px!important;line-height:26px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;transform:none!important;box-sizing:border-box!important;pointer-events:auto;}
 </style>
+<style id="mi-stats-zoom-vertical-center-v5">
+/* Center the statistics independently of inherited line-height at every zoom. */
+#miStatusSharedUpperRow{align-items:center!important;}
+#miStatusSharedUpperRow>#miDocumentStats{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ align-self:center!important;position:static!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ line-height:normal!important;padding-block:0!important;
+ margin-block:0!important;transform:none!important;translate:none!important;
+ box-sizing:border-box!important;
+}
+#miStatusSharedUpperRow>#miDocumentStats>*{line-height:normal!important;margin-block:0!important;}
+</style>
 <script id="mi-shared-upper-status-row-v4-init">
 (function(){
  function init(){
