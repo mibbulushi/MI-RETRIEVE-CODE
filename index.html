@@ -15493,3 +15493,13 @@ html body #miStatusSharedUpperRow > #miDocumentStats{
   }
 }
 </style>
+
+
+<style id="mi-sharing-privacy-row-picture-overlap-fix-v1">
+/* Keep the Sharing & Privacy strip painted above selected picture frames/handles,
+   matching the saved-status strip's foreground behavior. Do not alter row geometry. */
+html body #miStatusSharedUpperRow{
+  z-index:100000!important;
+  isolation:isolate!important;
+}
+</style>
