@@ -15358,3 +15358,71 @@ html body #miStatusSharedUpperRow > #miDocumentStats{
   align-self:center!important;
 }
 </style>
+
+
+<style id="mi-project-document-five-controls-single-line-v2">
+/* Keep only the Project Document navigation controls compact and on one line. */
+#saveArea .mi-builder-panel .mi-builder-heading{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:5px!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scrollbar-width:thin!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading>div:first-child{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:5px!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading .mi-word-ribbon-tabs{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:3px!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading #miExitProjectBtn,
+#saveArea .mi-builder-panel .mi-builder-heading .mi-word-ribbon-tab,
+#saveArea .mi-builder-panel .mi-builder-heading #saveBtn.mi-heading-final-save{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:28px!important;
+  min-height:28px!important;
+  max-height:28px!important;
+  margin:0!important;
+  padding:0 7px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font:600 11px/1 "Segoe UI",Arial,sans-serif!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading #saveBtn.mi-heading-final-save{
+  align-self:center!important;
+}
+@media(max-width:760px){
+  #saveArea .mi-builder-panel .mi-builder-heading{
+    flex-wrap:nowrap!important;
+    overflow-x:auto!important;
+  }
+  #saveArea .mi-builder-panel .mi-builder-heading>div:first-child{
+    flex:0 0 auto!important;
+    min-width:max-content!important;
+  }
+}
+</style>
