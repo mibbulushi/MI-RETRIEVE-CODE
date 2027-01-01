@@ -6105,6 +6105,14 @@ document.addEventListener("DOMContentLoaded",function(){
   </script>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script>
+    // If the primary CDN is unavailable, load the same Supabase v2 library from jsDelivr.
+    // document.write keeps this fallback parser-blocking so the application script below
+    // cannot run before the fallback library has finished loading.
+    if (!((window.supabase || window.Supabase) && typeof (window.supabase || window.Supabase).createClient === "function")) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
+    }
+  </script>
+  <script>
     // A Supabase publishable key is designed for browser use.
     // Database access is still controlled by Row Level Security policies.
     const SUPABASE_URL = "https://yvcmcnioswsohnpsiscs.supabase.co";
