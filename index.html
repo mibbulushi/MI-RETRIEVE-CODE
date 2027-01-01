@@ -7490,6 +7490,9 @@ document.addEventListener("DOMContentLoaded",function(){
       miSelectionClip.style.width=Math.max(0,editorRight-editorLeft)+"px";
       miSelectionClip.style.height=Math.max(0,editorBottom-editorTop)+"px";
       miSelectionUI.style.display="block";
+      // For pictures, draw the selection edge on the picture itself so it cannot drift away;
+      // keep the external overlay for resize handles and picture action controls only.
+      miSelectionUI.style.border=item.dataset.miDocumentImage==="true"?"0":"1px solid #2878cf";
       // These are the un-clipped picture coordinates, relative to the clipper.
       miSelectionUI.style.left=(frameLeft-editorLeft)+"px";
       miSelectionUI.style.top=(frameTop-editorTop)+"px";
@@ -15509,5 +15512,14 @@ html body #miStatusSharedUpperRow{
 /* Remove only the thin gray top shadow/line above the Sharing & Privacy area. */
 html body #saveArea #miStatusGroup{
   box-shadow:none!important;
+}
+</style>
+
+<style id="mi-picture-selection-attached-to-image-v1">
+/* The visible selection edge belongs to the image itself and therefore moves/resizes with it. */
+html body #miDocumentEditor [data-mi-document-image="true"].mi-image-selected{
+  outline:2px solid #2878cf!important;
+  outline-offset:0!important;
+  box-shadow:0 0 0 1px rgba(40,120,207,.18)!important;
 }
 </style>
