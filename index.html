@@ -7500,7 +7500,7 @@ document.addEventListener("DOMContentLoaded",function(){
       miSelectionUI.style.display="block";
       // For pictures, draw the selection edge on the picture itself so it cannot drift away;
       // keep the external overlay for resize handles and picture action controls only.
-      miSelectionUI.style.border=item.dataset.miDocumentImage==="true"?"0":"1px solid #2878cf";
+      miSelectionUI.style.border=item.dataset.miDocumentImage==="true"?"2px solid #2878cf":"1px solid #2878cf";
       // These are the un-clipped picture coordinates, relative to the clipper.
       miSelectionUI.style.left=(frameLeft-editorLeft)+"px";
       miSelectionUI.style.top=(frameTop-editorTop)+"px";
@@ -15523,11 +15523,3 @@ html body #saveArea #miStatusGroup{
 }
 </style>
 
-<style id="mi-picture-selection-attached-to-image-v1">
-/* The visible selection edge belongs to the image itself and therefore moves/resizes with it. */
-html body #miDocumentEditor [data-mi-document-image="true"].mi-image-selected{
-  outline:2px solid #2878cf!important;
-  outline-offset:0!important;
-  box-shadow:0 0 0 1px rgba(40,120,207,.18)!important;
-}
-</style>
