@@ -8337,6 +8337,47 @@ document.addEventListener("DOMContentLoaded",function(){
         updateMiSelectionUI();
       }
     },{passive:false});
+    // Keyboard movement for the currently selected picture, video or attached file.
+    // Arrow keys move by 1px; Shift + Arrow moves by 10px.
+    document.addEventListener("keydown",event=>{
+      const item=miSelectedDocumentItem;
+      if(!item||!miDocumentEditor.contains(item)||miSelectedDocumentItems.size>1)return;
+      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      const target=event.target;
+      if(target instanceof Element&&target.closest("input,textarea,select,[contenteditable=true],button"))return;
+      const steps={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+      const vector=steps[event.key];
+      if(!vector)return;
+      event.preventDefault();
+      const editorRect=miDocumentEditor.getBoundingClientRect();
+      const editorStyle=getComputedStyle(miDocumentEditor);
+      const scaleX=miDocumentEditor.offsetWidth?editorRect.width/miDocumentEditor.offsetWidth:1;
+      const scaleY=miDocumentEditor.offsetHeight?editorRect.height/miDocumentEditor.offsetHeight:1;
+      let left,top;
+      if(item.style.position==="absolute"){
+        left=parseFloat(item.style.left)||0;
+        top=parseFloat(item.style.top)||0;
+      }else{
+        const rect=item.getBoundingClientRect();
+        left=(rect.left-editorRect.left)/Math.max(.01,scaleX)- (parseFloat(editorStyle.borderLeftWidth)||0)+miDocumentEditor.scrollLeft;
+        top=(rect.top-editorRect.top)/Math.max(.01,scaleY)- (parseFloat(editorStyle.borderTopWidth)||0)+miDocumentEditor.scrollTop;
+        item.style.position="absolute";
+        item.style.float="none";
+        item.style.margin="0";
+        item.style.zIndex="10";
+      }
+      const step=event.shiftKey?10:1;
+      const maxLeft=Math.max(0,miDocumentEditor.clientWidth-item.offsetWidth);
+      const maxTop=Math.max(0,miDocumentEditor.scrollHeight-item.offsetHeight);
+      left=Math.max(0,Math.min(maxLeft,left+vector[0]*step));
+      top=Math.max(0,Math.min(maxTop,top+vector[1]*step));
+      item.style.left=Math.round(left)+"px";
+      item.style.top=Math.round(top)+"px";
+      syncMiDocumentHtml();
+      updateMiSelectionUI();
+      syncMiPictureRibbon();
+      setMiWorkStatus("Selected picture, video or file moved — save your project to keep the change.","working");
+    },true);
     document.addEventListener("pointerup",()=>{
       if(miMoveState){const st=miMoveState;st.item.classList.remove("mi-document-item-dragging");if(st.moved){syncMiDocumentHtml();setMiWorkStatus("Picture, video or file position changed — save your project.");}miMoveState=null;updateMiSelectionUI();syncMiPictureRibbon();}
       if(miResizeState){syncMiDocumentHtml();setMiWorkStatus("Picture, video or file size changed — save your project.");miResizeState=null;updateMiSelectionUI();syncMiPictureRibbon();}
