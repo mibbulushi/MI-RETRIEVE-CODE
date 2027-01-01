@@ -15306,3 +15306,55 @@ html body #miStatusSharedUpperRow > #miDocumentStats{
   }
 }
 </style>
+
+<style id="mi-project-document-controls-flexible-compact-v1">
+/* Compact, content-sized Project Document controls; allow the heading to wrap
+   naturally instead of forcing fixed-width buttons into the same line. */
+#saveArea .mi-builder-panel .mi-builder-heading{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:7px!important;
+  min-width:0!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading>div:first-child{
+  flex:1 1 100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:5px 9px!important;
+  white-space:normal!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading #miExitProjectBtn,
+#saveArea .mi-builder-panel .mi-builder-heading .mi-word-ribbon-tab,
+#saveArea .mi-builder-panel .mi-builder-heading #saveBtn.mi-heading-final-save{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  margin:0!important;
+  padding:0 9px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font:600 12px/1 "Segoe UI",Arial,sans-serif!important;
+  white-space:nowrap!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading .mi-word-ribbon-tabs{
+  display:flex!important;
+  flex:0 1 auto!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:4px!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#saveArea .mi-builder-panel .mi-builder-heading #saveBtn.mi-heading-final-save{
+  align-self:center!important;
+}
+</style>
