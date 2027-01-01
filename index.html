@@ -13103,6 +13103,23 @@ html body #miStatusSharedUpperRow>#miDocumentStats{
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="mi-document-stats-no-shrink-final-v1">
+/* Keep only Words / Characters / Paragraphs at its natural content width at high browser zoom. */
+html body #miStatusSharedUpperRow > #miDocumentStats{
+  display:inline-flex!important;
+  flex:0 0 max-content!important;
+  flex-shrink:0!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  font-size:12px!important;
+  box-sizing:content-box!important;
+}
+</style>
 </body>
 </html>
 
