@@ -6319,7 +6319,7 @@ document.addEventListener("DOMContentLoaded",function(){
       const selection = window.getSelection();
       selection.removeAllRanges();
       try { selection.addRange(miSavedEditorRange); } catch(error) { return false; }
-      return !selection.isCollapsed;
+      return selection && selection.rangeCount && !selection.isCollapsed ? selection : false;
     }
     // Capture the editor selection before any toolbar control receives focus.
     miEditorToolbar.addEventListener("pointerdown",event=>{
