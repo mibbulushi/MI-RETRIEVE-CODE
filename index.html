@@ -6657,8 +6657,13 @@ document.addEventListener("DOMContentLoaded",function(){
     });
     function miUpdateDocumentStats(){
       const plain=(miDocumentEditor.innerText||miDocumentEditor.textContent||"").replace(/\u00a0/g," ");
-      const words=(plain.match(/[\p{L}\p{N}]+(?:['’_-][\p{L}\p{N}]+)*/gu)||[]).length;
-      const characters=plain.length;
+      // Count from DOM text, not layout-dependent innerText, so browser zoom cannot hide text from the counters.
+      const countRoot=miDocumentEditor.cloneNode(true);
+      countRoot.querySelectorAll("br").forEach(node=>node.replaceWith("\\n"));
+      countRoot.querySelectorAll("p,div,li,h1,h2,h3,blockquote").forEach(node=>node.append("\\n"));
+      const countText=(countRoot.textContent||"").replace(/\u00a0/g," ").replace(/\\n+/g,"\\n").trimEnd();
+      const words=(countText.match(/[\p{L}\p{N}]+(?:['’_-][\p{L}\p{N}]+)*/gu)||[]).length;
+      const characters=countText.length;
       const paragraphs=Array.from(miDocumentEditor.querySelectorAll("p,div,li,h1,h2,h3,blockquote")).filter(node=>node.innerText.trim()).length || (plain.trim()?1:0);
       $("miDocumentStats").textContent="Words: "+words+" · Characters: "+characters+" · Paragraphs: "+paragraphs;
     }
