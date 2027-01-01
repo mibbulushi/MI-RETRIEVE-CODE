@@ -6252,10 +6252,23 @@ document.addEventListener("DOMContentLoaded",function(){
     });
 
     $("signOutBtn").addEventListener("click", async () => {
+      const button = $("signOutBtn");
+      button.disabled = true;
+      // Flush the current account's working draft before ending its session.
+      // This prevents a pending autosave from being lost during an account switch.
+      clearTimeout(miDraftSaveTimer);
+      try {
+        await writeMiLocalDraft();
+      } catch (saveError) {
+        button.disabled = false;
+        showStatus("authStatus", "Sign out cancelled to protect your work. Draft could not be saved: " + friendlyError(saveError), "error");
+        return;
+      }
       const { error } = await client.auth.signOut();
+      button.disabled = false;
       if (error) return showStatus("authStatus", friendlyError(error), "error");
       renderSession(null);
-      showStatus("authStatus", "You have signed out.", "success");
+      showStatus("authStatus", "You have signed out. Your draft was saved for this account.", "success");
     });
 
     // Mi Project Builder: users can add, remove, and reorder project sections.
