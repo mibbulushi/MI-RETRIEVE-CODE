@@ -9927,6 +9927,7 @@ document.addEventListener("DOMContentLoaded",function(){
         updatedAt: Date.now(),
         workspaces: miProjectWorkspaces,
         activeWorkspaceId: miActiveWorkspaceId,
+        openProjectId: activePage === "new-project" ? miActiveWorkspaceId : null,
         title: $("title").value,
         editorHtml: miDocumentEditor.innerHTML,
         projectStructure: $("projectStructure").value,
@@ -10058,7 +10059,16 @@ document.addEventListener("DOMContentLoaded",function(){
           miDocumentEditor.scrollTop = Number(draft.editorScrollTop) || 0;
         }
 
-        if (typeof openPage === "function") openPage(draft.page || "new-project");
+        const restoredPage = draft.page || "new-project";
+        if (restoredPage === "new-project") {
+          const saveArea = $("saveArea");
+          if (saveArea) {
+            saveArea.dataset.projectEntryReady = "true";
+            saveArea.classList.add("mi-project-details-complete");
+          }
+          $("miNewProjectStart").hidden = true;
+        }
+        if (typeof openPage === "function") openPage(restoredPage);
         if (typeof setSidebarCollapsed === "function") setSidebarCollapsed(Boolean(draft.sidebarCollapsed));
         const zoomSlider = document.querySelector(".mi-zoom-slider");
         if (zoomSlider && draft.zoom) {
@@ -10662,9 +10672,25 @@ document.addEventListener("DOMContentLoaded",function(){
       }));
     }
     const miExitProjectBtn = $("miExitProjectBtn");
-    if (miExitProjectBtn) miExitProjectBtn.addEventListener("click", () => {
-      if (typeof scheduleMiLocalDraftSave === "function") scheduleMiLocalDraftSave();
+    if (miExitProjectBtn) miExitProjectBtn.addEventListener("click", async () => {
+      /* Save the current workspace first, then end only its open-project session.
+         The workspace data and its ID remain recoverable in the account draft. */
+      clearTimeout(miDraftSaveTimer);
       openPage("dashboard");
+      const saveArea = $("saveArea");
+      if (saveArea) {
+        saveArea.dataset.projectEntryReady = "false";
+        saveArea.classList.remove("mi-project-details-complete");
+      }
+      miExitProjectBtn.disabled = true;
+      try {
+        await writeMiLocalDraft();
+        setMiWorkStatus("Project exited. Your work is saved and can be reopened from your account.", "saved");
+      } catch (error) {
+        setMiWorkStatus("Project exit completed, but the latest draft could not be saved: " + friendlyError(error), "error");
+      } finally {
+        miExitProjectBtn.disabled = false;
+      }
     });
 
     $("miBeginProjectBtn").addEventListener("click", () => {
