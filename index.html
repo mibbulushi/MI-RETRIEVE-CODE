@@ -13140,6 +13140,223 @@ html body #miStatusSharedUpperRow > #miDocumentStats{
   box-sizing:content-box!important;
 }
 </style>
+
+
+<style id="mi-word-indent-four-controls-working">
+/* Add only the four Word-style paragraph indent handles; do not alter ruler geometry or page-margin controls. */
+#miHorizontalRuler .mi-word-indent-handle{
+  position:absolute!important;
+  display:block!important;
+  z-index:32!important;
+  width:16px!important;
+  height:9px!important;
+  min-width:16px!important;
+  min-height:9px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  transform:translateX(-50%)!important;
+  cursor:ew-resize!important;
+  touch-action:none!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+  overflow:visible!important;
+}
+#miHorizontalRuler .mi-word-indent-handle:before{
+  content:""!important;
+  position:absolute!important;
+  display:block!important;
+  pointer-events:none!important;
+  background:#2878bd!important;
+  filter:drop-shadow(0 .35px .35px #123e61)!important;
+}
+#miHorizontalRuler .mi-word-first-line{top:1px!important}
+#miHorizontalRuler .mi-word-first-line:before{
+  left:2px!important;top:0!important;width:12px!important;height:8px!important;
+  clip-path:polygon(0 0,100% 0,50% 100%)!important;
+}
+#miHorizontalRuler .mi-word-hanging{top:8px!important}
+#miHorizontalRuler .mi-word-hanging:before{
+  left:2px!important;top:0!important;width:12px!important;height:8px!important;
+  clip-path:polygon(50% 0,0 100%,100% 100%)!important;
+}
+#miHorizontalRuler .mi-word-left{top:15px!important}
+#miHorizontalRuler .mi-word-left:before{
+  left:4px!important;top:0!important;width:8px!important;height:6px!important;
+  clip-path:none!important;
+}
+#miHorizontalRuler .mi-word-right{top:1px!important}
+#miHorizontalRuler .mi-word-right:before{
+  left:2px!important;top:0!important;width:12px!important;height:8px!important;
+  clip-path:polygon(0 0,100% 0,50% 100%)!important;
+}
+#miHorizontalRuler .mi-word-indent-handle:hover:before,
+#miHorizontalRuler .mi-word-indent-handle:focus-visible:before{
+  background:#155f9c!important;
+  filter:drop-shadow(0 0 1px #123e61)!important;
+}
+#miHorizontalRuler .mi-word-indent-handle:focus-visible{
+  outline:2px solid #174f86!important;
+  outline-offset:1px!important;
+}
+</style>
+
+<script id="mi-word-indent-four-controls-working">
+(function(){
+  function init(){
+    const ruler=document.getElementById("miHorizontalRuler");
+    const scale=ruler&&ruler.querySelector(".mi-ruler-scale");
+    const editor=document.getElementById("miDocumentEditor");
+    if(!ruler||!scale||!editor||scale.dataset.miWordIndentReady==="v1")return;
+    scale.dataset.miWordIndentReady="v1";
+
+    const selector="p,div,h1,h2,h3,h4,h5,h6,blockquote,li,pre";
+    const handles={};
+    let savedRange=null,drag=null;
+
+    function captureRange(){
+      const selection=window.getSelection();
+      if(selection&&selection.rangeCount&&editor.contains(selection.anchorNode)&&editor.contains(selection.focusNode)){
+        savedRange=selection.getRangeAt(0).cloneRange();
+      }
+    }
+    function targetsFromRange(){
+      if(!savedRange)return [editor];
+      const range=savedRange;
+      if(!editor.contains(range.commonAncestorContainer))return [editor];
+      if(range.collapsed){
+        let node=range.startContainer.nodeType===1?range.startContainer:range.startContainer.parentElement;
+        const block=node&&node.closest?node.closest(selector):null;
+        return block&&editor.contains(block)?[block]:[editor];
+      }
+      const candidates=Array.from(editor.querySelectorAll(selector)).filter(block=>{
+        try{return range.intersectsNode(block)}catch(_){return false}
+      });
+      const targets=candidates.filter(block=>!candidates.some(other=>other!==block&&block.contains(other)));
+      return targets.length?targets:[editor];
+    }
+    function number(block,key){
+      const value=parseFloat(block.dataset["miIndent"+key]);
+      return Number.isFinite(value)?value:0;
+    }
+    function values(block){
+      return {left:number(block,"Left"),right:number(block,"Right"),first:number(block,"First"),hanging:number(block,"Hanging")};
+    }
+    function apply(block,v){
+      block.dataset.miIndentLeft=String(v.left);
+      block.dataset.miIndentRight=String(v.right);
+      block.dataset.miIndentFirst=String(v.first);
+      block.dataset.miIndentHanging=String(v.hanging);
+      block.style.setProperty("margin-left",(v.left+v.hanging)+"px","important");
+      block.style.setProperty("margin-right",v.right+"px","important");
+      block.style.setProperty("text-indent",(v.first-v.hanging)+"px","important");
+    }
+    function currentTargets(){return drag&&drag.targets&&drag.targets.length?drag.targets:targetsFromRange()}
+    function createHandle(kind,label,className){
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="mi-ruler-marker mi-word-indent-handle "+className;
+      button.dataset.miWordIndent=kind;
+      button.setAttribute("aria-label",label);
+      button.title=label;
+      button.tabIndex=0;
+      scale.appendChild(button);
+      handles[kind]=button;
+    }
+    createHandle("first","First Line Indent","mi-word-first-line");
+    createHandle("hanging","Hanging Indent","mi-word-hanging");
+    createHandle("left","Left Indent","mi-word-left");
+    createHandle("right","Right Indent","mi-word-right");
+
+    function draw(){
+      if(ruler.hidden)return;
+      const sr=scale.getBoundingClientRect();
+      const er=editor.getBoundingClientRect();
+      if(!sr.width||!er.width||!editor.clientWidth)return;
+      const contentLeft=er.left+editor.clientLeft;
+      const contentRight=contentLeft+editor.clientWidth;
+      const block=targetsFromRange()[0]||editor;
+      const v=values(block);
+      const firstX=contentLeft+v.left+v.first;
+      const hangingX=contentLeft+v.left+v.hanging;
+      const rightX=contentRight-v.right;
+      handles.first.style.left=(firstX-sr.left)+"px";
+      handles.hanging.style.left=(hangingX-sr.left)+"px";
+      handles.left.style.left=(hangingX-sr.left)+"px";
+      handles.right.style.left=(rightX-sr.left)+"px";
+    }
+    function onDown(e){
+      const button=e.target&&e.target.closest?e.target.closest("[data-mi-word-indent]"):null;
+      if(!button||!scale.contains(button)||e.button!==0||drag)return;
+      e.preventDefault();
+      e.stopPropagation();
+      captureRange();
+      const targets=targetsFromRange();
+      const block=targets[0]||editor;
+      const kind=button.dataset.miWordIndent;
+      const v=values(block);
+      const er=editor.getBoundingClientRect();
+      const contentLeft=er.left+editor.clientLeft;
+      const contentRight=contentLeft+editor.clientWidth;
+      const startValue=kind==="first"?v.first:kind==="hanging"?v.hanging:kind==="left"?v.left:v.right;
+      drag={kind,pointerId:e.pointerId,startX:e.clientX,startValue,targets,contentLeft,contentRight,width:Math.max(1,editor.clientWidth),values:v};
+      try{button.setPointerCapture(e.pointerId)}catch(_){}
+      document.documentElement.style.setProperty("cursor","ew-resize","important");
+    }
+    function onMove(e){
+      if(!drag||e.pointerId!==drag.pointerId)return;
+      if(e.cancelable)e.preventDefault();
+      const dx=e.clientX-drag.startX;
+      const v={...drag.values};
+      const max=Math.max(0,drag.width-24);
+      if(drag.kind==="first")v.first=Math.max(0,Math.min(max,drag.startValue+dx));
+      if(drag.kind==="hanging")v.hanging=Math.max(0,Math.min(max,drag.startValue+dx));
+      if(drag.kind==="left")v.left=Math.max(0,Math.min(max-v.hanging,drag.startValue+dx));
+      if(drag.kind==="right")v.right=Math.max(0,Math.min(max,drag.startValue-dx));
+      drag.targets.forEach(block=>apply(block,v));
+      draw();
+    }
+    function onUp(e){
+      if(!drag||(e&&e.pointerId!==undefined&&e.pointerId!==drag.pointerId))return;
+      drag=null;
+      document.documentElement.style.removeProperty("cursor");
+      const selection=window.getSelection();
+      if(savedRange&&selection){
+        selection.removeAllRanges();
+        try{selection.addRange(savedRange)}catch(_){}
+      }
+      const content=document.getElementById("content");
+      if(content)content.value=editor.innerHTML;
+      if(typeof scheduleMiLocalDraftSave==="function")scheduleMiLocalDraftSave();
+      if(typeof window.setMiWorkStatus==="function")window.setMiWorkStatus("Paragraph indent adjusted — save your project to store it.");
+      draw();
+    }
+    window.addEventListener("pointerdown",onDown,true);
+    window.addEventListener("pointermove",onMove,{capture:true,passive:false});
+    window.addEventListener("pointerup",onUp,true);
+    window.addEventListener("pointercancel",onUp,true);
+    document.addEventListener("selectionchange",function(){
+      if(!drag){captureRange();draw()}
+    });
+    window.addEventListener("resize",draw);
+    const observer=new ResizeObserver(draw);
+    observer.observe(editor);
+    observer.observe(scale);
+    const visibilityObserver=new MutationObserver(draw);
+    visibilityObserver.observe(ruler,{attributes:true,attributeFilter:["hidden","style","class"]});
+    draw();
+    requestAnimationFrame(draw);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
+})();
+</script>
+
 </body>
 </html>
 
